@@ -147,6 +147,20 @@
           "fruit": 0.5
         }
       }
+    },
+    {
+      "id": "candy_paper",
+      "name": "糖果纸",
+      "source": "樱桃子人物专属配方制作",
+      "hide": true,
+      "foodtype": "",
+      "health": null,
+      "hunger": null,
+      "sanity": null,
+      "spoilDays": "永久",
+      "degrees": {
+        "fruit": 0.5
+      }
     }
   ]
 }

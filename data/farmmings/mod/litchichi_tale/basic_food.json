@@ -50,8 +50,7 @@
           "health": 1,
           "hunger": 4.6875,
           "sanity": 0,
-          "spoilDays": 10,
-          "degrees": {}
+          "spoilDays": 10
         }
       }
     },
@@ -106,8 +105,7 @@
           "health": 1,
           "hunger": 4.6875,
           "sanity": 0,
-          "spoilDays": 10,
-          "degrees": {}
+          "spoilDays": 10
         }
       }
     },
@@ -161,8 +159,7 @@
           "health": 1,
           "hunger": 4.6875,
           "sanity": 0,
-          "spoilDays": 10,
-          "degrees": {}
+          "spoilDays": 10
         }
       }
     },

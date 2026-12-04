@@ -160,6 +160,11 @@ function dishInfoHTML(dish, opts) {
     `<p>类型：${Foodfarm.foodTypeHTML(dish)}</p>`,
     plainMetric(dish.priority) ? `<p>优先级：<b>${esc(plainMetric(dish.priority))}</b></p>` : "",
     cookTimeText(dish.cookSeconds) ? `<p>烹饪：<b>${esc(cookTimeText(dish.cookSeconds))}</b></p>` : "",
+    (() => {
+      const n = Number(dish.number);
+      if (!Number.isFinite(n) || n === 1) return "";
+      return `<p>产出：<b>${esc(n)}</b> 个</p>`;
+    })(),
     Foodfarm.spoilLabel(dish.spoilDays) ? `<p>保鲜：<b>${esc(Foodfarm.spoilLabel(dish.spoilDays))}</b></p>` : "",
     req ? `<p>度要求：${req}</p>` : "",
     must || rawNote ? `<p>必用：${must || ""}${rawNote}</p>` : "",

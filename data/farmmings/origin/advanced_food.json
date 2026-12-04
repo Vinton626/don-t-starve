@@ -2063,6 +2063,7 @@
       "sanity": 5,
       "spoilDays": "永久",
       "cookSeconds": 50,
+      "number": 3,
       "priority": 12,
       "requires": [],
       "must": [

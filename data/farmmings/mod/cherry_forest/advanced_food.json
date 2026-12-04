@@ -1,19 +1,126 @@
 {
   "items": [
     {
-      "id": "",
-      "name": "",
-      "foodtype": "",
+      "id": "four_dimensional_candy",
+      "name": "四次元糖果",
+      "foodtype": null,
       "health": null,
       "hunger": null,
       "sanity": null,
       "spoilDays": null,
-      "cookSeconds": null,
-      "priority": null,
+      "cookSeconds": 40,
+      "priority": 60,
       "requires": [],
-      "must": [],
+      "must": [
+        {
+          "name": "糖果纸",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "name": "噩梦燃料",
+          "op": ">=",
+          "value": 2
+        }
+      ],
       "limit": [],
-      "effect": ""
+      "effect": "将其喂给具有<notice text=\"如猪人、樱桃精灵、石虾、兔人、一角鲸、小高脚鸟与青年高脚鸟等\"进食组件</notice>的随从</notice>，随从进食后会被打包起来变成<notice text=\"<keyboard>右键</keyboard>可以将其放出\">糖装朋友</notice>"
+    },
+    {
+      "id": "curious_candy",
+      "name": "奇趣糖果",
+      "foodtype": null,
+      "health": null,
+      "hunger": null,
+      "sanity": null,
+      "spoilDays": null,
+      "cookSeconds": 5,
+      "number": 3,
+      "priority": 50,
+      "requires": [],
+      "must": [
+        {
+          "name": "糖果纸",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "limit": [],
+      "effect": "将其喂给具有<notice text=\"如猪人、樱桃精灵、石虾、兔人、一角鲸、小高脚鸟与青年高脚鸟等\"进食组件</notice>的随从</notice>，随从进食后会忘记自己有主人"
+    },
+    {
+      "id": "mint_candy",
+      "name": "薄荷糖果",
+      "foodtype": null,
+      "health": -3,
+      "hunger": 25,
+      "sanity": null,
+      "spoilDays": null,
+      "cookSeconds": 40,
+      "priority": 60,
+      "number": 3,
+      "requires": [],
+      "must": [
+        {
+          "name": "糖果纸",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "name": "冰",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "or": [
+            {
+              "name": "<烤>蓝蘑菇",
+              "op": ">=",
+              "value": 1
+            },
+            {
+              "name": "<烤>绿蘑菇",
+              "op": ">=",
+              "value": 1
+            }
+          ]
+        }
+      ],
+      "limit": [],
+      "effect": "喂食随从使其对自己拥有恢复理智值光环，可叠加。该光环不受与随从距离影响，随时间递减，初始为<b>10点<sanity>理智值</sanity>/分钟</b>，以每<b>4分钟</b><b>2.5点</b>的速度衰减"
+    },
+    {
+      "id": "forgetful_candy",
+      "name": "忘忧糖果",
+      "foodtype": null,
+      "health": -3,
+      "hunger": 25,
+      "sanity": null,
+      "spoilDays": null,
+      "cookSeconds": 40,
+      "number": 3,
+      "priority": 60,
+      "requires": [
+        {
+          "degree": "sweetener",
+          "op": ">=",
+          "value": 0.5
+        }
+      ],
+      "must": [
+        {
+          "name": "糖果纸",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "name": "必忘我",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "limit": [],
+      "effect": "将其喂给具有<notice text=\"如猪人、樱桃精灵、石虾、兔人、一角鲸、小高脚鸟与青年高脚鸟等\"进食组件</notice>的随从</notice>，随从进食后会忘记自己的仇恨目标，仇恨目标对其也会失去仇恨，持续<b>2天</b>。随从被玩家攻击后该效果立即消失"
     }
   ]
 }
