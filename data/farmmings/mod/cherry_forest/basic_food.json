@@ -159,7 +159,7 @@
       "sanity": null,
       "spoilDays": "永久",
       "degrees": {
-        "fruit": 0.5
+        "inedible": 0.5
       }
     }
   ]

@@ -36,7 +36,7 @@
         "hate_season": [
           "summer"
         ],
-        "water": "仅知适中",
+        "water": 2,
         "desc": "采摘时有<b>10%</b>概率额外获得鲜荔圆子奶茶",
         "fertilizer": {
           "formula": 4,
@@ -91,7 +91,7 @@
           "summer",
           "winter"
         ],
-        "water": "仅知适中",
+        "water": 2,
         "desc": "",
         "fertilizer": {
           "formula": 12,
@@ -145,7 +145,7 @@
         "hate_season": [
           "winter"
         ],
-        "water": "仅知较高",
+        "water": 3.5,
         "desc": "",
         "fertilizer": {
           "formula": -2,
