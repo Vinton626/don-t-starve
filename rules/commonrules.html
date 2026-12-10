@@ -18,6 +18,8 @@
   warn { color: #ff3d2a; }
   keyboard { color: #b7c4d0; }
   b { color: #7fd4ff; }
+  something { color: #ffffff; background: #2a2118; padding: 0 2px; }
+  somebody { color: #e89b7a; }
   notice { color: #f0d060; border-bottom: 1px dashed rgba(240, 208, 96, .75); }
   .stat-orb {
     display: inline-flex;
@@ -64,6 +66,8 @@
 <p>公式整段放进 b，里面有中文也一起放进去。括号里是一整条公式时，去掉括号，改用 b。括号只是公式里面的运算优先级时，括号留着，整段公式再套 b。例如 <b>22-2×周围人数</b>，以及 <b>20×(总数/阈值)</b>。</p>
 <p><warn>警告</warn> 的颜色是 #ff3d2a。需要读者特别注意、容易理解错的句子用它。</p>
 <p><keyboard>按键</keyboard> 的颜色是 #b7c4d0，灰里带一点蓝。用来写键盘和鼠标按键，例如 &lt;keyboard&gt;Alt&lt;/keyboard&gt;。</p>
+<p><something>特殊物品</something> 的颜色是 #ffffff（纯白）。skill 没有纯白标签（最浅中性是 <code>grey</code> #c5c5c5），故可用。标签名 <code>something</code>，用来标荆棘外壳、仙人掌糖果这类装备/功能物名，例如 &lt;something&gt;荆棘外壳&lt;/something&gt;。</p>
+<p><somebody>生物</somebody> 的颜色是 #e89b7a（偏粉的肉色）。与 skill 的 <code>lightbrown</code>（#e8c39a，浅棕）区分开。标签名 <code>somebody</code>，用来标影怪、猪人、石虾这类生物名，例如 &lt;somebody&gt;影怪&lt;/somebody&gt;。</p>
 
 <h2>notice 补充说明</h2>
 <p><notice>补充说明</notice> 是金色虚线下划线。悬停或点按后弹出 text。text 里要换行就写 \n。弹出的框和正文用同一套标签，所以可以写 &lt;character&gt;沃利&lt;/character&gt;，点名字会跳到该角色。例如 &lt;notice text="只能由&lt;character&gt;沃利&lt;/character&gt;制作"&gt;鲜果可丽饼&lt;/notice&gt;。属性栏里的生命值、饥饿值、理智值、力量值、激励值也可以这样写，例如 &lt;notice text="技能可提升上限"&gt;100&lt;/notice&gt;。</p>

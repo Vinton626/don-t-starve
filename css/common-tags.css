@@ -62,6 +62,10 @@
   text-underline-offset: 2px;
 }
 .tag-text character:hover { color: #ead4ff; }
+.tag-text something,
+.profile-text something { color: #ffffff; }
+.tag-text somebody,
+.profile-text somebody { color: #e89b7a; }
 .tag-text yellowgreen,
 .profile-text yellowgreen { color: #c6e05a; }
 .tag-text cyan,

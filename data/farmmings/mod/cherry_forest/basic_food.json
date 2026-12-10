@@ -161,6 +161,20 @@
       "degrees": {
         "inedible": 0.5
       }
+    },
+    {
+      "id": "flower_honey",
+      "name": "繁花蜜",
+      "foodtype": "veggie",
+      "health": 4.5,
+      "hunger": 6.25,
+      "sanity": 0,
+      "spoilDays": 40,
+      "source": "击杀<somebody>翠蜂</somebody><b>16.7%</b>获得；摧毁<something>樱化蜂巢</something>获得<b>×3</b>；收获<something>樱花蜂箱</something>获得；锤子敲击完全感染的<something>巨大蜂巢</something>获得<notice text=\"具体获取方式可类比<something>蜂蜜</something>\">*</notice>",
+      "degrees": {
+        "sweetener": 3
+      },
+      "effect": "每食用<b>1个</b>繁花蜜，可降低<b>5层</b><somebody>翠蜂</somebody>类生物攻击造成的<warn>蜂毒流血buff</warn>；当玩家的<health>生命值上限</health>提升不超过<b>300点</b>，饱食度不高于<b>98%</b>时，<notice text=\"buff效果叠加的同时会将buff的剩余时间提升<b>20%</b>\">每食用<b>1个</b></notice>繁花蜜，可提升玩家<b>3点</b><health>生命值上限</health>，持续<b>1天</b>"
     }
   ]
 }

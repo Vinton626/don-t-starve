@@ -1557,6 +1557,14 @@ body.food-modal-open { overflow: hidden; }
   margin: 6px 0;
   line-height: 1.6;
 }
+/* 料理/食物页 character 只上色，不跳转 */
+.dish-effect character,
+.food-effect character,
+.food-modal .tag-text character,
+.cook-dish .tag-text character {
+  cursor: inherit;
+  text-decoration: none;
+}
 .dish-effect details,
 .food-effect details {
   margin-top: 8px;

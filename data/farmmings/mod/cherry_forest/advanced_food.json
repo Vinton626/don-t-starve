@@ -24,7 +24,7 @@
         }
       ],
       "limit": [],
-      "effect": "将其喂给具有<notice text=\"如猪人、樱桃精灵、石虾、兔人、一角鲸、小高脚鸟与青年高脚鸟等\"进食组件</notice>的随从</notice>，随从进食后会被打包起来变成<notice text=\"<keyboard>右键</keyboard>可以将其放出\">糖装朋友</notice>"
+      "effect": "将其喂给具有<notice text=\"如<somebody>猪人</somebody>、<somebody>樱桃精灵</somebody>、<somebody>石虾</somebody>、<somebody>兔人</somebody>、<somebody>一角鲸</somebody>、<somebody>小高脚鸟</somebody>与<somebody>青年高脚鸟</somebody>等\"进食组件</notice>的随从</notice>，随从进食后会被打包起来变成<notice text=\"<keyboard>右键</keyboard>可以将其放出\">糖装朋友</notice>"
     },
     {
       "id": "curious_candy",
@@ -46,7 +46,7 @@
         }
       ],
       "limit": [],
-      "effect": "将其喂给具有<notice text=\"如猪人、樱桃精灵、石虾、兔人、一角鲸、小高脚鸟与青年高脚鸟等\"进食组件</notice>的随从</notice>，随从进食后会忘记自己有主人"
+      "effect": "将其喂给具有<notice text=\"如<somebody>猪人</somebody>、<somebody>樱桃精灵</somebody>、<somebody>石虾</somebody>、<somebody>兔人</somebody>、<somebody>一角鲸</somebody>、<somebody>小高脚鸟</somebody>与<somebody>青年高脚鸟</somebody>等\"进食组件</notice>的随从</notice>，随从进食后会忘记自己有主人"
     },
     {
       "id": "mint_candy",
@@ -120,7 +120,461 @@
         }
       ],
       "limit": [],
-      "effect": "将其喂给具有<notice text=\"如猪人、樱桃精灵、石虾、兔人、一角鲸、小高脚鸟与青年高脚鸟等\"进食组件</notice>的随从</notice>，随从进食后会忘记自己的仇恨目标，仇恨目标对其也会失去仇恨，持续<b>2天</b>。随从被玩家攻击后该效果立即消失"
+      "effect": "将其喂给具有<notice text=\"如<somebody>猪人</somebody>、<somebody>樱桃精灵</somebody>、<somebody>石虾</somebody>、<somebody>兔人</somebody>、<somebody>一角鲸</somebody>、<somebody>小高脚鸟</somebody>与<somebody>青年高脚鸟</somebody>等\"进食组件</notice>的随从</notice>，随从进食后会忘记自己的仇恨目标，仇恨目标对其也会失去仇恨，持续<b>2天</b>。随从被玩家攻击后该效果立即消失"
+    },
+    {
+      "id": "fruit_candy",
+      "name": "果味糖果",
+      "foodtype": null,
+      "health": 3,
+      "hunger": 25,
+      "sanity": null,
+      "spoilDays": null,
+      "cookSeconds": 40,
+      "number": 3,
+      "priority": 60,
+      "requires": [
+        {
+          "degree": "sweetener",
+          "op": ">=",
+          "value": 0.5
+        }
+      ],
+      "must": [
+        {
+          "name": "糖果纸",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "or": [
+            {
+              "name": "<烤>石榴",
+              "op": ">=",
+              "value": 1
+            },
+            {
+              "name": "<烤>樱桃",
+              "op": ">=",
+              "value": 1
+            }
+          ]
+        }
+      ],
+      "limit": [
+        {
+          "degree": "inedible"
+        }
+      ],
+      "effect": "喂食随从使其每秒恢复<b>8点</b><health>生命值</health>，持续<b>30秒</b>，共计<b>240点</b><health>生命值</health>"
+    },
+    {
+      "id": "soft_nougat",
+      "name": "软牛轧糖",
+      "foodtype": null,
+      "health": -3,
+      "hunger": 25,
+      "sanity": null,
+      "spoilDays": null,
+      "cookSeconds": 40,
+      "number": 3,
+      "priority": 60,
+      "requires": [],
+      "must": [
+        {
+          "name": "糖果纸",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "name": "乳白物",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "limit": [
+        {
+          "degree": "inedible"
+        }
+      ],
+      "effect": "喂食随从可使其看得见<somebody>影怪</somebody>并攻击<somebody>影怪</somebody>，如<somebody>猪人</somebody>随从会主动仇恨<somebody>影怪</somebody>，<somebody>石虾</somebody>随从会视玩家仇恨而仇恨<somebody>影怪</somebody>，持续<b>2天</b>"
+    },
+    {
+      "id": "cactus_candy",
+      "name": "仙人掌糖果",
+      "foodtype": null,
+      "health": -3,
+      "hunger": 25,
+      "sanity": null,
+      "spoilDays": null,
+      "cookSeconds": 40,
+      "number": 3,
+      "priority": 60,
+      "requires": [],
+      "must": [
+        {
+          "name": "糖果纸",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "name": "<烤>仙人掌",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "name": "鹅莓",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "limit": [
+        {
+          "degree": "inedible"
+        }
+      ],
+      "effect": "喂食随从使其拥有沃姆伍德<something>荆棘外壳</something>效果，<b>2秒</b>cd，<b>22.6点</b>伤害群体反伤，持续<b>2天</b>。该伤害不分敌友，可通过穿戴<something>荆棘外壳</something>或喂食其他随从<something>仙人掌糖果</something>来免疫"
+    },
+    {
+      "id": "spicy_candy",
+      "name": "辣味糖果",
+      "foodtype": null,
+      "health": -3,
+      "hunger": 25,
+      "sanity": null,
+      "spoilDays": null,
+      "cookSeconds": 40,
+      "number": 3,
+      "priority": 60,
+      "requires": [],
+      "must": [
+        {
+          "name": "糖果纸",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "name": "<烤>辣椒",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "limit": [
+        {
+          "degree": "inedible"
+        }
+      ],
+      "effect": "喂食随从使其免疫催眠和冰冻，持续<b>2天</b>"
+    },
+    {
+      "id": "cherry_cake",
+      "name": "樱桃蛋糕",
+      "foodtype": "veggie",
+      "health": 30,
+      "hunger": 37.5,
+      "sanity": 15,
+      "spoilDays": 10,
+      "cookSeconds": 20,
+      "priority": 15,
+      "requires": [
+        {
+          "degree": "fruit",
+          "op": ">=",
+          "value": 0.5
+        },
+        {
+          "degree": "sweetener",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "must": [
+        {
+          "name": "<烤>樱桃",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "name": "蝴蝶翅膀",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "limit": [],
+      "effect": ""
+    },
+    {
+      "id": "cherry_pie",
+      "name": "樱桃派",
+      "foodtype": "veggie",
+      "health": 40,
+      "hunger": 75,
+      "sanity": 50,
+      "spoilDays": 10,
+      "cookSeconds": 60,
+      "priority": 20,
+      "requires": [
+        {
+          "degree": "egg",
+          "op": ">=",
+          "value": 2
+        }
+      ],
+      "must": [
+        {
+          "name": "<烤>樱桃",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "name": "黄油",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "limit": [
+        {
+          "degree": "meat"
+        }
+      ],
+      "effect": ""
+    },
+    {
+      "id": "cherry_cola",
+      "name": "樱桃可乐",
+      "foodtype": "veggie",
+      "health": 3,
+      "hunger": 25,
+      "sanity": 10,
+      "spoilDays": 6,
+      "cookSeconds": 10,
+      "priority": 5,
+      "requires": [],
+      "must": [
+        {
+          "name": "<烤>樱桃",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "name": "冰",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "limit": [
+        {
+          "degree": "veg"
+        },
+        {
+          "degree": "egg"
+        },
+        {
+          "degree": "meat"
+        },
+        {
+          "degree": "inedible"
+        }
+      ],
+      "effect": ""
+    },
+    {
+      "id": "flower_toffee",
+      "name": "繁花太妃",
+      "foodtype": "veggie",
+      "health": 3,
+      "hunger": 12.5,
+      "sanity": 15,
+      "spoilDays": 15,
+      "cookSeconds": 20,
+      "priority": 12,
+      "requires": [
+        {
+          "degree": "sweetener",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "must": [
+        {
+          "name": "繁花蜜",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "limit": [
+        {
+          "degree": "meat"
+        }
+      ],
+      "effect": "樱花林模组新增的<character>旺达</character>最喜欢的食物之一；食用后消除<b>15层</b><warn>蜂毒流血buff</warn>，同时<health>生命值上限</health><b>+9</b>，持续<b>1天</b>。<health>生命值上限</health>机制与繁花蜜相同"
+    },
+    {
+      "id": "cherry_shrimp_stick",
+      "name": "樱虾棒",
+      "foodtype": "meat",
+      "health": 8,
+      "hunger": 25,
+      "sanity": 5,
+      "spoilDays": 6,
+      "cookSeconds": 15,
+      "priority": 20,
+      "requires": [],
+      "must": [
+        {
+          "or":[
+            {
+              "name": "<烤>樱虾",
+              "op": ">=",
+              "value": 1
+            },
+            {
+              "name": "<烤>死樱虾",
+              "op": ">=",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "name": "树枝",
+          "op": "=",
+          "value": 1
+        }
+      ],
+      "limit": [],
+      "effect": ""
+    },
+    {
+      "id": "cherry_shrimp_risotto",
+      "name": "樱虾烩饭",
+      "foodtype": "meat",
+      "health": 30,
+      "hunger": 37.5,
+      "sanity": 5,
+      "spoilDays": 15,
+      "cookSeconds": 20,
+      "priority": 30,
+      "requires": [
+        {
+          "degree": "veg",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "must": [
+        {
+          "or": [
+            {
+              "name": "<烤>樱虾",
+              "op": ">=",
+              "value": 1
+            },
+            {
+              "name": "<烤>死樱虾",
+              "op": ">=",
+              "value": 1
+            }
+          ]
+        }
+      ],
+      "limit": [
+        {
+          "degree": "meat"
+        },
+        {
+          "degree": "egg"
+        },
+        {
+          "degree": "inedible"
+        }
+      ],
+      "effect": ""
+    },
+    {
+      "id": "cherry_shrimp_stew",
+      "name": "樱虾杂烩",
+      "foodtype": "meat",
+      "health": 60,
+      "hunger": 75,
+      "sanity": 20,
+      "spoilDays": 6,
+      "cookSeconds": 20,
+      "priority": 30,
+      "requires": [],
+      "must": [
+        {
+          "or": [
+            {
+              "name": "<烤>樱虾",
+              "op": ">=",
+              "value": 1
+            },
+            {
+              "name": "<烤>死樱虾",
+              "op": ">=",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "name": "龙虾",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "name": "<烤>藤壶",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "limit": [
+        {
+          "degree": "inedible"
+        }
+      ],
+      "effect": ""
+    },
+    {
+      "id": "cherry_slushie",
+      "name": "樱桃冰沙",
+      "exclusive": "warly",
+      "foodtype": "veggie",
+      "health": 40,
+      "hunger": 25,
+      "sanity": 15,
+      "spoilDays": 6,
+      "cookSeconds": 10,
+      "priority": 20,
+      "requires": [],
+      "must": [
+        {
+          "name": "<烤>樱桃",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "name": "冰",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "name": "无花果",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "limit": [
+        {
+          "degree": "veg"
+        },
+        {
+          "degree": "inedible"
+        },
+        {
+          "degree": "meat"
+        }
+      ],
+      "effect": "<character name=\"沃利\">大厨</character>特色菜，<冷食>持续<b>5分钟</b>，并且攻击有<b>70%</b>概率附带<b>1次</b>冰冻效果"
     }
   ]
 }
