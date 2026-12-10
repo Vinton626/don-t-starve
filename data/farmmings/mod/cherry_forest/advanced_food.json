@@ -574,7 +574,7 @@
           "degree": "meat"
         }
       ],
-      "effect": "<character name=\"沃利\">大厨</character>特色菜，<冷食>持续<b>5分钟</b>，并且攻击有<b>70%</b>概率附带<b>1次</b>冰冻效果"
+      "effect": "<character>大厨</character>特色菜，<冷食>持续<b>5分钟</b>，并且攻击有<b>70%</b>概率附带<b>1次</b>冰冻效果"
     }
   ]
 }
