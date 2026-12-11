@@ -1,0 +1,362 @@
+/**
+ * 怪物图鉴专有样式。基础骨架（页面、抽屉、弹窗、mod 选择、概述）复用 foodfarm.css，
+ * 这里只写怪物特有的：标题栏 + 搜索、main 折叠、卡片标签、详情块。
+ */
+
+/* ---------- 标题栏：标题居中，搜索框右上角（手机上在正上方） ---------- */
+.monster-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+}
+.monster-search-wrap {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: min(300px, 46vw);
+}
+.monster-search {
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid rgba(201, 162, 39, .55);
+  background: rgba(20, 14, 8, .95);
+  color: #e6d3a4;
+  font: inherit;
+  font-size: 13px;
+}
+.monster-search::placeholder { color: #8a7860; }
+.monster-search:focus {
+  outline: none;
+  border-color: #c9a227;
+}
+
+/* 搜索结果：先展示怪物位置（模组 → main → tag），点按钮才跳转 */
+.monster-search-panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 30;
+  max-height: min(58vh, 420px);
+  overflow-y: auto;
+  background: rgb(14, 10, 7);
+  border: 1px solid rgba(201, 162, 39, .6);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, .55);
+}
+.monster-search-panel[hidden] { display: none; }
+.monster-search-results {
+  list-style: none;
+  margin: 0;
+  padding: 4px;
+}
+.monster-search-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border-bottom: 1px solid rgba(201, 162, 39, .18);
+}
+.monster-search-item:last-child { border-bottom: 0; }
+.monster-search-path {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+  color: #a89068;
+  line-height: 1.4;
+}
+.monster-search-origin { color: #f0d060; }
+.monster-search-main { color: #e6d3a4; }
+.monster-search-tags { color: #8a7860; }
+.monster-search-sep { color: #6e5428; }
+.monster-search-go {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 46%;
+  padding: 4px 9px;
+  border: 1px solid rgba(201, 162, 39, .55);
+  background: rgba(42, 30, 16, .9);
+  color: #f0d060;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.monster-search-go:hover {
+  background: rgba(62, 44, 22, .95);
+  border-color: #c9a227;
+  color: #ffe7a0;
+}
+.monster-search-go-arrow { color: #a89068; }
+.monster-search-empty {
+  padding: 10px;
+  color: #a89068;
+  font-size: 13px;
+}
+
+/* ---------- 模组块 → main 折叠 ---------- */
+.monster-main-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.monster-main {
+  border: 1px solid rgba(201, 162, 39, .22);
+  background: rgba(18, 13, 8, .55);
+}
+.monster-main-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  background: transparent;
+  color: #e6d3a4;
+  font: inherit;
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+}
+.monster-main-toggle:hover { background: rgba(42, 30, 16, .7); }
+.monster-main-arrow {
+  color: #a89068;
+  font-size: 12px;
+  width: 12px;
+}
+.monster-main-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: #f0d060;
+  letter-spacing: .08em;
+}
+.monster-main-count {
+  color: #a89068;
+  font-size: 12px;
+}
+.monster-main-body {
+  padding: 4px 10px 12px;
+}
+.monster-main-body[hidden] { display: none; }
+
+/* ---------- 怪物卡片 ---------- */
+.monster-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+.monster-card {
+  container-type: inline-size;
+  border: 1px solid rgba(201, 162, 39, .45);
+  background: rgba(20, 14, 8, .92);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .28);
+  transition: border-color .15s ease, background .15s ease;
+}
+.monster-card:hover,
+.monster-card:focus-within {
+  border-color: rgba(240, 208, 96, .85);
+  background: rgba(42, 30, 16, .94);
+}
+/* 深链跳过来的那一下闪烁，帮用户找到卡片 */
+.monster-card.is-flash {
+  border-color: #ffd84a;
+  box-shadow: 0 0 0 1px rgba(255, 216, 74, .6), 0 6px 20px rgba(255, 216, 74, .25);
+}
+.monster-card-main {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+  padding: 12px 10px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.monster-card-name {
+  color: #f0d060;
+  font-size: 16px;
+  letter-spacing: .06em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .8);
+}
+.monster-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.monster-chip {
+  display: inline-block;
+  padding: 1px 7px;
+  border: 1px solid rgba(201, 162, 39, .35);
+  background: rgba(28, 20, 12, .8);
+  color: #a89068;
+  font-size: 11px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+/* 三维在卡片里压缩一些，和 food 卡一致 */
+.monster-card .monster-card-stats states {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+.monster-card .monster-card-stats state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1 1 0;
+  min-width: 0;
+}
+.monster-card .monster-card-stats .stat-orb {
+  width: min(36px, 100%);
+  height: auto;
+  aspect-ratio: 1;
+}
+.monster-card .monster-card-stats .stat-emoji { font-size: clamp(12px, 7cqi, 17px); }
+.monster-card .monster-card-stats .stat-value {
+  width: 100%;
+  min-width: 0;
+  margin-top: 3px;
+  padding: 1px 0;
+  min-height: 17px;
+  font-size: clamp(9px, 2.6cqi, 12px);
+  white-space: nowrap;
+  text-align: center;
+}
+/* 攻击方式：卡片下方，占大比例 */
+.monster-card-attack {
+  margin-top: 2px;
+  padding: 6px 8px;
+  border-left: 2px solid rgba(201, 162, 39, .55);
+  background: rgba(12, 9, 6, .75);
+  color: #cbb88f;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+/* ---------- 右侧筛选 ---------- */
+.monster-filter-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 12px;
+  max-height: calc(100vh - 200px);
+  overflow-y: auto;
+}
+.monster-filter-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 6px;
+  border: 1px solid transparent;
+  color: #e6d3a4;
+  font-size: 13px;
+  cursor: pointer;
+}
+.monster-filter-item:hover { background: rgba(42, 30, 16, .7); }
+.monster-filter-item.is-on {
+  border-color: rgba(201, 162, 39, .55);
+  background: rgba(42, 30, 16, .9);
+}
+.monster-filter-item input { accent-color: #c9a227; }
+.monster-filter-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.monster-filter-count { color: #8a7860; font-size: 12px; }
+
+/* ---------- 详情弹窗内容 ---------- */
+.monster-modal-open { overflow: hidden; }
+.monster-modal .food-modal-panel { max-height: 86vh; overflow-y: auto; }
+.monster-modal-body { padding-bottom: 6px; }
+.monster-modal-block { margin-bottom: 14px; }
+.monster-modal-label {
+  margin-bottom: 6px;
+  color: #f0d060;
+  font-size: 13px;
+  letter-spacing: .1em;
+}
+.monster-modal-text {
+  color: #e6d3a4;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.monster-skill-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.monster-skill {
+  padding: 7px 9px;
+  border: 1px solid rgba(201, 162, 39, .25);
+  background: rgba(20, 14, 8, .85);
+}
+.monster-skill-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 3px;
+}
+.monster-skill-name {
+  color: #f0d060;
+  font-size: 14px;
+}
+.monster-skill-cd { color: #8a7860; font-size: 12px; }
+.monster-skill-action {
+  color: #cbb88f;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.monster-special {
+  margin-top: 8px;
+  padding: 7px 9px;
+  border-left: 2px solid rgba(255, 61, 42, .55);
+  background: rgba(28, 16, 10, .8);
+  color: #d8c39a;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.monster-special-label {
+  margin-right: 6px;
+  color: #ff9b9b;
+  font-size: 12px;
+}
+
+/* ---------- 手机：搜索框移到标题正上方 ---------- */
+@media (max-width: 720px) {
+  .monster-head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .monster-search-wrap {
+    position: static;
+    width: 100%;
+  }
+  .monster-search { font-size: 14px; padding: 9px 10px; }
+  .monster-search-item { flex-direction: column; align-items: stretch; }
+  .monster-search-go { max-width: 100%; justify-content: space-between; }
+  .monster-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .monster-card-main { padding: 10px 8px; }
+  .monster-card-name { font-size: 15px; }
+  .monster-card-attack { font-size: 12px; }
+}

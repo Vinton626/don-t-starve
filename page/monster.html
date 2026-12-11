@@ -4,45 +4,45 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>怪物</title>
-<style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body {
-    min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 24px;
-    color: #f0d060;
-    font-family: Palatino, "Palatino Linotype", "Songti SC", "STSong", "Noto Serif SC", serif;
-    background-color: #0c0907;
-    background-image:
-      radial-gradient(ellipse at center, rgba(12,8,6,.28) 0%, rgba(6,4,3,.72) 72%, rgba(0,0,0,.88) 100%),
-      linear-gradient(rgba(8,6,4,.5), rgba(8,6,4,.62)),
-      url("../img/Pc_background.jpg");
-    background-size: cover;
-    background-position: center top;
-    background-attachment: fixed;
-  }
-  h1 {
-    font-size: 32px;
-    font-weight: 700;
-    letter-spacing: 4px;
-    text-align: center;
-    text-shadow: 0 2px 2px rgba(0, 0, 0, .85);
-  }
-  @media (max-width: 720px) {
-    body {
-      padding: 12px 10px 24px;
-      background-image:
-        linear-gradient(rgba(18, 10, 16, .62), rgba(10, 6, 8, .78)),
-        url("../img/pe_background.jpg");
-      background-position: center 18%;
-    }
-    h1 { font-size: 24px; }
-  }
-</style>
+<link rel="stylesheet" href="../css/common-tags.css">
+<link rel="stylesheet" href="../css/foodfarm.css?v=37">
+<link rel="stylesheet" href="../css/monster.css?v=1">
 </head>
 <body>
-  <h1>功能正在开发中</h1>
+  <aside class="mod-drawer" id="mod-drawer">
+    <div class="mod-drawer-panel">
+      <div class="mod-drawer-title">模组选择</div>
+      <div class="mod-checks" id="mod-list"></div>
+    </div>
+    <button type="button" class="mod-drawer-handle" id="mod-drawer-handle" aria-expanded="false">
+      <span>模组选择</span>
+      <span class="mod-drawer-arrow" id="mod-drawer-arrow">&gt;</span>
+    </button>
+  </aside>
+  <a class="home-fab" href="../index.html">首页</a>
+  <a class="home-fab back-fab" href="../index.html">上一页</a>
+
+  <div class="page">
+    <h1 class="title">怪物</h1>
+    <div class="hub-grid">
+      <a class="hub-card" href="monster/monsters.html">怪物图鉴</a>
+    </div>
+  </div>
+
+  <aside class="page-overview" id="page-overview">
+    <button type="button" class="page-overview-btn" id="page-overview-btn" aria-expanded="false" aria-controls="page-overview-panel" title="概述">概述</button>
+    <div class="page-overview-panel" id="page-overview-panel" hidden>
+      <div class="page-overview-title" id="page-overview-title">概述</div>
+      <div class="page-overview-body tag-text" id="page-overview-body">目前只有「怪物图鉴」一块。左上可选模组数据，选择结果与怪物图鉴页共用。</div>
+    </div>
+  </aside>
+
+  <div id="notice-tip" class="notice-tip tag-text" hidden></div>
+  <script>window.APP_ROOT = "../";</script>
+  <script src="../js/common/tags.js?v=21"></script>
+  <script src="../js/monster/common.js?v=1"></script>
+  <script>
+    Monster.boot({ loadData: false });
+  </script>
 </body>
 </html>

@@ -57,7 +57,9 @@ const FOOD_TYPES = {
   goodies: { key: "goodies", name: "好东西" },
   monster: { key: "monster", name: "怪物" },
   moonshard: { key: "moonshard", name: "月亮碎片" },
-  miasma: { key: "miasma", name: "瘴气" }
+  miasma: { key: "miasma", name: "瘴气" },
+  /** 不是给吃的东西，但不属于「非食物」：still 有食用类型，只是其它用途 */
+  other: { key: "other", name: "其他" }
 };
 
 const MOD_CACHE_KEY = "foodfarm.mods";
@@ -571,8 +573,16 @@ const COLD_FOOD_EFFECT =
 const HOT_FOOD_EFFECT =
   "在角色个体温度低于62°时生效，提升个体体感温度40°(提升效果会随新鲜度减少而减少)，";
 
-function effectHTML(raw) {
-  const text = String(raw == null ? "" : raw).trim();
+/**
+ * effect 正文渲染。
+ * options.stripDisplay：去掉 <display> 包裹只留内容，详情弹窗用（卡片位置才需要 display）。
+ * 默认不剥，因为卡片传进来的已经是 display 里的内容。
+ */
+function effectHTML(raw, options) {
+  const opts = options || {};
+  let text = String(raw == null ? "" : raw).trim();
+  if (!text) return "";
+  if (opts.stripDisplay) text = stripDisplayTag(text).trim();
   if (!text) return "";
   let out = text
     .replace(/<\/?冷食>/g, m => (m.charAt(1) === "/" ? "" : "\0COLD\0"))
@@ -702,6 +712,48 @@ function foodStatesHTML(entry) {
     { kind: "hunger", valueHTML: val(entry.hunger) },
     { kind: "sanity", valueHTML: val(entry.sanity) }
   ]);
+}
+
+/** 是否写了三维字段（任一），用来决定卡片显示三维还是 display 文案 */
+function hasStateFields(entry) {
+  if (!entry || typeof entry !== "object") return false;
+  return Boolean(
+    Object.prototype.hasOwnProperty.call(entry, "health") ||
+    Object.prototype.hasOwnProperty.call(entry, "hunger") ||
+    Object.prototype.hasOwnProperty.call(entry, "sanity")
+  );
+}
+
+/**
+ * 取出 effect 里 <display>…</display> 的内容（只用于卡片位置）。
+ * 详情弹窗里这个标签要去掉、内容照常接在正文里，所以另用 stripDisplayTag。
+ */
+function displayTagContent(entry) {
+  const effect = entry && entry.effect != null ? String(entry.effect) : "";
+  const m = effect.match(/<display>([\s\S]*?)<\/display>/i);
+  return m ? m[1] : "";
+}
+
+/** 去掉 <display> 包裹，只留内容，供详情正文使用 */
+function stripDisplayTag(text) {
+  return String(text == null ? "" : text).replace(/<\/?display>/gi, "");
+}
+
+/**
+ * 卡片「三维位置」要显示什么：
+ * - 有三维字段 → 三维圆圈（缺值仍显示 -·-）
+ * - 没有三维字段且是非食物 → effect 里 <display> 的内容
+ * - 其它 → 三维圆圈（原行为）
+ * 返回 HTML，调用方负责包容器。
+ */
+function foodCardStatsHTML(entry) {
+  if (!entry) return "";
+  if (hasStateFields(entry)) return foodStatesHTML(entry);
+  if (isNonFood(entry)) {
+    const shown = displayTagContent(entry);
+    if (String(shown).trim()) return effectHTML(shown);
+  }
+  return foodStatesHTML(entry);
 }
 
 function degreeLabel(key) {
@@ -1103,6 +1155,10 @@ window.Foodfarm = {
   foodMatchesDish,
   dishesForFood,
   foodStatesHTML,
+  hasStateFields,
+  displayTagContent,
+  stripDisplayTag,
+  foodCardStatsHTML,
   foodDegreesHTML,
   degreeLabel,
   foodTypeLabel,

@@ -3,7 +3,7 @@
     {
       "id": "four_dimensional_candy",
       "name": "四次元糖果",
-      "foodtype": null,
+      "foodtype": "other",
       "health": null,
       "hunger": null,
       "sanity": null,
@@ -29,7 +29,7 @@
     {
       "id": "curious_candy",
       "name": "奇趣糖果",
-      "foodtype": null,
+      "foodtype": "other",
       "health": null,
       "hunger": null,
       "sanity": null,
@@ -51,7 +51,7 @@
     {
       "id": "mint_candy",
       "name": "薄荷糖果",
-      "foodtype": null,
+      "foodtype": "other",
       "health": -3,
       "hunger": 25,
       "sanity": null,
@@ -92,7 +92,7 @@
     {
       "id": "forgetful_candy",
       "name": "忘忧糖果",
-      "foodtype": null,
+      "foodtype": "other",
       "health": -3,
       "hunger": 25,
       "sanity": null,
@@ -125,7 +125,7 @@
     {
       "id": "fruit_candy",
       "name": "果味糖果",
-      "foodtype": null,
+      "foodtype": "other",
       "health": 3,
       "hunger": 25,
       "sanity": null,
@@ -171,7 +171,7 @@
     {
       "id": "soft_nougat",
       "name": "软牛轧糖",
-      "foodtype": null,
+      "foodtype": "other",
       "health": -3,
       "hunger": 25,
       "sanity": null,
@@ -202,7 +202,7 @@
     {
       "id": "cactus_candy",
       "name": "仙人掌糖果",
-      "foodtype": null,
+      "foodtype": "other",
       "health": -3,
       "hunger": 25,
       "sanity": null,
@@ -238,7 +238,7 @@
     {
       "id": "spicy_candy",
       "name": "辣味糖果",
-      "foodtype": null,
+      "foodtype": "other",
       "health": -3,
       "hunger": 25,
       "sanity": null,
@@ -575,6 +575,407 @@
         }
       ],
       "effect": "<character>大厨</character>特色菜，<冷食>持续<b>5分钟</b>，并且攻击有<b>70%</b>概率附带<b>1次</b>冰冻效果"
+    },
+    {
+      "id": "rose_muffin",
+      "name": "玫瑰松饼",
+      "foodtype": "veggie",
+      "health": 0,
+      "hunger": 37.5,
+      "sanity": 33,
+      "spoilDays": 20,
+      "cookSeconds": 10,
+      "priority": 10,
+      "requires": [
+        {
+          "degree": "sweetener",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "must": [
+        {
+          "name": "玫瑰果",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "limit": [],
+      "effect": ""
+    },
+    {
+      "id": "crystal_cherry_bullet",
+      "name": "晶樱弹",
+      "foodtype": null,
+      "number": 30,
+      "priority": 256,
+      "cookSeconds": 40, 
+      "requires": [],
+      "must": [
+        {
+          "or": [
+            {
+              "name": "晶樱桃",
+              "op": "=",
+              "value": 1
+            },
+            {
+              "name": "桦栗果",
+              "op": "=",
+              "value": 1
+            },
+            {
+              "name": "浆果",
+              "op": "=",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "name": "晶樱桃",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "name": "烤桦栗果",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "name": "浆果",
+          "op": "=",
+          "value": 1
+        }
+      ],
+      "limit": [],
+      "effect": "<display><character>沃尔特</character>专属物品</display>，拥有<b>20点</b><damage>伤害</damage><b>+30点</b><planar>位面伤害</planar>。发射时的攻击类似与<somebody>晶樱蜂</somebody>造成的特殊攻击，可以穿透多个目标；也会被具有反弹该特殊攻击特性的物品反弹"
+    },
+    {
+      "id": "crystal_cherry_torch",
+      "name": "晶樱火炬",
+      "foodtype": null,
+      "priority": 256,
+      "cookSeconds": 40,
+      "requires": [
+        {
+          "degree": "meat",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "degree": "egg",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "must": [
+        {
+          "name": "晶樱桃",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "limit": [],
+      "effect": "<display><character>威尔逊</character>与<character>薇洛</character>专属物品</display>，<warn>无限耐久</warn>，给持有者<b>每分钟</b>提供<b>1.33点</b><sanity>理智值</sanity>；可以点燃任何火炬可以点燃的物品，产生粉色火焰，但是不会烧毁他们，也不会扩散。被点燃的生物被杀死凋落物会被烤熟，烤不熟的会变成灰烬；受到威尔逊与薇洛的技能树影响"
+    },
+    {
+      "id": "crystal_cherry_bell",
+      "name": "晶樱铃",
+      "foodtype": null,
+      "priority": 256,
+      "cookSeconds": 40,
+      "requires": [],
+      "must": [
+        {
+          "name": "晶樱桃",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "name": "烤土豆",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "limit": [],
+      "effect": "<display><character>沃尔夫冈</character>专属物品</display>，<warn>无限耐久</warn>，<damage>伤害</damage><b>27.2点</b>，给持有者<b>每分钟</b>提供<b>1.33点</b><sanity>理智值</sanity>；拥有和宝石哑铃一样的恢复<cyan>力量值</cyan>的能力，同时每次使用将为使用者恢复<b>2点</b><sanity>理智值</sanity>，受到沃尔夫冈的技能树影响"
+    },
+    {
+      "id": "crystal_cherry_potion", 
+      "name": "晶樱药剂",
+      "foodtype": null,
+      "priority": 256,
+      "cookSeconds": 40,
+      "requires": [],
+      "must": [
+        {
+          "name": "晶樱桃",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "name": "<烤>香蕉",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "name": "冰",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "name": "树枝",
+          "op": "=",
+          "value": 1
+        }
+      ],
+      "limit": [],
+      "effect": "<display><character>温蒂</character>专属物品</display>，同<character>温蒂</character>其他药剂，可对<somebody>阿比盖尔</somebody>或<something>阿比盖尔之花</something>使用，使<somebody>阿比盖尔</somebody>瞬间升到<b>3级</b>，或者瞬间将<somebody>阿比盖尔</somebody>的血量恢复至<b>50%</b>(前者优先)；只有<somebody>阿比盖尔</somebody>低于3级或血量低于50%才可使用"
+    },
+    {
+      "id": "rift_scholar",
+      "name": "裂隙学",
+      "foodtype": null,
+      "cookSeconds": 40,
+      "requires": [
+        {
+          "degree": "meat",
+          "op": ">=",
+          "value": 2.5
+        },
+        {
+          "degree": "fish",
+          "op": ">=",
+          "value": 1.5
+        }
+      ],
+      "must": [
+        {
+          "name": "晶樱桃",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "limit": [],
+      "effect": "<display><character>薇克巴顿</character>专属物品</display>，<warn>可使用<b>2次</b></warn>，和大部分书籍一样，只有<notice text=\"<b>-50点</b><sanity>理智值</sanity>\">薇克巴顿、麦斯威尔</notice>与<notice text=\"<b>-33点</b><sanity>理智值</sanity>\">沃特</notice>能够阅读；当世界允许<something>荒野裂隙</something>生成时：如果身边没有<something>荒野裂隙</something>，则会在当前位置生成一个裂隙；如果身边有<something>荒野裂隙</something>，则会使裂隙进入下一阶段；可通过书柜恢复耐久；通过该方式可控制裂隙产生位置，也可避免世界自己生成裂隙，通过该方式每个世界最多产生<b>3个</b><something>裂隙</something>"
+    },
+    {
+      "id": "crystal_cherry_circuit",
+      "name": "晶樱电路",
+      "foodtype": null,
+      "priority": 256,
+      "cookSeconds": 40,
+      "requires": [
+        {
+          "degree": "veg",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "must": [
+        {
+          "name": "晶樱桃",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "name": "蝴蝶翅膀",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "limit": [],
+      "effect": "<display><character>WX-78</character>专属物品</display>，<warn>可使用<b>4次</b></warn>，占用<b>1格</b>插槽。当在<character>机器人</character>的电路槽里时，可以将其他电路从电路槽上拔下造成的耐久损耗降低为原来的<b>1/<something>晶樱电路</something>数量</b>；当在<character>机器人</character>的电路槽里时，可以将其他电路从电路槽上拔下造成的电量流失<notice text=\"如果大于该电路占用槽数则全部保留\">保留<b><something>晶樱电路</something>数量</b></notice>"
+    },
+    {
+      "id": "crystal_cherry_balloons",
+      "name": "一堆晶樱气球",
+      "foodtype": null,
+      "exclusive": "warly",
+      "cookSeconds": 40,
+      "priority": 888,
+      "requires": [],
+      "must": [
+        {
+          "name": "晶樱桃",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "name": "黄油",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "name": "蜂蜜",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "name": "浆果",
+          "op": "=",
+          "value": 1
+        }
+      ],
+      "limit": [],
+      "effect": "<display><character>韦斯</character>专属物品</display>，可以由<character>韦斯</character>消耗<b>5点</b><sanity>理智值</sanity>制作<something>晶樱气球</something>"
+    },
+    {
+      "id": "crystal_cherry_mask",
+      "name": "晶樱面具",
+      "foodtype": null,
+      "priority": 256,
+      "cookSeconds": 40,
+      "requires": [
+        {
+          "degree": "meat",
+          "op": "<=",
+          "value": 2.5
+        }
+      ],
+      "must": [
+        {
+          "name": "晶樱桃",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "name": "蜂蜜",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "limit": [],
+      "effect": "<display><character>伍迪</character>专属物品</display>，<warn>无限耐久</warn>，给持有者<b>每分钟</b>提供<b>1.33点</b><sanity>理智值</sanity>；穿戴后身边将不再生成<something>黄蜂巢</something>，也不会受到<somebody>黄蜂</somebody>的主动攻击；可以使穿戴者具有50%的樱花林初始声望，穿戴后所有声望操作将在其中完成，和穿戴者本身相互独立；可以作为樱花林存储和转移声望的容器；会和<something>路西斧</something>触发特殊对话"
+    },
+    {
+      "id": "crystal_cherry_high_hat",
+      "name": "晶樱高礼帽",
+      "foodtype": null,
+      "cookSeconds": 40,
+      "priority": 256,
+      "requires": [],
+      "must": [
+        {
+          "name": "晶樱桃",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "name": "龙虾",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "name": "黄油",
+          "op": "=",
+          "value": 1
+        }
+      ],
+      "limit": [],
+      "effect": "<display><character>薇洛</character>和<character>麦斯威尔</character>专属物品</display>，给穿戴者<b>每分钟</b>提供<b>1.33点</b><sanity>理智值</sanity>"
+    },
+    {
+      "id": "crystal_cherry_paint",
+      "name": "晶樱变身涂鸦",
+      "foodtype": null,
+      "priority": 256,
+      "cookSeconds": 40,
+      "requires": [
+        {
+          "degree": "diary",
+          "op": ">",
+          "value": 0
+        }
+      ],
+      "must": [
+        {
+          "name": "晶樱桃",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "name": "冰",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "name": "蜂蜜",
+          "op": "=",
+          "value": 1
+        }
+      ],
+      "limit": [],
+      "effect": "<display><character>韦伯</character>专属物品</display>，<character>韦伯</character>喂食给任意蜘蛛使其变身为<somebody>晶樱蜘蛛</somebody>"
+    },
+    {
+      "id": "crystal_cherry_visor",
+      "name": "晶樱护目镜",
+      "foodtype": null,
+      "priority": 256,
+      "cookSeconds": 40,
+      "requires": [
+        {
+          "degree": "veg",
+          "op": ">=",
+          "value": 2
+        }
+      ],
+      "must": [
+        {
+          "name": "晶樱桃",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "name": "冰",
+          "op": "=",
+          "value": 1
+        }
+      ],
+      "limit": [],
+      "effect": "<display><character>薇诺娜</character>专属物品</display>，<warn>无限耐久</warn>，给穿戴者<b>每分钟</b>提供<b>1.33点</b><sanity>理智值</sanity>；穿戴后，<b>4个</b>地皮半径内的投石机将获得<b>5点</b><planar>位面伤害</planar>"
+    },
+    {
+      "id": "crystal_cherry_fork",
+      "name": "晶樱餐叉",
+      "foodtype": null,
+      "exclusive": "warly",
+      "cookSeconds": 40,
+      "priority": 512,
+      "requires": [],
+      "must": [
+        {
+          "name": "晶樱桃",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "limit": [],
+      "effect": "<display><character>沃利</character>专属物品</display>，<warn>无限耐久</warn>，拥有<b>17点</b><damage>伤害</damage><b>+5点</b><planar>位面伤害</planar>；给使用者<b>每分钟</b>提供<b>1.33点</b><sanity>理智值</sanity>，手持时提供<b>25%</b>移速加成，且食用肉类食物的速度将变得和素食食物一样快。对樱花林生物有<b>10%</b>的<damage>伤害加成</damage>。除了<something>一堆晶樱气球</something>，<character>沃利</character>在使用<something>便携烹饪锅</something>时如果放入<something>晶樱桃</something>则所有料理都会变为<something>晶樱餐叉</something>"
+    },
+    {
+      "id": "soul_hat",
+      "name": "灵魂帽",
+      "foodtype": null,
+      "cookSeconds": 40,
+      "priority": 256,
+      "requires": [],
+      "must": [
+        {
+          "name": "晶樱桃",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "name": "石榴",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "only": ["晶樱桃", "石榴"],
+      "limit": [],
+      "effect": "<display><character>沃托克斯</character>专属物品</display>，<warn>无限耐久</warn>，给穿戴者<b>每分钟</b>提供<b>-3.33点</b><sanity>理智值</sanity>；穿戴后，每分钟给予<character>沃托克斯</character>一个<something>灵魂</something>；当<something>灵魂</something>满时仍会产生<something>灵魂</something>导致<something>灵魂溢出</something>"
     }
   ]
 }

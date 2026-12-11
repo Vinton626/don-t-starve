@@ -30,10 +30,13 @@
     "keyboard",
     "green",
     "cyan",
+    "lightcyan",
+    "eggyolk",
     "lightpurple",
     "age",
     "notice",
     "character",
+    "creature",
     "something",
     "somebody",
     "meat",
@@ -95,10 +98,15 @@
     warn: "#ff3d2a",
     keyboard: "#b7c4d0",
     green: "#7dce7a",
+    cyan: "#4dffea",
+    lightcyan: "#b6fff3",
     notice: "#f0d060",
     character: "#d7a6ff",
+    creature: "#ffb26b",
     something: "#ffffff",
     somebody: "#e89b7a",
+    /** 培根煎蛋图标里蛋黄的青色（取自游戏内 64×64 图标 #207488），与力量值的 cyan #4dffea 区分 */
+    eggyolk: "#207488",
     meat: "#c2185b",
     veg: "#7dce7a",
     fruit: "#ff9b9b",
@@ -256,6 +264,15 @@
         el.addEventListener("click", () => {
           const name = (el.getAttribute("name") || el.textContent || "").trim();
           opts.onCharacterClick(name, el);
+        });
+      });
+    }
+    // creature：生物名跳转，与 character 同一套交互（跳怪物图鉴）
+    if (typeof opts.onCreatureClick === "function") {
+      root.querySelectorAll("creature").forEach(el => {
+        el.addEventListener("click", () => {
+          const name = (el.getAttribute("name") || el.textContent || "").trim();
+          opts.onCreatureClick(name, el);
         });
       });
     }

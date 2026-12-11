@@ -4,45 +4,60 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>主线</title>
-<style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body {
-    min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 24px;
-    color: #f0d060;
-    font-family: Palatino, "Palatino Linotype", "Songti SC", "STSong", "Noto Serif SC", serif;
-    background-color: #0c0907;
-    background-image:
-      radial-gradient(ellipse at center, rgba(12,8,6,.28) 0%, rgba(6,4,3,.72) 72%, rgba(0,0,0,.88) 100%),
-      linear-gradient(rgba(8,6,4,.5), rgba(8,6,4,.62)),
-      url("../img/Pc_background.jpg");
-    background-size: cover;
-    background-position: center top;
-    background-attachment: fixed;
-  }
-  h1 {
-    font-size: 32px;
-    font-weight: 700;
-    letter-spacing: 4px;
-    text-align: center;
-    text-shadow: 0 2px 2px rgba(0, 0, 0, .85);
-  }
-  @media (max-width: 720px) {
-    body {
-      padding: 12px 10px 24px;
-      background-image:
-        linear-gradient(rgba(18, 10, 16, .62), rgba(10, 6, 8, .78)),
-        url("../img/pe_background.jpg");
-      background-position: center 18%;
-    }
-    h1 { font-size: 24px; }
-  }
-</style>
+<link rel="stylesheet" href="../css/common-tags.css">
+<link rel="stylesheet" href="../css/foodfarm.css?v=37">
+<link rel="stylesheet" href="../css/storyline.css?v=1">
 </head>
 <body>
-  <h1>功能正在开发中</h1>
+  <a class="home-fab" href="../index.html">首页</a>
+  <a class="home-fab back-fab" href="../index.html">上一页</a>
+
+  <div class="page">
+    <h1 class="title">主线</h1>
+
+    <main class="story-tree">
+      <!-- 第一行：首秋工作 -->
+      <div class="tree-row">
+        <a class="tree-node tree-wide" href="storyline/autumn.html">
+          <span class="tree-node-name">首秋工作</span>
+        </a>
+      </div>
+
+      <div class="tree-link" aria-hidden="true"></div>
+
+      <!-- 第二行：四季轮转 -->
+      <div class="tree-row">
+        <a class="tree-node tree-wide" href="storyline/seasons.html">
+          <span class="tree-node-name">四季轮转</span>
+        </a>
+      </div>
+
+      <!-- 第三行：分叉 -->
+      <div class="tree-split" aria-hidden="true">
+        <span class="tree-split-bar"></span>
+      </div>
+
+      <div class="tree-fork">
+        <!-- 左：月亮线 -->
+        <a class="tree-node tree-branch is-moon" href="storyline/moon.html">
+          <span class="tree-logo">
+            <img src="../img/moon.png" alt="月亮线">
+          </span>
+          <span class="tree-node-name">月亮线</span>
+        </a>
+
+        <!-- 中间：both，比两边小 -->
+        <a class="tree-node tree-both" href="storyline/both.html">both</a>
+
+        <!-- 右：暗影线 -->
+        <a class="tree-node tree-branch is-dark" href="storyline/dark.html">
+          <span class="tree-logo">
+            <img src="../img/dark.png" alt="暗影线">
+          </span>
+          <span class="tree-node-name">暗影线</span>
+        </a>
+      </div>
+    </main>
+  </div>
 </body>
 </html>

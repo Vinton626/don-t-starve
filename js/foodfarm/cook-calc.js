@@ -34,8 +34,16 @@
         const e = String(d.effect == null ? "" : d.effect).trim();
         return e && e !== "无特殊效果" && e !== "无";
       }
-    }
+    },
+    /** 非食物：foodtype 显式为 null。原版有牛奶帽，樱花林有一批糖果 */
+    nonfood: { key: "nonfood", name: "非食物", test: d => isNonFoodDish(d) }
   };
+
+  /** foodtype 显式写成 null 才算非食物；没写该字段的不算（规则见 foodfarmrules） */
+  function isNonFoodDish(dish) {
+    if (!dish || typeof dish !== "object") return false;
+    return Object.prototype.hasOwnProperty.call(dish, "foodtype") && dish.foodtype === null;
+  }
 
   function num(v) {
     const n = Number(v);
@@ -399,6 +407,47 @@
       .filter(Boolean);
   }
 
+  /**
+   * 碟级白名单：dish.only 列出的食材之外，任何一格都不许出现。
+   * 与 must 的区别：must 只是「至少要放」，only 是「只能放这些」。
+   * 例：{"only": ["晶樱桃","石榴"]} 表示 4 格全部由这两种组成，各至少 1 个。
+   */
+  function onlyList(dish) {
+    const raw = dish && dish.only;
+    const list = Array.isArray(raw) ? raw : raw == null ? [] : [raw];
+    return list.map(v => String(v == null ? "" : v).trim()).filter(Boolean);
+  }
+
+  /** 该格食材是否在白名单内（按名字或 id 比，短名 baseName / baseId 也认） */
+  function slotInOnlyList(item, list) {
+    if (!item) return true;
+    const ing = item.degrees != null ? item : ingredientFromFood(item);
+    if (!ing) return true;
+    const keys = [
+      String(ing.id || "").trim(),
+      String(ing.name || "").trim(),
+      String(ing.baseId || "").trim(),
+      String(ing.baseName || "").trim()
+    ].filter(Boolean);
+    return keys.some(key => list.indexOf(key) >= 0);
+  }
+
+  /**
+   * only 是否满足：白名单里每种都至少 1 格，且没有任何一格在名单外。
+   * 未满 4 格时只检查「已放入的都在名单内」，允许后面再补（供预览用）。
+   */
+  function onlySatisfied(dish, agg) {
+    const list = onlyList(dish);
+    if (!list.length) return true;
+    const slots = (agg && Array.isArray(agg.slots) ? agg.slots : []).filter(Boolean);
+    if (!slots.length) return true;
+    if (!slots.every(item => slotInOnlyList(item, list))) return false;
+    // 未满锅：还可能有空格，够不够放齐由 must 去管
+    const filled = agg && agg.filled != null ? !!agg.filled : slots.length >= SLOTS;
+    if (!filled) return true;
+    return list.every(name => (agg.names && (agg.names[name] || 0)) >= 1);
+  }
+
   function atLeastOneRawSatisfied(dish, names) {
     const list = atLeastOneRawList(dish);
     if (!list.length) return true;
@@ -414,12 +463,13 @@
     return !!base && list.indexOf(base) >= 0;
   }
 
-  /** 单道料理是否匹配当前 names/tags（不看槽位是否满 4） */
-  function dishMatches(dish, names, tags) {
+  /** 单道料理是否匹配当前 names/tags（不看槽位是否满 4）。agg 有值时额外校验 only 白名单 */
+  function dishMatches(dish, names, tags, agg) {
     if (!dish || (!dish.id && !dish.name)) return false;
     const preferOrigin = dish.origin != null ? dish.origin : "";
     const limits = Array.isArray(dish.limit) ? dish.limit : [];
     if (limits.some(entry => limitHits(entry, names, tags))) return false;
+    if (agg && !onlySatisfied(dish, agg)) return false;
     const must = Array.isArray(dish.must) ? dish.must : [];
     if (must.some(entry => !mustSatisfied(entry, names, preferOrigin))) return false;
     if (!atLeastOneRawSatisfied(dish, names)) return false;
@@ -430,6 +480,33 @@
 
   function priorityOf(dish) {
     return num(dish && dish.priority);
+  }
+
+  /**
+   * 锅类型。
+   * normal（普通烹饪锅）：不出现 exclusive 料理，含大厨特色菜材料时直接落到保底产出（潮湿黏糊）。
+   * warly（便携烹饪锅 / 大厨专用锅）：在普通料理基础上解锁 exclusive: "warly" 的料理。
+   */
+  const POT = {
+    normal: { key: "normal", name: "普通烹饪锅", warly: false },
+    warly: { key: "warly", name: "便携烹饪锅", warly: true }
+  };
+
+  /** 是否为沃利等「大厨专属」料理 */
+  function isExclusiveDish(dish) {
+    return !!(dish && String(dish.exclusive || "").trim() === "warly");
+  }
+
+  /** 该料理能否在当前锅里出现 */
+  function dishAllowedInPot(dish, pot) {
+    if (!isExclusiveDish(dish)) return true;
+    return !!(pot && POT[pot] && POT[pot].warly);
+  }
+
+  /** 按锅类型过滤料理清单 */
+  function dishesForPot(dishes, pot) {
+    const list = Array.isArray(dishes) ? dishes : [];
+    return list.filter(d => dishAllowedInPot(d, pot));
   }
 
   function weightOf(dish) {
@@ -495,9 +572,10 @@
    *   result     唯一候选时直接给出；并列时为 null，看 candidates
    *   wetGoop    满 4 格且落到保底料理（潮湿黏糊）
    */
-  function cook(slots, dishes) {
+  function cook(slots, dishes, pot) {
     const agg = aggregate(slots);
-    const list = Array.isArray(dishes) ? dishes : [];
+    // 普通锅先剔除大厨特色菜：配方只符合它们时，会自然落到保底产出（潮湿黏糊）
+    const list = dishesForPot(dishes, pot);
     if (!agg.filled) {
       return {
         ok: false,
@@ -512,7 +590,7 @@
       };
     }
 
-    const matching = list.filter(d => !isFallbackDish(d) && dishMatches(d, agg.names, agg.tags));
+    const matching = list.filter(d => !isFallbackDish(d) && dishMatches(d, agg.names, agg.tags, agg));
     const candidates = topPriorityGroup(matching);
     if (candidates.length) {
       return cookResult(agg, matching, candidates, candidates.length === 1 ? "unique" : "tie");
@@ -537,13 +615,13 @@
   }
 
   /** 未满 4 格时：哪些料理「目前条件尚未被打破」，供预览（must/requires 已满足的部分 + 未踩 limit） */
-  function previewPossible(slots, dishes) {
+  function previewPossible(slots, dishes, pot) {
     const agg = aggregate(slots);
-    const list = Array.isArray(dishes) ? dishes : [];
+    const list = dishesForPot(dishes, pot);
     const playable = list.filter(d => !isFallbackDish(d));
     if (!agg.count) return { aggregate: agg, dishes: playable.slice() };
     if (agg.filled) {
-      const r = cook(slots, dishes);
+      const r = cook(slots, dishes, pot);
       // 保底结果时列表里也只展示潮湿黏糊
       return { aggregate: agg, dishes: r.matching };
     }
@@ -554,6 +632,8 @@
     const loose = playable.filter(dish => {
       const limits = Array.isArray(dish.limit) ? dish.limit : [];
       if (limits.some(entry => limitHits(entry, agg.names, agg.tags))) return false;
+      // 已有格子踩到 only 白名单外的食材，这道就不可能了
+      if (!onlySatisfied(dish, agg)) return false;
       // 已放入的度若某 requires 用 < / <= 且已经超标，则不可能；度为 0 仍可后续补上（隐含 >0 不在此提前排除）
       const requires = Array.isArray(dish.requires) ? dish.requires : [];
       if (requires.some(req => requirePreviewBroken(req, agg.tags))) return false;
@@ -581,7 +661,8 @@
       sanityUp: d => num(d.sanity) > sanityMin,
       healthDown: d => num(d.health) < 0,
       sanityDown: d => num(d.sanity) < 0,
-      special: WANT.special.test
+      special: WANT.special.test,
+      nonfood: isNonFoodDish
     };
 
     return (Array.isArray(dishes) ? dishes : []).filter(dish =>
@@ -1028,6 +1109,7 @@
     SLOTS,
     DEGREE_KEYS,
     WANT,
+    isNonFoodDish,
     num,
     useFoods,
     ingredientFromFood,
@@ -1044,6 +1126,12 @@
     supplementFill,
     exampleRecipes,
     priorityOf,
+    POT,
+    isExclusiveDish,
+    dishAllowedInPot,
+    dishesForPot,
+    onlyList,
+    onlySatisfied,
     weightOf,
     topPriorityGroup
   };

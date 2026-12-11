@@ -1,0 +1,14 @@
+{
+  "mods": [
+    {
+      "name": "原版",
+      "tag": "",
+      "monster": "data/monster/origin/monster.json"
+    },
+    {
+      "name": "樱花林",
+      "tag": "cherry_forest",
+      "monster": "data/monster/mod/cherry_forest/monster.json"
+    }
+  ]
+}

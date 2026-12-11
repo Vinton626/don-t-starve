@@ -1,0 +1,82 @@
+{
+  "items": [
+    {
+      "id": "hound",
+      "name": "猎犬",
+      "main": "敌对生物",
+      "tag": ["群居", "夜行", "常见"],
+      "health": 100,
+      "hunger": null,
+      "sanity": null,
+      "attack": "<b>20点</b><damage>伤害</damage>，成对成群冲锋",
+      "manage": "见到就绕开，或用<something>长矛</something>卡住补给一起打。成群时先拉开距离逐个击破，别被围住",
+      "range": "<b>1个</b>地皮",
+      "live": "黄昏与夜晚在某些地形上刷新；听到狗叫<b>约30秒</b>后成群出现，季节越往后成群数量越多",
+      "机制": {
+        "skill1": { "name": "扑咬", "cd": "<b>3秒</b>", "action": "向前扑出并对路径上的目标造成<damage>伤害</damage>" },
+        "skill2": { "name": "嚎叫", "cd": "<b>15秒</b>", "action": "召唤附近的同类靠近支援" },
+        "special": "被火焰点燃后会慌张乱跑，不会继续攻击"
+      },
+      "activity": "猎犬潮：整群猎犬会周期性袭击基地",
+      "extra": "可以用<something>猎犬牙</something>制作<something>猎犬之牙</something>"
+    },
+    {
+      "id": "pig_guard",
+      "name": "猪人守卫",
+      "main": "中立生物",
+      "tag": ["群居", "可雇佣", "常见"],
+      "health": 250,
+      "hunger": null,
+      "sanity": null,
+      "attack": "<b>33.34点</b><damage>伤害</damage>的连击，被激怒后整群一起上",
+      "manage": "用<something>怪物肉</something>喂食可临时雇佣；被激怒时跑出猪屋范围再回来就会脱战",
+      "range": "近身，约<b>2个</b>地皮内会追击",
+      "live": "猪人屋附近。白天外出活动，夜晚回屋",
+      "机制": {
+        "skill1": { "name": "连击", "cd": "无", "action": "每<b>3秒</b>进行连续<b>2次</b>攻击" },
+        "special": "满月时会变成疯猪，攻击性大幅提升"
+      },
+      "activity": "满月夜全场猪人同时变身",
+      "extra": "击杀会掉落<something>猪皮</something>与<something>大肉</something>"
+    },
+    {
+      "id": "spider",
+      "name": "蜘蛛",
+      "main": "敌对生物",
+      "tag": ["群居", "洞穴", "常见"],
+      "health": 100,
+      "hunger": null,
+      "sanity": -25,
+      "attack": "<b>20点</b><damage>伤害</damage>，会吐网减速",
+      "manage": "白天蜘蛛巢里的蜘蛛不活跃，可以直接敲巢；被围攻时用<something>火把</something>驱散",
+      "range": "<b>2个</b>地皮",
+      "live": "蜘蛛巢附近。夜晚与受惊时出巢",
+      "机制": {
+        "skill1": { "name": "吐网", "cd": "<b>6秒</b>", "action": "射出蛛网降低目标移速，持续<b>3秒</b>" },
+        "skill2": { "name": "围攻", "cd": "<b>10秒</b>", "action": "呼叫巢内所有蜘蛛一同攻击" },
+        "special": "<b>附近每有1名玩家</b>，蜘蛛的攻击会变强"
+      },
+      "activity": "蜘蛛巢会随等级提升，最高可产生蜘蛛女王",
+      "extra": ""
+    },
+    {
+      "id": "chest_mimic",
+      "name": "宝箱怪",
+      "main": "特殊生物",
+      "tag": ["稀有", "可驯化"],
+      "health": 200,
+      "hunger": null,
+      "sanity": null,
+      "attack": "<b>25点</b><damage>伤害</damage>，伪装成宝箱后突袭",
+      "manage": "靠近前先观察是否有呼吸般的细微起伏；用投掷物远程打一下试探",
+      "range": "伪装状态下不会主动移动",
+      "live": "随机生成在遗迹与洞穴中，外观与普通宝箱一致",
+      "机制": {
+        "skill1": { "name": "突袭", "cd": "一次性", "action": "被打开或攻击时立即变形并反击" },
+        "special": "击杀后获得大量稀有物品，也可能触发陷阱"
+      },
+      "activity": "部分活动会提高宝箱怪的出现概率",
+      "extra": ""
+    }
+  ]
+}

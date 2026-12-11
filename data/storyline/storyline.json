@@ -1,0 +1,29 @@
+{
+  "chapters": [
+    {
+      "id": "autumn",
+      "name": "首秋工作",
+      "data": "data/storyline/autumn.json"
+    },
+    {
+      "id": "seasons",
+      "name": "四季轮转",
+      "data": "data/storyline/seasons.json"
+    },
+    {
+      "id": "moon",
+      "name": "月亮线",
+      "data": "data/storyline/moon.json"
+    },
+    {
+      "id": "both",
+      "name": "both",
+      "data": "data/storyline/both.json"
+    },
+    {
+      "id": "dark",
+      "name": "暗影线",
+      "data": "data/storyline/dark.json"
+    }
+  ]
+}

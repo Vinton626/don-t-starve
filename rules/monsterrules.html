@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>怪物图鉴数据规则</title>
+<style>
+  body { font-family: "Noto Serif SC", serif; line-height: 1.7; max-width: 820px; margin: 32px auto; color: #1c140c; }
+  code { font-family: Consolas, monospace; }
+  p { margin: 0.4em 0; }
+  h2 { margin-top: 1.6em; }
+  b { color: #7fd4ff; }
+  health { color: #ff6b78; }
+  hunger { color: #c49212; }
+  sanity { color: #c65a12; }
+  damage { color: #5d7084; }
+  warn { color: #ff3d2a; }
+  something { color: #ffffff; background: #2a2118; padding: 0 2px; }
+  somebody { color: #e89b7a; }
+  creature { color: #ffb26b; text-decoration: underline; }
+  notice { color: #f0d060; border-bottom: 1px dashed rgba(240, 208, 96, .75); }
+</style>
+</head>
+<body>
+<p>这份文件只给写内容和 AI 看，不参与游戏页面。通用标签与三维规则见 <a href="commonrules.html">commonrules.html</a>。</p>
+<p>数据目录：<code>data/monster/</code>。<code>mod_config.json</code> 列出模组，每项写 <code>name</code>、<code>tag</code>、<code>monster</code>（该模组的怪物 JSON 路径）。每个 JSON 顶层是 <code>{ "items": [ … ] }</code>。条目不必写 <code>origin</code>，归属由 <code>mod_config.json</code> 注入。</p>
+
+<h2>字段总览</h2>
+<p>一条怪物至少写 <code>id</code>、<code>name</code>、<code>main</code>、<code>tag</code>。</p>
+<p><code>id</code>：唯一标识。跨模组重复时，加载后模组条目的 id 会自动加 <code>tag_</code> 前缀、名字加「模组名·」前缀；名字也参与 <code>&lt;creature&gt;</code> 匹配。</p>
+<p><code>name</code>：显示名。可以写 <notice>notice</notice>、<something>something</something> 等标签。</p>
+<p><code>main</code>：<strong>主分类，必须单值</strong>，例如「敌对生物」「中立生物」「特殊生物」。页面里每个模组先按 <code>main</code> 分出可折叠的大块，点开才显示卡片。不写时归入「未分类」，条目不会消失。</p>
+<p><code>tag</code>：<strong>数组</strong>（写单个字符串也认，会被包成数组），作为小分类。右侧「筛选」面板按它列选项，选中多个时是「且」的关系。</p>
+
+<h2>三维</h2>
+<p><code>health</code> / <code>hunger</code> / <code>sanity</code>。怪物多数只有 <code>health</code>。值为 <code>null</code>、<code>undefined</code> 或空串时显示 <code>-·-</code>，不套 <b>b</b>，规则同 commonrules。三个都没写时不显示三维行。</p>
+
+<h2>攻击与战斗</h2>
+<p><code>attack</code>：<strong>攻击方式，展示在卡片下方占较大面积</strong>，也是详情的基础信息。写简短一句话，例如 <code>"&lt;b&gt;20点&lt;/b&gt;&lt;damage&gt;伤害&lt;/damage&gt;，成对成群冲锋"</code>。</p>
+<p><code>range</code>：攻击范围。卡片上不显示，详情里与 <code>attack</code> 同一行展示。</p>
+<p><code>manage</code>：整个战斗流程中需要处理的攻击与技能，写应对思路。<strong>只在点击卡片后的详情里显示</strong>，标题为「应对」。</p>
+<p><code>live</code>：生成区域与生成机制。<strong>只显示在详情里</strong>，标题为「生成」。</p>
+
+<h2>机制（技能）</h2>
+<p>键名就是 <code>机制</code>。值得写成对象：<code>skill1</code>、<code>skill2</code>… 每项含 <code>name</code>、<code>cd</code>、<code>action</code>；<code>special</code> 写一段补充说明。</p>
+<pre><code>"机制": {
+  "skill1": { "name": "吐网", "cd": "&lt;b&gt;6秒&lt;/b&gt;", "action": "射出蛛网降低目标移速，持续&lt;b&gt;3秒&lt;/b&gt;" },
+  "skill2": { "name": "围攻", "cd": "&lt;b&gt;10秒&lt;/b&gt;", "action": "呼叫巢内所有蜘蛛一同攻击" },
+  "special": "&lt;b&gt;附近每有1名玩家&lt;/b&gt;，蜘蛛的攻击会变强"
+}</code></pre>
+<p><code>skill1</code>、<code>skill2</code>… 按编号排序。也接受数组写法（每项带 <code>name</code> / <code>cd</code> / <code>action</code>）。<code>cd</code> 省略时不显示「冷却」。<code>special</code> 单独渲染成红边提示块，标题「特殊」。</p>
+
+<h2>其它内容</h2>
+<p><code>activity</code>：相关的特殊事件，详情里标题为「相关事件」。</p>
+<p><code>extra</code>：额外内容，详情里标题为「额外」。暂不做特殊处理，按正文标签渲染即可。</p>
+
+<h2>正文标签</h2>
+<p><code>attack</code>、<code>manage</code>、<code>range</code>、<code>live</code>、<code>activity</code>、<code>extra</code>、技能的 <code>action</code> 与 <code>special</code> 都走同一套白名单：<code>b</code>、三维、<code>damage</code>、<code>warn</code>、<code>something</code>、<code>somebody</code>、<code>notice</code>、<code>creature</code> 等，见 commonrules。不要写未列入白名单的 HTML。</p>
+
+<h2>&lt;creature&gt; 标签</h2>
+<p>用来标怪物名，点了跳到怪物图鉴并直接打开该条目，交互同 skill 页的 <code>&lt;character&gt;</code>。颜色 #ffb26b。注意<strong>不要用 <code>&lt;monster&gt;</code></strong>：那个标签已经是烹饪度里的「<monster>怪物度</monster>」，两者不能混。</p>
+<p>写法：<code>&lt;creature&gt;猎犬&lt;/creature&gt;</code>。显示名与条目名不同时写 <code>&lt;creature name="猎犬"&gt;它&lt;/creature&gt;</code>。</p>
+
+<h2>页面行为</h2>
+<p>模组选择：左上抽屉，勾选结果存在 localStorage 的 <code>monster.mods</code>，与食物图鉴各自独立。</p>
+<p>搜索：页面右上角（手机为正上方）。输入后先列出每个命中怪物的位置「模组 › 主分类 › 标签」，不展示其它内容；点结果按钮跳转到 <code>monsters.html?id=…</code> 并自动打开详情。</p>
+<p>筛选：右侧抽屉，只按 <code>tag</code> 过滤，<code>main</code> 已经在大分类里做过。</p>
+</body>
+</html>

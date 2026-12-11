@@ -1,0 +1,275 @@
+/**
+ * 主线页（树状流程图）
+ * 骨架复用 foodfarm.css 的背景与 .home-fab / .page / .title，这里只写树本身。
+ */
+
+body {
+  height: auto;
+  min-height: 100vh;
+  overflow: auto;
+}
+
+.page {
+  gap: 18px;
+  overflow: visible;
+}
+
+.story-tree {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  padding: 6px 0 24px;
+}
+
+/* ---------- 行与连接线 ---------- */
+.tree-row {
+  display: flex;
+  justify-content: center;
+}
+
+.tree-link {
+  width: 2px;
+  height: 26px;
+  margin: 0 auto;
+  background: rgba(201, 162, 39, .55);
+}
+
+/* 第二行到分叉：一条横线，两端各往下伸一段 */
+.tree-split {
+  position: relative;
+  width: min(760px, 100%);
+  height: 34px;
+  margin: 0 auto;
+}
+.tree-split-bar {
+  position: absolute;
+  left: 25%;
+  right: 25%;
+  top: 17px;
+  height: 2px;
+  background: rgba(201, 162, 39, .55);
+}
+.tree-split-bar::before,
+.tree-split-bar::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 2px;
+  height: 17px;
+  background: rgba(201, 162, 39, .55);
+}
+.tree-split-bar::before { left: 0; }
+.tree-split-bar::after { right: 0; }
+
+/* ---------- 节点通用 ---------- */
+.tree-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  text-decoration: none;
+  color: #e6d3a4;
+  background: rgba(20, 14, 8, .92);
+  border: 1px solid rgba(201, 162, 39, .45);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .32);
+  transition: border-color .15s ease, background .15s ease, transform .15s ease;
+}
+.tree-node:hover,
+.tree-node:focus-visible {
+  outline: none;
+  border-color: rgba(240, 208, 96, .9);
+  background: rgba(42, 30, 16, .95);
+}
+.tree-node:active { transform: translateY(1px); }
+
+.tree-node-name {
+  color: #f0d060;
+  letter-spacing: .22em;
+  text-indent: .22em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .85);
+}
+
+/* 第一、二行：横幅长条 */
+.tree-wide {
+  width: min(760px, 100%);
+  min-height: 76px;
+  padding: 18px 22px;
+}
+.tree-wide .tree-node-name { font-size: clamp(17px, 2.4vw, 21px); }
+
+/* ---------- 第三行：左右分叉 + 中间 both ---------- */
+.tree-fork {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+}
+
+/* 左右两个大块：上边沿用一条短线接回分叉横线 */
+.tree-branch {
+  min-height: 240px;
+  padding: 22px 18px 18px;
+  gap: 14px;
+}
+.tree-branch::before {
+  content: "";
+  position: absolute;
+  top: -17px;
+  left: 50%;
+  width: 2px;
+  height: 17px;
+  margin-left: -1px;
+  background: rgba(201, 162, 39, .55);
+}
+.tree-branch .tree-node-name { font-size: clamp(16px, 2.2vw, 19px); }
+
+/* logo：圆形容器，图片铺满 */
+.tree-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(130px, 15vw, 172px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  background: rgba(10, 7, 4, .9);
+  border: 1px solid rgba(201, 162, 39, .4);
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, .6);
+}
+.tree-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.tree-branch:hover .tree-logo,
+.tree-branch:focus-visible .tree-logo {
+  border-color: rgba(240, 208, 96, .85);
+}
+
+/* 月亮线偏冷白，暗影线偏紫，给边框一点区分 */
+.tree-branch.is-moon { border-color: rgba(140, 200, 240, .45); }
+.tree-branch.is-moon:hover,
+.tree-branch.is-moon:focus-visible { border-color: rgba(180, 225, 255, .9); }
+.tree-branch.is-dark { border-color: rgba(140, 90, 200, .5); }
+.tree-branch.is-dark:hover,
+.tree-branch.is-dark:focus-visible { border-color: rgba(190, 140, 255, .9); }
+
+/* 中间：比两边窄、矮的小方块按钮 */
+.tree-both {
+  min-width: 86px;
+  padding: 14px 12px;
+  font-family: inherit;
+  font-size: 14px;
+  letter-spacing: .12em;
+  color: #f0d060;
+  border-style: dashed;
+  border-color: rgba(201, 162, 39, .65);
+  background: rgba(28, 20, 12, .92);
+}
+
+/* ---------- 子页正文（storyline/*.html 共用） ---------- */
+.story-sub {
+  flex: 0 0 auto;
+  width: min(760px, 100%);
+  margin: 0 auto;
+  padding: 22px 20px;
+  color: #e6d3a4;
+  font-size: 15px;
+  line-height: 1.85;
+  background: rgba(12, 9, 6, .88);
+  border: 1px solid rgba(201, 162, 39, .55);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .35);
+}
+.story-sub h2 {
+  margin: 0 0 10px;
+  color: #f0d060;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: .12em;
+}
+.story-sub p { margin: 0 0 10px; }
+.story-sub p:last-child { margin-bottom: 0; }
+
+/* 正文：一段连续的富文本，靠 <br> 或空行分段 */
+.story-text {
+  color: #e6d3a4;
+  font-size: 15px;
+  line-height: 1.9;
+  letter-spacing: .01em;
+}
+.story-text + .story-text { margin-top: 14px; }
+.story-lead {
+  margin-bottom: 14px;
+  color: #cbb88f;
+  font-size: 14px;
+  text-align: center;
+}
+.story-extra {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(201, 162, 39, .28);
+}
+/* 正文里的折叠与表格跟随主题 */
+.story-text details {
+  margin: 10px 0;
+  padding: 8px 10px;
+  border: 1px solid rgba(201, 162, 39, .25);
+  background: rgba(20, 14, 8, .7);
+}
+.story-text summary {
+  color: #f0d060;
+  cursor: pointer;
+}
+.story-text table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 10px 0;
+  font-size: 14px;
+}
+.story-text th,
+.story-text td {
+  padding: 5px 8px;
+  border: 1px solid rgba(201, 162, 39, .3);
+  text-align: left;
+}
+.story-text th { color: #f0d060; background: rgba(42, 30, 16, .7); }
+
+/* ---------- 手机 ---------- */
+@media (max-width: 720px) {
+  .tree-link { height: 20px; }
+  .tree-split { height: 26px; }
+  .tree-split-bar { left: 25%; right: 25%; top: 13px; }
+  .tree-split-bar::before,
+  .tree-split-bar::after { height: 13px; }
+
+  .tree-wide { min-height: 60px; padding: 14px 16px; }
+
+  /* 手机上分叉改成竖排：月亮线 → both → 暗影线 */
+  .tree-fork {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .tree-branch {
+    min-height: 0;
+    padding: 18px 14px 16px;
+  }
+  .tree-branch::before { display: none; }
+  .tree-logo { width: 118px; }
+  .tree-both {
+    min-width: 0;
+    width: 120px;
+    margin: 0 auto;
+    padding: 9px 10px;
+  }
+  .tree-split-bar { left: 0; right: 0; }
+
+  .story-sub {
+    padding: 16px 14px;
+    font-size: 14px;
+  }
+}

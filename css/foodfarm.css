@@ -1252,6 +1252,10 @@ body.food-modal-open { overflow: hidden; }
   box-shadow: 0 16px 40px rgba(0, 0, 0, .55);
 }
 .cook-pot-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   padding: 10px 14px;
   border-bottom: 1px solid rgba(201, 162, 39, .35);
 }
@@ -1260,6 +1264,43 @@ body.food-modal-open { overflow: hidden; }
   font-size: 18px;
   font-weight: 700;
   letter-spacing: .12em;
+}
+
+/* ---------- 锅类型切换（普通锅 / 大厨锅） ---------- */
+.pot-switch {
+  display: inline-flex;
+  flex: 0 0 auto;
+  border: 1px solid rgba(201, 162, 39, .55);
+  background: rgba(20, 14, 8, .9);
+}
+.pot-switch-wide {
+  display: flex;
+  width: 100%;
+  margin-bottom: 10px;
+}
+.pot-switch-btn {
+  padding: 5px 12px;
+  border: 0;
+  background: transparent;
+  color: #a89068;
+  font: inherit;
+  font-size: 13px;
+  letter-spacing: .06em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease;
+}
+.pot-switch-wide .pot-switch-btn { flex: 1 1 0; }
+.pot-switch-btn + .pot-switch-btn { border-left: 1px solid rgba(201, 162, 39, .35); }
+.pot-switch-btn:hover { background: rgba(42, 30, 16, .85); color: #e6d3a4; }
+.pot-switch-btn.is-on {
+  background: rgba(62, 44, 22, .95);
+  color: #f0d060;
+  font-weight: 700;
+}
+.pot-switch-btn.is-on[data-pot="warly"] {
+  background: rgba(96, 62, 20, .95);
+  color: #ffe7a0;
 }
 .cook-pot-panel-body {
   flex: 1 1 auto;

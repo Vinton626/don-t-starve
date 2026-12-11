@@ -1,0 +1,44 @@
+{
+  "items": [
+    {
+      "id": "cherry_spirit",
+      "name": "樱桃精灵",
+      "main": "中立生物",
+      "tag": ["樱花林", "可雇佣"],
+      "health": 150,
+      "hunger": null,
+      "sanity": null,
+      "attack": "挥洒樱花瓣进行<b>12点</b><damage>伤害</damage>的范围攻击",
+      "manage": "先喂<something>繁花蜜</something>提升好感，被激怒时躲到樱花树后脱战",
+      "range": "<b>1.5个</b>地皮扇形",
+      "live": "只生成在樱花林群系，樱花树附近密度最高",
+      "机制": {
+        "skill1": { "name": "花瓣舞", "cd": "<b>8秒</b>", "action": "原地旋转对周围目标造成持续<damage>伤害</damage>" },
+        "skill2": { "name": "花护", "cd": "<b>20秒</b>", "action": "为自己附加<b>5秒</b>减伤护盾" },
+        "special": "在樱花树下战斗会持续回复<health>生命值</health>"
+      },
+      "activity": "樱花季期间全群系刷新率提升",
+      "extra": "喂<something>仙人掌糖果</something>可以让随从获得反伤效果"
+    },
+    {
+      "id": "cherry_shrimp",
+      "name": "樱虾",
+      "main": "敌对生物",
+      "tag": ["樱花林", "水生", "稀有"],
+      "health": 80,
+      "hunger": null,
+      "sanity": null,
+      "attack": "钳击造成<b>15点</b><damage>伤害</damage>",
+      "manage": "在水边引它上岸再打，水中移速极快",
+      "range": "<b>1个</b>地皮",
+      "live": "樱花池塘浅水区，水下可潜伏",
+      "mechanism": "见 <code>机制</code> 字段",
+      "机制": {
+        "skill1": { "name": "潛水", "cd": "<b>12秒</b>", "action": "潜入水下<b>3秒</b>，期间无法被攻击" },
+        "special": "被钓上来时会直接进入濒死状态"
+      },
+      "activity": "樱花祭活动期间会成群出现",
+      "extra": ""
+    }
+  ]
+}

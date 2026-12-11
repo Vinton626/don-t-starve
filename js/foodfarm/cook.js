@@ -20,7 +20,9 @@ const cook = {
   openDegrees: new Set(),
   exampleCache: new Map(),
   /** 满锅并列时当前查看的料理 id */
-  resultFocusId: ""
+  resultFocusId: "",
+  /** 当前锅类型：normal 普通烹饪锅 / warly 便携烹饪锅（解锁大厨特色菜） */
+  pot: "normal"
 };
 
 function plainMetric(value) {
@@ -41,6 +43,11 @@ function dishKey(dish) {
   if (!dish) return "";
   if (dish.id != null && String(dish.id).trim()) return String(dish.id).trim();
   return String(dish.name || "").trim();
+}
+
+/** 当前锅类型下能出现的料理（普通锅排除大厨特色菜），用于举例与判定 */
+function potDishes() {
+  return CookCalc.dishesForPot(cook.dishes, cook.pot);
 }
 
 function foodKey(food) {
@@ -77,7 +84,7 @@ function dishCardHTML(dish) {
     (Foodfarm.foodTypeText(dish)
       ? `<div class="food-card-type">${Foodfarm.foodTypeHTML(dish)}</div>`
       : "") +
-    `<div class="food-card-stats tag-text">${Foodfarm.foodStatesHTML(dish)}</div>` +
+    `<div class="food-card-stats tag-text">${Foodfarm.foodCardStatsHTML(dish)}</div>` +
     `</button>`
   );
 }
@@ -170,7 +177,8 @@ function dishInfoHTML(dish, opts) {
     must || rawNote ? `<p>必用：${must || ""}${rawNote}</p>` : "",
     limit ? `<p>限制：${limit}</p>` : "",
     (() => {
-      const fx = Foodfarm.effectHTML(dish.effect);
+      // 详情里去掉 <display> 包裹，内容照常接在「效果：」后面
+      const fx = Foodfarm.effectHTML(dish.effect, { stripDisplay: true });
       return fx ? `<div class="tag-text dish-effect">效果：${fx}</div>` : "";
     })()
   ].join("");
@@ -193,7 +201,7 @@ function mustEntryHTML(entry, preferOrigin) {
 function ensureExamples(dish) {
   const id = dishKey(dish);
   if (!cook.exampleCache.has(id)) {
-    cook.exampleCache.set(id, CookCalc.exampleRecipes(dish, cook.foods, cook.dishes));
+    cook.exampleCache.set(id, CookCalc.exampleRecipes(dish, cook.foods, potDishes()));
   }
   return cook.exampleCache.get(id);
 }
@@ -238,7 +246,7 @@ function rerollExamples(id) {
     const key = exampleRecipeKey(rec);
     if (key) exclude[key] = true;
   });
-  const next = CookCalc.exampleRecipes(dish, cook.foods, cook.dishes, { exclude, want: 2 });
+  const next = CookCalc.exampleRecipes(dish, cook.foods, potDishes(), { exclude, want: 2 });
   if (next.fresh) cook.exampleCache.set(id, next);
   else cook.exampleCache.set(id, { recipes: current.recipes || [], note: "没有其他可行配方" });
   refreshExampleBlocks(id);
@@ -254,7 +262,7 @@ function dishFullHTML(dish, opts) {
     `<article class="cook-dish">` +
     `<div class="cook-dish-head">` +
     `<div class="cook-dish-name">${esc(dish.name || dish.id)}</div>` +
-    `<div class="food-card-stats tag-text">${Foodfarm.foodStatesHTML(dish)}</div>` +
+    `<div class="food-card-stats tag-text">${Foodfarm.foodCardStatsHTML(dish)}</div>` +
     `</div>` +
     `<div class="cook-dish-scroll tag-text">${dishInfoHTML(dish, opts)}</div>` +
     `<div class="cook-dish-examples tag-text" data-dish-examples="${esc(dishKey(dish))}">${dishExamplesMarkup(dish, false)}</div>` +
@@ -679,7 +687,7 @@ function mobileResultHTML(state) {
   const filled = cook.slots.filter(Boolean);
   if (filled.length >= 4) return filledResultHTML(state);
 
-  let list = CookCalc.previewPossible(filled, cook.dishes).dishes || [];
+  let list = CookCalc.previewPossible(filled, cook.dishes, cook.pot).dishes || [];
   const count = filled.length;
   const head = count
     ? `<div class="cook-preview-label">已放 ${count} / 4 · 可能产生 ${list.length} 道</div>`
@@ -699,7 +707,7 @@ function renderCookState() {
   const filled = cook.slots.filter(Boolean);
   const state = filled.length
     ? (filled.length >= 4
-      ? CookCalc.cook(filled, cook.dishes)
+      ? CookCalc.cook(filled, cook.dishes, cook.pot)
       : { aggregate: CookCalc.aggregate(filled), wetGoop: false, result: null, candidates: [], ok: false })
     : null;
 
@@ -741,7 +749,7 @@ function renderPossibleList() {
   const host = Foodfarm.$("possible-list");
   if (!host) return;
   const filled = cook.slots.filter(Boolean);
-  let list = CookCalc.previewPossible(filled, cook.dishes).dishes;
+  let list = CookCalc.previewPossible(filled, cook.dishes, cook.pot).dishes;
   list = CookCalc.filterWanted(list, [...cook.calcWant], {
     healMin: cook.healMin,
     sanityMin: cook.sanityMin
@@ -836,6 +844,37 @@ function closeModal(id) {
 }
 
 /* ---------- 绑定 ---------- */
+
+function paintPotSwitch() {
+  document.querySelectorAll("[data-pot]").forEach(btn => {
+    const on = btn.getAttribute("data-pot") === cook.pot;
+    btn.classList.toggle("is-on", on);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+}
+
+/** 切换锅类型：普通锅不出现大厨特色菜，当前锅里的结果要重算 */
+function setPot(pot) {
+  const next = CookCalc.POT[pot] ? pot : "normal";
+  if (next === cook.pot) return;
+  cook.pot = next;
+  cook.resultFocusId = "";
+  // 举例要按新锅类型重算：普通锅不该出现大厨菜的示例
+  cook.exampleCache.clear();
+  paintPotSwitch();
+  renderCookState();
+}
+
+function bindPotSwitch() {
+  document.addEventListener("click", e => {
+    const btn = e.target.closest("[data-pot]");
+    if (!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+    setPot(btn.getAttribute("data-pot"));
+  });
+  paintPotSwitch();
+}
 
 function bindUI() {
   ["cook-calc-drawer", "cook-filter-drawer"].forEach(id => {
@@ -994,6 +1033,7 @@ function renderAll() {
 
 bindWantChecks();
 bindUI();
+bindPotSwitch();
 
 Foodfarm.bootFoodfarm({
   onReady: renderAll,

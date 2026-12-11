@@ -62,6 +62,14 @@
   text-underline-offset: 2px;
 }
 .tag-text character:hover { color: #ead4ff; }
+/* creature：生物名，点了跳到怪物图鉴对应条目。与 someone/monster 区分开 */
+.tag-text creature {
+  color: #ffb26b;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.tag-text creature:hover { color: #ffd2a8; }
 .tag-text something,
 .profile-text something { color: #ffffff; }
 .tag-text somebody,
@@ -70,6 +78,9 @@
 .profile-text yellowgreen { color: #c6e05a; }
 .tag-text cyan,
 .profile-text cyan { color: #4dffea; }
+/* eggyolk：培根煎蛋蛋黄的青色，取自游戏内图标 #207488，比力量值的 cyan 更深更蓝 */
+.tag-text eggyolk,
+.profile-text eggyolk { color: #207488; }
 .tag-text lightcyan,
 .profile-text lightcyan { color: #b6fff3; }
 .tag-text lightorange,

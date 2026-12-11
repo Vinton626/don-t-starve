@@ -137,7 +137,7 @@
       "cooked": {
         "id": "cherry_shrimp_cooked",
         "name": "熟樱虾",
-        "foodtyp": "meat",
+        "foodtype": "meat",
         "health": 1,
         "hunger": 12.5,
         "sanity": 0,
@@ -147,18 +147,6 @@
           "fruit": 0.5
         }
       }
-    },
-    {
-      "id": "candy_paper",
-      "name": "糖果纸",
-      "source": "樱桃子人物专属配方制作",
-      "hide": true,
-      "foodtype": "",
-      "health": null,
-      "hunger": null,
-      "sanity": null,
-      "spoilDays": "永久",
-      "degrees": {}
     },
     {
       "id": "flower_honey",
@@ -173,6 +161,30 @@
         "sweetener": 3
       },
       "effect": "每食用<b>1个</b>繁花蜜，可降低<b>5层</b><somebody>翠蜂</somebody>类生物攻击造成的<warn>蜂毒流血buff</warn>；当玩家的<health>生命值上限</health>提升不超过<b>300点</b>，饱食度不高于<b>98%</b>时，<notice text=\"buff效果叠加的同时会将buff的剩余时间提升<b>20%</b>\">每食用<b>1个</b></notice>繁花蜜，可提升玩家<b>3点</b><health>生命值上限</health>，持续<b>1天</b>"
+    },
+    {
+      "id": "candy_paper",
+      "name": "糖果纸",
+      "source": "<character>樱桃子</character>人物专属配方制作",
+      "hide": true,
+      "foodtype": "",
+      "health": null,
+      "hunger": null,
+      "sanity": null,
+      "spoilDays": "永久",
+      "degrees": {}
+    },
+    {
+      "id": "crystal_cherry",
+      "name": "晶樱桃",
+      "source": "<something>樱桃裂隙</something>在生长到下一个阶段时掉落",
+      "hide": true,
+      "foodtype": "",
+      "health": null,
+      "hunger": null,
+      "sanity": null,
+      "spoilDays": "永久",
+      "degrees": {}
     }
   ]
 }

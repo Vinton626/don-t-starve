@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>料理篇</title>
 <link rel="stylesheet" href="../../css/common-tags.css">
-<link rel="stylesheet" href="../../css/foodfarm.css?v=36">
+<link rel="stylesheet" href="../../css/foodfarm.css?v=38">
 </head>
 <body class="cook-page">
   <aside class="mod-drawer" id="mod-drawer">
@@ -31,6 +31,10 @@
 
       <div class="cook-calc-mobile" id="cook-calc-mobile" hidden>
         <div class="cook-mobile-title">烹饪锅</div>
+        <div class="pot-switch pot-switch-wide" role="group" aria-label="锅类型">
+          <button type="button" class="pot-switch-btn is-on" data-pot="normal" aria-pressed="true">普通锅</button>
+          <button type="button" class="pot-switch-btn" data-pot="warly" aria-pressed="false">便携烹饪锅</button>
+        </div>
         <div class="cook-result tag-text" id="cook-result-m">
           <div class="cook-result-empty">可能产生的料理将显示在这里</div>
         </div>
@@ -50,6 +54,10 @@
   <section class="cook-pot-panel" id="cook-pot-panel" hidden>
     <div class="cook-pot-panel-head">
       <div class="cook-pot-panel-title">烹饪锅</div>
+      <div class="pot-switch" role="group" aria-label="锅类型">
+        <button type="button" class="pot-switch-btn is-on" data-pot="normal" aria-pressed="true">普通锅</button>
+        <button type="button" class="pot-switch-btn" data-pot="warly" aria-pressed="false">便携烹饪锅</button>
+      </div>
     </div>
     <div class="cook-pot-panel-body">
       <button type="button" class="cook-possible-btn" id="cook-possible-btn">可能产生的食物</button>
@@ -145,7 +153,7 @@
   <script>window.APP_ROOT = "../../";</script>
   <script src="../../js/common/tags.js?v=20"></script>
   <script src="../../js/foodfarm/common.js?v=23"></script>
-  <script src="../../js/foodfarm/cook-calc.js?v=17"></script>
-  <script src="../../js/foodfarm/cook.js?v=27"></script>
+  <script src="../../js/foodfarm/cook-calc.js?v=18"></script>
+  <script src="../../js/foodfarm/cook.js?v=28"></script>
 </body>
 </html>

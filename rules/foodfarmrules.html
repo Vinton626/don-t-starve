@@ -78,8 +78,20 @@
 <p>多种：写 <code>foodtype</code> + <code>foodtype2</code> + <code>foodtype3</code>… 有几种写几个。例如浆果 <code>"foodtype":"veggie","foodtype2":"berry"</code>；怪物肉 <code>"foodtype":"meat","foodtype2":"monster"</code>。</p>
 <p>也可以从 <code>foodtype1</code> 起笔：必须同时有 <code>foodtype2</code>（只写 1 不合法）。之后同样 <code>foodtype3</code>…</p>
 <p>完整键与中文（仅这些）：</p>
-<p><code>veggie</code> 素食、<code>generic</code> 通用、<code>meat</code> 肉、<code>elemental</code> 元素、<code>gears</code> 齿轮、<code>horrible</code> 可怕、<code>insect</code> 昆虫、<code>seeds</code> 种子、<code>berry</code> 浆果、<code>raw</code> 生的、<code>burnt</code> 烧焦的、<code>nitre</code> 硝石、<code>roughage</code> 粗食、<code>wood</code> 木制、<code>goodies</code> 好东西、<code>monster</code> 怪物、<code>moonshard</code> 月亮碎片、<code>miasma</code> 瘴气。</p>
+<p><code>veggie</code> 素食、<code>generic</code> 通用、<code>meat</code> 肉、<code>elemental</code> 元素、<code>gears</code> 齿轮、<code>horrible</code> 可怕、<code>insect</code> 昆虫、<code>seeds</code> 种子、<code>berry</code> 浆果、<code>raw</code> 生的、<code>burnt</code> 烧焦的、<code>nitre</code> 硝石、<code>roughage</code> 粗食、<code>wood</code> 木制、<code>goodies</code> 好东西、<code>monster</code> 怪物、<code>moonshard</code> 月亮碎片、<code>miasma</code> 瘴气、<code>other</code> 其他。</p>
+<p><code>other</code>（其他）：用于<strong>不是给玩家吃的、但仍属于这类产物</strong>的料理，例如喂随从的糖果、专属投掷物。它和 <code>foodtype: null</code>（非食物）不同：写 <code>other</code> 的仍是一个有食用类型的条目，可以正常进锅、有三维，卡片右上以「其他」显示。</p>
 <p>清单在 <code>js/foodfarm/common.js</code> 的 <code>FOOD_TYPES</code>。展示用 <code>Foodfarm.foodTypeText(entry)</code>。</p>
+
+<h2>非食物与 display 标签</h2>
+<p><code>foodtype: null</code> 表示<strong>非食物</strong>（卡片上显示「非食物」，料理篇筛选用「非食物」勾选）。这类条目经常没有三维，此时用 <code>effect</code> 里的 <code>&lt;display&gt;</code> 标签提供卡片上「本该放三维」的那一行文案：</p>
+<pre><code>"effect": "&lt;display&gt;&lt;character&gt;沃尔特&lt;/character&gt;的专属物品&lt;/display&gt;，拥有20点伤害+30点位面伤害"</code></pre>
+<p>规则：</p>
+<ul>
+  <li><strong>卡片</strong>（料理篇、风味列表）：<code>foodtype: null</code> 时，写了任一三维字段（<code>health</code> / <code>hunger</code> / <code>sanity</code>）就照常显示三维；<strong>一个三维字段都没写</strong>时才显示 <code>&lt;display&gt;</code> 里的内容。</li>
+  <li><strong>详情弹窗</strong>：忽略 <code>&lt;display&gt;</code> 这层包裹本身，只把里面的内容照常接在「效果：」后面，所以上面那条会显示成「效果：沃尔特的专属物品，拥有20点伤害+30点位面伤害」。</li>
+  <li><code>&lt;display&gt;</code> 只影响这一处展示位置，不参与任何烹饪判定，也不影响筛选用到的其它字段。</li>
+  <li>内容走与 <code>effect</code> 相同的白名单标签，可以写 <code>&lt;character&gt;</code>、<code>&lt;something&gt;</code>、<code>&lt;b&gt;</code> 等。不是非食物、或写了三维的条目，不必写这个标签。</li>
+</ul>
 
 <h2>保质期</h2>
 <p>普通食物、烤/晾、种子、料理都可写 <code>spoilDays</code>。数字是天数，详情显示为「保质期：N 天」。不会腐烂写 <code>"spoilDays": "永久"</code>，页面只显示「永久」，不加「天」。没有、或写 <code>null</code>，就省略这一行。</p>
@@ -98,6 +110,13 @@
   { "degree": "meat", "op": "&lt;", "value": 2 }
 ]</code></pre>
 <p>闭区间用 <code>&gt;=</code> + <code>&lt;=</code>。若只要「至多 N、可以为 0」，用 <code>limit</code> 禁止该度，或不要单独写带隐含下界的 <code>&lt;</code> / <code>&lt;=</code>。</p>
+<p><code>only</code>：碟级<strong>白名单</strong>。数组，写食材名字。锅里的每一格都必须是名单里的食材，名单里每种至少放 1 个，4 格由它们自己凑满。<code>must</code> 管「至少要放」，<code>only</code> 管「只能放这些」，两者不冲突，通常一起写：</p>
+<pre><code>"must": [
+  { "name": "晶樱桃", "op": "&gt;=", "value": 1 },
+  { "name": "石榴", "op": "&gt;=", "value": 1 }
+],
+"only": ["晶樱桃", "石榴"]</code></pre>
+<p>上例表示灵魂帽只能用晶樱桃与石榴，2+2、1+3、3+1 都行，混进任何第三种食材就不成立。注意这里 <code>must</code> 要用 <code>&gt;=</code> 而不是 <code>=</code>：<code>=</code> 表示该食材<strong>正好</strong> N 格，会让「多放一个晶樱桃」失败。不写 <code>only</code> 时其余格子可自由填，这是默认行为。</p>
 <p><code>number</code>：一次烹饪产出的个数。省略或 <code>1</code> 不额外展示；彩虹糖豆等写 <code>"number": 3</code>，详情显示「产出：3 个」。</p>
 <p>料理的 <code>cookSeconds</code>、<code>priority</code> 还没定稿时写 <code>"待补充"</code>。详情只显示「待补充」：烹饪时间后面不加「秒」。判定时这个优先级按 0 和其他料理比较。<code>must</code> 的 <code>op</code> 按原样显示，<code>"="</code> 表示该食材格数必须正好等于 <code>value</code>。<code>must.name</code> 前面可以写 <code>&lt;烤&gt;</code>、<code>&lt;晾&gt;</code>，对应这条食物的 <code>cooked.id</code>、<code>dried.id</code>。生的名字本身也算。只写 <code>&lt;烤&gt;大肉</code> 是生和烤两种；<code>&lt;烤&gt;&lt;晾&gt;大肉</code> 是生、烤、晾三种。两种食材都能用时，把它们放进 <code>or</code>：<code>{"or":[{"name":"黄油","op":"&gt;=","value":1},{"name":"蜂蜜","op":"&gt;=","value":1}]}</code>，满足其中一条即可。若两项都允许烤、但不能全烤（鳄梨酱：仙人掌肉 + 石果），<code>must</code> 只写两条 <code>&lt;烤&gt;…</code>，再加碟级字段 <code>"atLeastOneRaw": ["仙人掌肉","石果"]</code>：名单里至少有一种是生的；这不是再占一格必用，其余两格仍可随便填。锅里有烤或晾的食物，格子右上角可以切换形态，晾在烤左边。沃利专属料理写字符串字段 <code>"exclusive": "warly"</code>。卡片详情提示「大厨特色菜，需要使用便携烹饪锅烹饪，实际烹饪时间会由于锅属性减少20%」；烹饪锅最终结果里出现这道菜时也显示这句。同一配方还匹配到任何其他料理（不论优先级高低）时，在中间再加一句「普通烹饪锅只会做出其他料理」，时间那句仍在文案末尾。</p>
 

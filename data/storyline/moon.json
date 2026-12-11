@@ -1,0 +1,7 @@
+{
+  "id": "moon",
+  "name": "月亮线",
+  "lead": "这条线的核心是把<b>月亮</b>相关的力量一点点接过来。",
+  "body": "在进入这条路之前，先把<b>首秋</b>该做的事做完：砍够木柴、攒下<something>草</something>与<something>树枝</something>，再准备至少<b>3天</b>的食物。<notice text=\"普通角色需要 40 秒烹饪，沃利用便携锅会快 20%\">下锅</notice>以后立刻上路，别在天黑之后还在外面。<br><br>接下来要处理的第一件事是<creature>猎犬</creature>。它们会成对出现，单个不难打，麻烦的是<b>成群</b>。推荐提前铺好一圈<something>石墙</something>，把自己围在中间，然后站在墙后一只一只点名；血量低于<b>50</b>时先退到墙里，等回复再出来。<br><br>月亮线真正开始于拿到第一块<something>月亮石</something>。之后你会陆续遇到与<something>月亮碎片</something>有关的东西，注意它们大多<warn>不能直接放进普通箱子</warn>，需要单独收纳。<br><br>整条线的节奏是「先活过第一个冬天，再谈月亮的秘密」。如果冬天开始前你还没有<something>保暖石</something>和<something>冬帽</something>，建议先回头补<character>威尔逊</character>的生存路线，别硬闯。",
+  "extra": ""
+}

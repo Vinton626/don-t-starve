@@ -66,7 +66,7 @@ function cardBodyHTML(view) {
     (Foodfarm.foodTypeText(view)
       ? `<div class="food-card-type">${Foodfarm.foodTypeHTML(view)}</div>`
       : "") +
-    `<div class="food-card-stats tag-text">${Foodfarm.foodStatesHTML(view)}</div>`
+    `<div class="food-card-stats tag-text">${Foodfarm.foodCardStatsHTML(view)}</div>`
   );
 }
 
@@ -264,7 +264,8 @@ function openFoodModal(food, form) {
   if (title) title.textContent = view.name || view.id || "食物";
   if (stats) stats.innerHTML = Foodfarm.foodStatesHTML(view);
   if (meta) {
-    const fx = Foodfarm.effectHTML(view.effect);
+    // 详情里去掉 <display> 包裹，内容照常接在「效果：」后面
+    const fx = Foodfarm.effectHTML(view.effect, { stripDisplay: true });
     const drops = Foodfarm.dropsDisplay(view);
     meta.innerHTML =
       `<span class="meta-short">来源：${Foodfarm.escapeHTML(Foodfarm.originLabel(view))}</span>` +
