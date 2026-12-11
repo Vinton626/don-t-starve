@@ -133,20 +133,53 @@
       .replace(/"/g, "&quot;");
   }
 
-  /** 转义文本，但保留白名单内联标签（配方 / 短文案） */
+  /**
+   * 从 start（指向 "<"）开始扫一个完整的标签，返回结束位置（含 ">"）。
+   * 属性值里被引号包住的内容（例如 notice 的 text）整段跳过：
+   * 里面的 "<somebody>猪人</somebody>" 不能当成标签边界，否则 text 的引号会被提前吃掉。
+   * 扫不到完整标签时返回 -1。
+   */
+  function scanTag(s, start) {
+    let quote = "";
+    for (let i = start + 1; i < s.length; i++) {
+      const ch = s.charAt(i);
+      if (quote) {
+        if (ch === quote) quote = "";
+        continue;
+      }
+      if (ch === '"' || ch === "'") quote = ch;
+      else if (ch === ">") return i + 1;
+      else if (ch === "<") return -1;
+    }
+    return -1;
+  }
+
+  /** 转义文本，但保留白名单内联标签（配方 / 短文案 / effect），属性里的引号内容原样保留 */
   function escapeKeepingTags(text, tags) {
     const list = Array.isArray(tags) && tags.length ? tags : INLINE_TAGS;
-    const re = new RegExp("<(/?)(" + list.join("|") + ")(\\s[^>]*)?>", "gi");
+    const known = new Set(list.map(tag => String(tag).toLowerCase()));
     const s = String(text == null ? "" : text);
     let html = "";
-    let last = 0;
-    let m;
-    while ((m = re.exec(s))) {
-      html += escapeHTML(s.slice(last, m.index));
-      html += m[0];
-      last = m.index + m[0].length;
+    let i = 0;
+    while (i < s.length) {
+      const lt = s.indexOf("<", i);
+      if (lt < 0) {
+        html += escapeHTML(s.slice(i));
+        break;
+      }
+      html += escapeHTML(s.slice(i, lt));
+      const end = scanTag(s, lt);
+      const head = end > 0 ? s.slice(lt, end).match(/^<\s*(\/?)\s*([a-zA-Z][\w-]*)/) : null;
+      if (head && known.has(head[2].toLowerCase())) {
+        // 白名单标签（含属性）原样保留；属性里的 text="…<tag>…" 也因此不被拆散
+        html += s.slice(lt, end);
+        i = end;
+      } else {
+        // 不是白名单标签：只转义这个 "<"，后面继续按文本处理
+        html += "&lt;";
+        i = lt + 1;
+      }
     }
-    html += escapeHTML(s.slice(last));
     return html;
   }
 
@@ -359,7 +392,9 @@
       anchor.right > frame.left &&
       anchor.left < frame.right;
     tip._anchor = el;
-    tip.innerHTML = String(text).replace(/\\n|\r?\n/g, "<br>");
+    // text 里可以写 <b>、<somebody> 等标签：先按白名单转义一遍再放进气泡，
+    // 这样既能让标签上色，又不会把未列入白名单的 HTML 当成结构带进来
+    tip.innerHTML = escapeKeepingTags(String(text).replace(/\\n|\r?\n/g, "<br>"));
     bindTags(tip, noticeOpts.bindOptions || {});
     tip.style.maxWidth = maxW + "px";
     tip.style.maxHeight = maxH + "px";

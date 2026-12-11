@@ -158,7 +158,7 @@
       "hunger": null,
       "sanity": null,
       "spoilDays": "永久",
-      "degrees": "null"
+      "degrees": {}
     },
     {
       "id": "flower_honey",
