@@ -911,7 +911,15 @@ function renderProfileBody(host, tree) {
     orb.appendChild(face);
     const value = document.createElement("div");
     value.className = "stat-value tag-text";
-    value.innerHTML = tree && tree[key] != null ? String(tree[key]) : "";
+    // 三维为 null 时显示 -·-，不写 b（规则见 rules/commonrules.html）
+    const rawValue = tree && tree[key] != null ? String(tree[key]).trim() : "";
+    if (rawValue) {
+      value.innerHTML = rawValue;
+    } else {
+      value.classList.add("is-empty");
+      col.classList.add("is-empty");
+      value.textContent = (window.CommonTags && CommonTags.EMPTY_STATE_VALUE) || "-·-";
+    }
     bindCharacterLinks(value);
     col.appendChild(orb);
     col.appendChild(value);

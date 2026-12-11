@@ -614,6 +614,11 @@ body {
   font-size: clamp(9px, 2.8cqi, 12px);
   white-space: nowrap;
 }
+/* 三维缺值（null）显示 -·-：卡片里字号小，占位要给足字距，避免和数字挤在一起 */
+.food-card .food-card-stats state.is-empty > .stat-value {
+  letter-spacing: .5px;
+  text-align: center;
+}
 
 .food-modal[hidden] { display: none; }
 .food-modal {

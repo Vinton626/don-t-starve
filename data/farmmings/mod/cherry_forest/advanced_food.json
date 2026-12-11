@@ -24,7 +24,7 @@
         }
       ],
       "limit": [],
-      "effect": "将其喂给具有<notice text=\"如<somebody>猪人</somebody>、<somebody>樱桃精灵</somebody>、<somebody>石虾</somebody>、<somebody>兔人</somebody>、<somebody>一角鲸</somebody>、<somebody>小高脚鸟</somebody>与<somebody>青年高脚鸟</somebody>等\"进食组件</notice>的随从</notice>，随从进食后会被打包起来变成<notice text=\"<keyboard>右键</keyboard>可以将其放出\">糖装朋友</notice>"
+      "effect": "将其喂给具有<notice text=\"如<somebody>猪人</somebody>、<somebody>樱桃精灵</somebody>、<somebody>石虾</somebody>、<somebody>兔人</somebody>、<somebody>一角鲸</somebody>、<somebody>小高脚鸟</somebody>与<somebody>青年高脚鸟</somebody>等\">进食组件的随从</notice>，随从进食后会被打包起来变成<notice text=\"<keyboard>右键</keyboard>可以将其放出\">糖装朋友</notice>"
     },
     {
       "id": "curious_candy",
@@ -46,7 +46,7 @@
         }
       ],
       "limit": [],
-      "effect": "将其喂给具有<notice text=\"如<somebody>猪人</somebody>、<somebody>樱桃精灵</somebody>、<somebody>石虾</somebody>、<somebody>兔人</somebody>、<somebody>一角鲸</somebody>、<somebody>小高脚鸟</somebody>与<somebody>青年高脚鸟</somebody>等\"进食组件</notice>的随从</notice>，随从进食后会忘记自己有主人"
+      "effect": "将其喂给具有<notice text=\"如<somebody>猪人</somebody>、<somebody>樱桃精灵</somebody>、<somebody>石虾</somebody>、<somebody>兔人</somebody>、<somebody>一角鲸</somebody>、<somebody>小高脚鸟</somebody>与<somebody>青年高脚鸟</somebody>等\">进食组件的随从</notice>，随从进食后会忘记自己有主人"
     },
     {
       "id": "mint_candy",
@@ -120,7 +120,7 @@
         }
       ],
       "limit": [],
-      "effect": "将其喂给具有<notice text=\"如<somebody>猪人</somebody>、<somebody>樱桃精灵</somebody>、<somebody>石虾</somebody>、<somebody>兔人</somebody>、<somebody>一角鲸</somebody>、<somebody>小高脚鸟</somebody>与<somebody>青年高脚鸟</somebody>等\"进食组件</notice>的随从</notice>，随从进食后会忘记自己的仇恨目标，仇恨目标对其也会失去仇恨，持续<b>2天</b>。随从被玩家攻击后该效果立即消失"
+      "effect": "将其喂给具有<notice text=\"如<somebody>猪人</somebody>、<somebody>樱桃精灵</somebody>、<somebody>石虾</somebody>、<somebody>兔人</somebody>、<somebody>一角鲸</somebody>、<somebody>小高脚鸟</somebody>与<somebody>青年高脚鸟</somebody>等\">进食组件的随从</notice>，随从进食后会忘记自己的仇恨目标，仇恨目标对其也会失去仇恨，持续<b>2天</b>。随从被玩家攻击后该效果立即消失"
     },
     {
       "id": "fruit_candy",

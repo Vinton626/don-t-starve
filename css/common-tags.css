@@ -258,6 +258,17 @@ hotfood,
   white-space: nowrap;
 }
 
+/* 三维缺值（null）显示 -·-：等宽、居中、比数字淡，但格子宽度不缩 */
+.tag-text state.is-empty > .stat-value,
+.profile-text roles state.is-empty > .stat-value,
+.stat.is-empty > .stat-value {
+  color: #9c8a6a;
+  font-weight: 400;
+  letter-spacing: .5px;
+  min-width: 56px;
+  text-align: center;
+}
+
 .table-scroll {
   max-width: 100%;
   margin-top: 8px;

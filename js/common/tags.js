@@ -228,7 +228,25 @@
     }
   }
 
-  /** 生成三维 / 攻击力圆圈 HTML。label 有值时，悬停圆圈显示这段说明 */
+  /** 缺值占位：三维（health / hunger / sanity）为 null 时页面显示 -·-（规则见 rules/commonrules.html） */
+  const EMPTY_STATE_VALUE = "-·-";
+
+  /** 数值是否缺值：null、undefined、空串都算 */
+  function isEmptyStateValue(value) {
+    if (value == null) return true;
+    return !String(value).trim();
+  }
+
+  /** 正常数值包 b；缺值返回 -·-（不写 b，因为 b 表示真实数值） */
+  function stateValueHTML(value) {
+    if (isEmptyStateValue(value)) return EMPTY_STATE_VALUE;
+    return "<b>" + escapeHTML(String(value).trim()) + "</b>";
+  }
+
+  /**
+   * 生成三维 / 攻击力圆圈 HTML。label 有值时，悬停圆圈显示这段说明。
+   * valueHTML 传空或 -·- 占位时，state 带 is-empty 标记，供样式弱化显示。
+   */
   function stateOrbHTML(kind, valueHTML, emoji, label) {
     const map = {
       health: { className: "stat-health", emoji: "❤️" },
@@ -247,10 +265,11 @@
       const text = String(label).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
       orb = '<notice text="' + text + '">' + orb + "</notice>";
     }
+    const empty = isEmptyStateValue(valueHTML) || String(valueHTML).trim() === EMPTY_STATE_VALUE;
     return (
-      "<state>" +
+      "<state" + (empty ? ' class="is-empty"' : "") + ">" +
       orb +
-      '<span class="stat-value">' + (valueHTML == null ? "" : String(valueHTML)) + "</span>" +
+      '<span class="stat-value">' + (empty ? EMPTY_STATE_VALUE : String(valueHTML)) + "</span>" +
       "</state>"
     );
   }
@@ -442,6 +461,9 @@
     bindTags,
     stateOrbHTML,
     statesHTML,
+    stateValueHTML,
+    isEmptyStateValue,
+    EMPTY_STATE_VALUE,
     installNoticeTips,
     showNoticeTip,
     hideNoticeTip

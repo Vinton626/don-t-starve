@@ -695,10 +695,8 @@ function dishesForFood(food) {
 
 function foodStatesHTML(entry) {
   if (!window.CommonTags || !entry) return "";
-  const val = n => {
-    if (n == null || n === "") return "<b>0</b>";
-    return "<b>" + escapeHTML(String(n)) + "</b>";
-  };
+  // null / 空串 → -·-（不写 b）；具体规则见 rules/commonrules.html
+  const val = n => CommonTags.stateValueHTML(n);
   return CommonTags.statesHTML([
     { kind: "health", valueHTML: val(entry.health) },
     { kind: "hunger", valueHTML: val(entry.hunger) },
