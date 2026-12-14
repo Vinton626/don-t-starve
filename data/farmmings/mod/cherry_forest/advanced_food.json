@@ -163,7 +163,8 @@
       ],
       "limit": [
         {
-          "degree": "inedible"
+          "degree": "inedible",
+          "except": ["糖果纸"]
         }
       ],
       "effect": "喂食随从使其每秒恢复<b>8点</b><health>生命值</health>，持续<b>30秒</b>，共计<b>240点</b><health>生命值</health>"
@@ -194,7 +195,8 @@
       ],
       "limit": [
         {
-          "degree": "inedible"
+          "degree": "inedible",
+          "except": ["糖果纸"]
         }
       ],
       "effect": "喂食随从可使其看得见<somebody>影怪</somebody>并攻击<somebody>影怪</somebody>，如<somebody>猪人</somebody>随从会主动仇恨<somebody>影怪</somebody>，<somebody>石虾</somebody>随从会视玩家仇恨而仇恨<somebody>影怪</somebody>，持续<b>2天</b>"
@@ -230,7 +232,8 @@
       ],
       "limit": [
         {
-          "degree": "inedible"
+          "degree": "inedible",
+          "except": ["糖果纸"]
         }
       ],
       "effect": "喂食随从使其拥有沃姆伍德<something>荆棘外壳</something>效果，<b>2秒</b>cd，<b>22.6点</b>伤害群体反伤，持续<b>2天</b>。该伤害不分敌友，可通过穿戴<something>荆棘外壳</something>或喂食其他随从<something>仙人掌糖果</something>来免疫"
@@ -261,7 +264,8 @@
       ],
       "limit": [
         {
-          "degree": "inedible"
+          "degree": "inedible",
+          "except": ["糖果纸"]
         }
       ],
       "effect": "喂食随从使其免疫催眠和冰冻，持续<b>2天</b>"

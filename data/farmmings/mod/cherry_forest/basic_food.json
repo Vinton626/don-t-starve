@@ -172,7 +172,9 @@
       "hunger": null,
       "sanity": null,
       "spoilDays": "永久",
-      "degrees": {}
+      "degrees": {
+        "inedible": 0.5
+      }
     },
     {
       "id": "crystal_cherry",

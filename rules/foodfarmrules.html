@@ -110,6 +110,13 @@
   { "degree": "meat", "op": "&lt;", "value": 2 }
 ]</code></pre>
 <p>闭区间用 <code>&gt;=</code> + <code>&lt;=</code>。若只要「至多 N、可以为 0」，用 <code>limit</code> 禁止该度，或不要单独写带隐含下界的 <code>&lt;</code> / <code>&lt;=</code>。</p>
+<p><code>except</code>：写在 <code>limit</code> 或 <code>requires</code> 的某一条里，数组，填食材名字或 id，表示<strong>这些食材即使带该度也不计入这条</strong>。用来把「某一度整体禁掉、但允许其中一个例外」的场景写清楚。典型是糖果纸：它的不可食用度是 0.5，而糖果配方要禁止不可食用度，但要放糖果纸，于是：</p>
+<pre><code>"limit": [
+  { "degree": "inedible", "except": ["糖果纸"] }
+]</code></pre>
+<p>上面这条的意思是：<strong>只能用糖果纸这一个带不可食用度的食材，其它不可食用度食材一律不许</strong>。判定时会把 <code>except</code> 名单里食材贡献的该度从统计中扣掉，再判断是否超限，所以糖果纸不再触发 <code>inedible</code> 限制，噩梦燃料、树枝等仍会被拒。</p>
+<p><code>requires</code> 里的 <code>except</code> 方向相反：该食材<strong>不参与</strong>这条度要求的计数，也就是「这道菜要求 X 度，但某个食材的 X 度不算数」。例如 <code>{ "degree": "veg", "op": "&gt;=", "value": 2, "except": ["洋葱"] }</code> 表示蔬菜度要够 2，但洋葱提供的蔬菜度不算。</p>
+<p>注意事项：<code>except</code> 只按名字或 id 精确匹配，不认形态标签；写错名字不报错，只是不生效。只在条目带 <code>degree</code> 时才有意义，写 <code>name</code> / <code>id</code> 的条目本身已经指名，不需要它。</p>
 <p><code>only</code>：碟级<strong>白名单</strong>。数组，写食材名字。锅里的每一格都必须是名单里的食材，名单里每种至少放 1 个，4 格由它们自己凑满。<code>must</code> 管「至少要放」，<code>only</code> 管「只能放这些」，两者不冲突，通常一起写：</p>
 <pre><code>"must": [
   { "name": "晶樱桃", "op": "&gt;=", "value": 1 },

@@ -134,7 +134,46 @@
     return { tags, names, degrees, count: list.length, filled: list.length >= SLOTS, slots: list };
   }
 
-  function limitHits(entry, names, tags) {
+  /**
+   * limit 里的 except 名单：这些食材即使带该度也不受这条限制。
+   * 名字或 id 都认，口径与 common.js 的 limitExceptList 一致。
+   */
+  function limitExceptList(entry) {
+    if (!entry || typeof entry !== "object") return [];
+    const raw = entry.except != null ? entry.except : entry.excepted;
+    const list = Array.isArray(raw) ? raw : raw == null ? [] : [raw];
+    return list.map(v => String(v == null ? "" : v).trim()).filter(Boolean);
+  }
+
+  /**
+   * 在锅中统计某个度时，把 except 名单食材贡献的部分扣掉。
+   * 只有格内食材能对上名单才扣；扣到 0 为止，不会变负。
+   */
+  function tagsExcluding(agg, degree, entry) {
+    const total = num((agg && agg.tags ? agg.tags[degree] : 0));
+    const list = limitExceptList(entry);
+    if (!list.length) return total;
+    const slots = (agg && Array.isArray(agg.slots) ? agg.slots : []).filter(Boolean);
+    let exempt = 0;
+    slots.forEach(item => {
+      const ing = item.degrees != null ? item : ingredientFromFood(item);
+      if (!ing) return;
+      const keys = [
+        String(ing.id || "").trim(),
+        String(ing.name || "").trim(),
+        String(ing.baseId || "").trim(),
+        String(ing.baseName || "").trim()
+      ].filter(Boolean);
+      if (!keys.some(k => list.indexOf(k) >= 0)) return;
+      const degs = ing.degrees || {};
+      Object.keys(degs).forEach(k => {
+        if (normalizeDegreeKey(k) === degree) exempt += num(degs[k]);
+      });
+    });
+    return Math.max(0, total - exempt);
+  }
+
+  function limitHits(entry, names, tags, agg) {
     if (entry == null) return false;
     if (typeof entry === "string") {
       const s = entry.trim();
@@ -148,7 +187,11 @@
     if (id && (names[id] || 0) > 0) return true;
     if (name && (names[name] || 0) > 0) return true;
     const degree = normalizeDegreeKey(entry.degree);
-    if (degree && (tags[degree] || 0) > 0) return true;
+    if (degree) {
+      // 有 agg 时按 except 名单扣除；没有时退回原始的累加值
+      const have = agg ? tagsExcluding(agg, degree, entry) : num(tags[degree]);
+      if (have > 0) return true;
+    }
     return false;
   }
 
@@ -345,12 +388,13 @@
    *   <= N  ⇒  0 < have <= N
    *   <  N  ⇒  0 < have <  N
    */
-  function requireSatisfied(req, tags) {
+  function requireSatisfied(req, tags, agg) {
     if (!req) return false;
-    if (Array.isArray(req.or)) return req.or.some(part => requireSatisfied(part, tags));
+    if (Array.isArray(req.or)) return req.or.some(part => requireSatisfied(part, tags, agg));
     if (req.degree == null) return false;
     const key = normalizeDegreeKey(req.degree);
-    const have = tags[key] || 0;
+    // requires 里的 except：这些食材不参与该度的计数
+    const have = agg ? tagsExcluding(agg, key, req) : num(tags[key]);
     const op = String(req.op || ">=");
     if (isUpperBoundOp(op) && !(have > 0)) return false;
     return compareOp(have, op, req.value);
@@ -384,9 +428,9 @@
   }
 
   /** 补格时解析 requires：or 已满足则跳过，否则挑一条还能补的分支 */
-  function resolveRequireEntry(req, tags, canFill) {
+  function resolveRequireEntry(req, tags, canFill, agg) {
     if (req && Array.isArray(req.or)) {
-      if (req.or.some(part => requireSatisfied(part, tags))) return null;
+      if (req.or.some(part => requireSatisfied(part, tags, agg))) return null;
       return req.or.find(part => canFill(part)) || req.or[0] || null;
     }
     return req;
@@ -468,13 +512,14 @@
     if (!dish || (!dish.id && !dish.name)) return false;
     const preferOrigin = dish.origin != null ? dish.origin : "";
     const limits = Array.isArray(dish.limit) ? dish.limit : [];
-    if (limits.some(entry => limitHits(entry, names, tags))) return false;
+    if (limits.some(entry => limitHits(entry, names, tags, agg))) return false;
     if (agg && !onlySatisfied(dish, agg)) return false;
     const must = Array.isArray(dish.must) ? dish.must : [];
     if (must.some(entry => !mustSatisfied(entry, names, preferOrigin))) return false;
     if (!atLeastOneRawSatisfied(dish, names)) return false;
+    // requires 也支持 except：该度计数时排除名单里的食材
     const requires = Array.isArray(dish.requires) ? dish.requires : [];
-    if (requires.some(req => !requireSatisfied(req, tags))) return false;
+    if (requires.some(req => !requireSatisfied(req, tags, agg))) return false;
     return true;
   }
 
@@ -795,14 +840,14 @@
 
     const requires = Array.isArray(dish.requires) ? dish.requires : [];
     requires.forEach(req => {
-      const target = resolveRequireEntry(req, aggregate(slots).tags, part => requireCanFill(part, foodsOfDegree));
+      const target = resolveRequireEntry(req, aggregate(slots).tags, part => requireCanFill(part, foodsOfDegree), aggregate(slots));
       if (!target || target.degree == null) return;
       const op = String(target.op || ">=");
       if (op !== ">" && op !== ">=" && op !== "==" && op !== "=" && !isUpperBoundOp(op)) return;
       const key = normalizeDegreeKey(target.degree);
       const group = foodsOfDegree(key);
       let guard = 0;
-      while (!requireSatisfied(target, aggregate(slots).tags) && slots.some(slot => !slot) && guard < SLOTS) {
+      while (!requireSatisfied(target, aggregate(slots).tags, aggregate(slots)) && slots.some(slot => !slot) && guard < SLOTS) {
         guard += 1;
         const tags = aggregate(slots).tags;
         const fits = group.filter(ing => requireAllowsAdd(target, tags, (ing.degrees || {})[key]));
@@ -813,7 +858,7 @@
     const agg = aggregate(slots);
     const unmet = must.some(entry => !mustSatisfied(entry, agg.names, preferOrigin))
       || !atLeastOneRawSatisfied(dish, agg.names)
-      || requires.some(req => !requireSatisfied(req, agg.tags));
+      || requires.some(req => !requireSatisfied(req, agg.tags, agg));
     if (!unmet && slots.some(slot => !slot)) {
       const usable = DEGREE_KEYS.filter(key => !limitedDegrees[key] && foodsOfDegree(key).length);
       const fresh = usable.filter(key => !(agg.tags[key] > 0));
@@ -885,13 +930,13 @@
         if (pure.length) return pure;
         return pool.filter(ing => !blocked(ing) && num((ing.degrees || {})[key]) > 0);
       };
-      const target = resolveRequireEntry(req, aggregate(slots).tags, part => requireCanFill(part, ofDeg));
+      const target = resolveRequireEntry(req, aggregate(slots).tags, part => requireCanFill(part, ofDeg), aggregate(slots));
       if (!target || target.degree == null || slots.length >= SLOTS) return;
       const key = normalizeDegreeKey(target.degree);
       const group = (pureGroups[key] || []).filter(ing => !blocked(ing));
       const mixed = pool.filter(ing => !blocked(ing) && num((ing.degrees || {})[key]) > 0);
       let guard = 0;
-      while (!requireSatisfied(target, aggregate(slots).tags) && slots.length < SLOTS && guard < SLOTS) {
+      while (!requireSatisfied(target, aggregate(slots).tags, aggregate(slots)) && slots.length < SLOTS && guard < SLOTS) {
         guard += 1;
         const tags = aggregate(slots).tags;
         const cands = (group.length ? group : mixed).filter(ing =>
@@ -1018,14 +1063,14 @@
 
     const requires = Array.isArray(dish.requires) ? dish.requires : [];
     requires.forEach(req => {
-      const target = resolveRequireEntry(req, aggregate(slots).tags, part => requireCanFill(part, key => ofDegree(key, true)));
+      const target = resolveRequireEntry(req, aggregate(slots).tags, part => requireCanFill(part, key => ofDegree(key, true)), aggregate(slots));
       if (!target || target.degree == null) return;
       const op = String(target.op || ">=");
       if (op !== ">" && op !== ">=" && op !== "==" && op !== "=" && !isUpperBoundOp(op)) return;
       const key = normalizeDegreeKey(target.degree);
       const group = ofDegree(key, true);
       let guard = 0;
-      while (!requireSatisfied(target, aggregate(slots).tags) && slots.length < SLOTS && guard < SLOTS) {
+      while (!requireSatisfied(target, aggregate(slots).tags, aggregate(slots)) && slots.length < SLOTS && guard < SLOTS) {
         guard += 1;
         const tags = aggregate(slots).tags;
         const fits = group.filter(ing => requireAllowsAdd(target, tags, (ing.degrees || {})[key]));
@@ -1036,7 +1081,7 @@
     const agg = aggregate(slots);
     const unmet = must.some(entry => !mustSatisfied(entry, agg.names, preferOrigin))
       || !atLeastOneRawSatisfied(dish, agg.names)
-      || requires.some(req => !requireSatisfied(req, agg.tags));
+      || requires.some(req => !requireSatisfied(req, agg.tags, agg));
     if (unmet) return slots;
 
     let bag = [];

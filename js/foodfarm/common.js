@@ -531,6 +531,27 @@ function compareOp(left, op, right) {
   }
 }
 
+/**
+ * limit 条目的 except 名单：这些食材即使带该度也不受限制。
+ * 名字或 id 都认；只对「度」类条目生效（写 name / id 的条目本身已指名，无需 except）。
+ */
+function limitExceptList(entry) {
+  if (!entry || typeof entry !== "object") return [];
+  const raw = entry.except != null ? entry.except : entry.excepted;
+  const list = Array.isArray(raw) ? raw : raw == null ? [] : [raw];
+  return list.map(v => String(v == null ? "" : v).trim()).filter(Boolean);
+}
+
+/** 该食材是否在 except 名单里（按名字或 id） */
+function foodInExceptList(food, list) {
+  if (!food || !Array.isArray(list) || !list.length) return false;
+  const id = food.id != null ? String(food.id).trim() : "";
+  const name = food.name != null ? String(food.name).trim() : "";
+  const baseId = food.baseId != null ? String(food.baseId).trim() : "";
+  const baseName = food.baseName != null ? String(food.baseName).trim() : "";
+  return list.some(one => one === id || one === name || one === baseId || one === baseName);
+}
+
 function limitEntryHitsFood(entry, food, degrees) {
   if (entry == null) return false;
   if (typeof entry === "string") {
@@ -546,6 +567,8 @@ function limitEntryHitsFood(entry, food, degrees) {
   if (food && name && food.name === name) return true;
   const degree = normalizeDegreeKey(entry.degree);
   if (degree && Object.prototype.hasOwnProperty.call(degrees, degree) && degrees[degree] > 0) {
+    // 例外名单里的食材不受这条度限制
+    if (foodInExceptList(food, limitExceptList(entry))) return false;
     return true;
   }
   return false;
