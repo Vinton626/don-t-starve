@@ -55,25 +55,32 @@
 .tag-text trans { color: #8ed34a; }
 .tag-text keyboard,
 .profile-text keyboard { color: #b7c4d0; }
-.tag-text character {
-  color: #d7a6ff;
-  cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-.tag-text character:hover { color: #ead4ff; }
-/* creature：生物名，点了跳到怪物图鉴对应条目。与 someone/monster 区分开 */
-.tag-text creature {
-  color: #ffb26b;
-  cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-.tag-text creature:hover { color: #ffd2a8; }
-.tag-text something,
-.profile-text something { color: #ffffff; }
+/* character / somebody / something：默认只上色；
+   写了 name 字段时由 JS 打上 .is-link，才出现下划线与手型光标 */
+.tag-text character { color: #d7a6ff; }
 .tag-text somebody,
 .profile-text somebody { color: #e89b7a; }
+.tag-text something,
+.profile-text something { color: #ffffff; }
+
+/* creature：生物名（旧标签），与 somebody 同一套规则：写了 name 才可跳转 */
+.tag-text creature { color: #ffb26b; }
+
+.tag-text character.is-link,
+.tag-text somebody.is-link,
+.tag-text something.is-link,
+.tag-text creature.is-link,
+.profile-text somebody.is-link,
+.profile-text something.is-link,
+.profile-text creature.is-link {
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.tag-text character.is-link:hover { color: #ead4ff; }
+.tag-text somebody.is-link:hover { color: #f2b9a0; }
+.tag-text something.is-link:hover { color: #d9e8ff; }
+.tag-text creature.is-link:hover { color: #ffd2a8; }
 .tag-text yellowgreen,
 .profile-text yellowgreen { color: #c6e05a; }
 .tag-text cyan,
@@ -83,6 +90,9 @@
 .profile-text eggyolk { color: #207488; }
 .tag-text lightcyan,
 .profile-text lightcyan { color: #b6fff3; }
+/* move：<move>移动速度</move>，米黄色，比浅黄 lightyellow 更淡 */
+.tag-text move,
+.profile-text move { color: #E8DCA8; }
 .tag-text lightorange,
 .profile-text lightorange { color: #ffc48a; }
 .tag-text lightpurple,

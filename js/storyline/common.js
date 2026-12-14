@@ -84,13 +84,20 @@
       (extra.trim() ? `<div class="story-text story-extra tag-text">${bodyHTML(extra)}</div>` : "");
 
     if (window.CommonTags && typeof CommonTags.bind === "function") {
+      /** 跳到怪物图鉴对应条目，名字或 id 都认 */
+      const goMonster = target => {
+        location.href = "monster/monsters.html?id=" + encodeURIComponent(target);
+      };
       CommonTags.bind(host, {
         onCharacterClick(name) {
           // 与角色页同一套约定：切到该角色
           location.href = "../skill.html?char=" + encodeURIComponent(name);
         },
-        onCreatureClick(name) {
-          location.href = "monster/monsters.html?id=" + encodeURIComponent(name);
+        onSomebodyClick: goMonster,
+        onCreatureClick: goMonster,
+        /** <something name="…">…</something>：部分特殊物品指向角色页的专属内容 */
+        onSomethingClick(target) {
+          location.href = "../skill.html?item=" + encodeURIComponent(target);
         }
       });
     }

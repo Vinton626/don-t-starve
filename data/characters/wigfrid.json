@@ -152,7 +152,7 @@
       "n": 9,
       "group": "arsenal",
       "name": "二级奔雷矛加强",
-      "desc": "可以使用约束静电将<green>奔雷矛</green>升级为充能<green>奔雷矛</green>，最大耐久提升 <b>50次</b>，移动速度 <b>×1.2</b>，攻击额外附加 <b>20点</b><planar>位面伤害</planar>。可以装备充能<green>奔雷矛</green>。",
+      "desc": "可以使用约束静电将<green>奔雷矛</green>升级为充能<green>奔雷矛</green>，最大耐久提升 <b>50次</b>，<move>移动速度</move> <b>×1.2</b>，攻击额外附加 <b>20点</b><planar>位面伤害</planar>。可以装备充能<green>奔雷矛</green>。",
       "requires": [
         "wathgrithr_arsenal_spear_1",
         "wathgrithr_arsenal_spear_2",
@@ -788,7 +788,7 @@
       {
         "id": "wathgrithr_arsenal_spear_3_1",
         "name": "奔雷矛",
-        "desc": "<b>59.5</b><notice text=\"对潮湿目标造成<b>1.5倍</b><physical>物理伤害</physical>，其他目标<b>1倍</b><physical>物理伤害</physical>\">带电伤害</notice>，冲刺<b>68</b><notice text=\"对潮湿目标造成<b>1.5倍</b><physical>物理伤害</physical>，其他目标<b>1倍</b><physical>物理伤害</physical>\">带电伤害</notice>，耐久<b>150次</b><br>普通<green>奔雷矛</green>对<seablue>潮湿度</seablue>><b>0</b>或者潮湿目标造成<notice text=\"对部分符合要求的实体造成触电硬直，时间大部分为<b>0.8秒</b>，小部分为<b>0.4秒</b>，也会有不触电的生物\">电击</notice>，学习<green>一级奔雷矛加强</green>技能后的薇格弗德可以在装备<green>奔雷矛</green>时右键冲刺，对路径上的生物造成<b>68点</b><notice text=\"对潮湿目标造成<b>1.5倍</b><physical>物理伤害</physical>，其他目标<b>1倍</b><physical>物理伤害</physical>\">带电伤害</notice>，并始终能造成<notice text=\"对部分符合要求的实体造成触电硬直，时间大部分为<b>0.8秒</b>，小部分为<b>0.4秒</b>，也会有不触电的生物\">电击</notice>，使角色想指定方向位移最多<b>0.825个</b>地皮，期间无视大多数物理碰撞(<warn>不是无敌帧</warn>)。冲刺不消耗耐久但是有<b>3秒</b>冷却时间(冲刺可以对食人花、蜘蛛巢这些可作业实体造成<damage>伤害</damage>)<br>充能<green>奔雷矛</green>：<br>薇格弗德学习<green>二级奔雷矛加强</green>技能后可以使用约束静电对<green>奔雷矛</green>进行升级获得，冷却时间中的<green>奔雷矛</green>不能被升级。与普通<green>奔雷矛</green>相比，充能<green>奔雷矛</green>在移动时移速变为<b>1.2倍</b>，攻击附加<b>20点</b><planar>位面伤害</planar>且增加了<b>50点</b>耐久，冲刺冷却时间缩短至<b>1.5秒</b>，但是无法被学习了<green>二级奔雷矛加强</green>技能的薇格弗德以外的角色装备<br>学习<green>一级奔雷矛加强</green>技能后的薇格弗德使用充能<green>奔雷矛</green>冲刺时，每击中一个目标恢复充能奔雷矛<b>2%</b>(<b>4次</b>)的耐久，每次冲刺最多恢复<b>4%</b>(<b>8次</b>)"
+        "desc": "<b>59.5</b><notice text=\"对潮湿目标造成<b>1.5倍</b><physical>物理伤害</physical>，其他目标<b>1倍</b><physical>物理伤害</physical>\">带电伤害</notice>，冲刺<b>68</b><notice text=\"对潮湿目标造成<b>1.5倍</b><physical>物理伤害</physical>，其他目标<b>1倍</b><physical>物理伤害</physical>\">带电伤害</notice>，耐久<b>150次</b><br>普通<green>奔雷矛</green>对<seablue>潮湿度</seablue>><b>0</b>或者潮湿目标造成<notice text=\"对部分符合要求的实体造成触电硬直，时间大部分为<b>0.8秒</b>，小部分为<b>0.4秒</b>，也会有不触电的生物\">电击</notice>，学习<green>一级奔雷矛加强</green>技能后的薇格弗德可以在装备<green>奔雷矛</green>时右键冲刺，对路径上的生物造成<b>68点</b><notice text=\"对潮湿目标造成<b>1.5倍</b><physical>物理伤害</physical>，其他目标<b>1倍</b><physical>物理伤害</physical>\">带电伤害</notice>，并始终能造成<notice text=\"对部分符合要求的实体造成触电硬直，时间大部分为<b>0.8秒</b>，小部分为<b>0.4秒</b>，也会有不触电的生物\">电击</notice>，使角色想指定方向位移最多<b>0.825个</b>地皮，期间无视大多数物理碰撞(<warn>不是无敌帧</warn>)。冲刺不消耗耐久但是有<b>3秒</b>冷却时间(冲刺可以对食人花、蜘蛛巢这些可作业实体造成<damage>伤害</damage>)<br>充能<green>奔雷矛</green>：<br>薇格弗德学习<green>二级奔雷矛加强</green>技能后可以使用约束静电对<green>奔雷矛</green>进行升级获得，冷却时间中的<green>奔雷矛</green>不能被升级。与普通<green>奔雷矛</green>相比，充能<green>奔雷矛</green>在移动时<move>移速</move>变为<b>1.2倍</b>，攻击附加<b>20点</b><planar>位面伤害</planar>且增加了<b>50点</b>耐久，冲刺冷却时间缩短至<b>1.5秒</b>，但是无法被学习了<green>二级奔雷矛加强</green>技能的薇格弗德以外的角色装备<br>学习<green>一级奔雷矛加强</green>技能后的薇格弗德使用充能<green>奔雷矛</green>冲刺时，每击中一个目标恢复充能奔雷矛<b>2%</b>(<b>4次</b>)的耐久，每次冲刺最多恢复<b>4%</b>(<b>8次</b>)"
       },
       {
         "id": "wathgrithr_arsenal_helmet_3_1",
@@ -803,7 +803,7 @@
       {
         "id": "wathgrithr_beefalo_saddle_1",
         "name": "战斗鞍具",
-        "desc": "防御<b>40%</b>，<damage>伤害</damage>加成<b>5</b>以及<b>6次</b>耐久(属性仅作用于牛)<br>一个升级版鞍具，可以装在皮弗娄牛身上，安装后玩家即可骑上它。只有顺从度高于<b>50%</b>的皮弗娄牛才会同意让玩家安装<green>战斗鞍具</green>，否则会拒绝并攻击玩家。如果皮弗娄牛因顺从度低于<b>40%</b>而主动卸下鞍具或是皮弗娄牛死亡，都会扣除<b>1点</b>耐久。装备后的皮弗娄牛在骑乘时提升<b>30%</b>移速与<b>5点</b><damage>伤害</damage>，除此之外受到的<physical>物理伤害</physical>减少<b>40%</b>且即使有仇恨目标也可以骑乘"
+        "desc": "防御<b>40%</b>，<damage>伤害</damage>加成<b>5</b>以及<b>6次</b>耐久(属性仅作用于牛)<br>一个升级版鞍具，可以装在皮弗娄牛身上，安装后玩家即可骑上它。只有顺从度高于<b>50%</b>的皮弗娄牛才会同意让玩家安装<green>战斗鞍具</green>，否则会拒绝并攻击玩家。如果皮弗娄牛因顺从度低于<b>40%</b>而主动卸下鞍具或是皮弗娄牛死亡，都会扣除<b>1点</b>耐久。装备后的皮弗娄牛在骑乘时提升<b>30%</b><move>移速</move>与<b>5点</b><damage>伤害</damage>，除此之外受到的<physical>物理伤害</physical>减少<b>40%</b>且即使有仇恨目标也可以骑乘"
       },
       {
         "id": "wathgrithr_allegiance_shadow_1",

@@ -31,6 +31,7 @@
     "green",
     "cyan",
     "lightcyan",
+    "move",
     "eggyolk",
     "lightpurple",
     "age",
@@ -100,6 +101,8 @@
     green: "#7dce7a",
     cyan: "#4dffea",
     lightcyan: "#b6fff3",
+    /** <move>移动速度</move>：米黄。比 lightyellow(#F8EAB5) 更淡更黄一点，RGB 距离 25，肉眼可辨 */
+    move: "#E8DCA8",
     notice: "#f0d060",
     character: "#d7a6ff",
     creature: "#ffb26b",
@@ -253,29 +256,50 @@
     root.querySelectorAll("a[class]").forEach(anchor => fill(anchor, []));
   }
 
+  /**
+   * 可跳转的内联标签：
+   *   character（角色）/ somebody（生物）/ something（物品）/ creature（生物，旧标签）
+   *   这四种必须写 name 字段才算可跳转——带下划线、手型光标、点击回调；
+   *   不写 name 时只上色，不带下划线也不可点。
+   *   name 里可以写名字，也可以写 id。
+   */
+  const LINK_TAGS = {
+    character: "onCharacterClick",
+    somebody: "onSomebodyClick",
+    something: "onSomethingClick",
+    creature: "onCreatureClick"
+  };
+
+  /** 读可跳转标签的目标：没写 name 返回空串（表示不可跳转） */
+  function namedLinkTarget(el) {
+    if (!el) return "";
+    const attr = el.getAttribute("name");
+    return attr != null && String(attr).trim() ? String(attr).trim() : "";
+  }
+
   function bindTags(root, options) {
     if (!root) return;
     const opts = options || {};
     bindSharedCopies(root);
     wrapWideTables(root);
     bindRoleSwitch(root);
-    if (typeof opts.onCharacterClick === "function") {
-      root.querySelectorAll("character").forEach(el => {
+
+    // 四种可跳转标签：写了 name 才可跳转，否则只上色
+    Object.keys(LINK_TAGS).forEach(tagName => {
+      const callback = opts[LINK_TAGS[tagName]];
+      if (typeof callback !== "function") return;
+      root.querySelectorAll(tagName).forEach(el => {
+        const target = namedLinkTarget(el);
+        if (!target) return;
+        // 标记可跳转，供 CSS 加下划线与手型光标
+        el.classList.add("is-link");
         el.addEventListener("click", () => {
-          const name = (el.getAttribute("name") || el.textContent || "").trim();
-          opts.onCharacterClick(name, el);
+          const now = namedLinkTarget(el);
+          if (!now) return;
+          callback(now, el);
         });
       });
-    }
-    // creature：生物名跳转，与 character 同一套交互（跳怪物图鉴）
-    if (typeof opts.onCreatureClick === "function") {
-      root.querySelectorAll("creature").forEach(el => {
-        el.addEventListener("click", () => {
-          const name = (el.getAttribute("name") || el.textContent || "").trim();
-          opts.onCreatureClick(name, el);
-        });
-      });
-    }
+    });
   }
 
   /** 缺值占位：三维（health / hunger / sanity）为 null 时页面显示 -·-（规则见 rules/commonrules.html） */

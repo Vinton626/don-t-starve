@@ -2488,7 +2488,7 @@
       "effect": "<热食>持续5分钟，不会受时间冷却影响"
     },
     {
-      "id": "seafoodsoup",
+      "id": "seafoodgumbo",
       "name": "海鲜杂烩",
       "foodtype": "meat",
       "health": 60,

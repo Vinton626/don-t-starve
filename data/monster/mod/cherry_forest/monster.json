@@ -29,7 +29,7 @@
       "hunger": null,
       "sanity": null,
       "attack": "钳击造成<b>15点</b><damage>伤害</damage>",
-      "manage": "在水边引它上岸再打，水中移速极快",
+      "manage": "在水边引它上岸再打，水中<move>移速</move>极快",
       "range": "<b>1个</b>地皮",
       "live": "樱花池塘浅水区，水下可潜伏",
       "mechanism": "见 <code>机制</code> 字段",

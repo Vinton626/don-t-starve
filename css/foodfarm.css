@@ -163,8 +163,7 @@ body {
   box-shadow: 8px 10px 28px rgba(0,0,0,.45);
   font-size: 14px;
   line-height: 1.45;
-}
-.mod-drawer-title {
+}.mod-drawer-title {
   color: #f0d060;
   font-weight: bold;
   letter-spacing: 1px;
@@ -274,6 +273,91 @@ body {
 .mod-drawer.is-open .mod-drawer-handle {
   background: rgba(42, 30, 16, .94);
   border-color: #c9a227;
+}
+
+/*
+ * 手机端：模组选择收起时按钮横排，展开后按钮竖排。
+ * 面板左侧固定留出一列给按钮，模组框从最小高度开始、随内容向下扩展、不超出屏幕。
+ */
+@media (max-width: 720px) {
+  .mod-drawer {
+    /* 按钮竖排后宽度约 36px，加上边框与间距 */
+    --mod-handle-w: 38px;
+    top: 0;
+    bottom: 0;
+    align-items: flex-start;
+  }
+
+  /*
+   * 收起时整条抽屉不能整体移出屏幕，否则横排按钮也会被拖走、点不到。
+   * 改为：抽屉不动，面板自己滑出，按钮始终留在可视区。
+   */
+  .mod-drawer,
+  .mod-drawer.is-open {
+    transform: none;
+    transition: none;
+  }
+  .mod-drawer-panel {
+    width: calc(100vw - var(--mod-handle-w));
+    max-width: none;
+    min-height: 0;
+    max-height: calc(100vh - 16px);
+    margin-top: 8px;
+    margin-left: var(--mod-handle-w);
+    padding: 10px 12px 12px;
+    border-left: 1px solid rgba(201, 162, 39, .55);
+    border-radius: 0 2px 2px 0;
+    box-sizing: border-box;
+    /* 面板从左侧滑入/滑出 */
+    transform: translateX(calc(-100% - var(--mod-handle-w)));
+    opacity: 0;
+    visibility: hidden;
+    transition: transform .22s ease, opacity .18s ease, visibility 0s linear .22s;
+  }
+  .mod-drawer.is-open .mod-drawer-panel {
+    transform: translateX(0);
+    opacity: 1;
+    visibility: visible;
+    transition: transform .22s ease, opacity .18s ease, visibility 0s linear 0s;
+  }
+
+  /* 收起状态：按钮横排，贴在左上角 */
+  .mod-drawer:not(.is-vertical) .mod-drawer-handle {
+    position: absolute;
+    left: 0;
+    top: 44px;
+    width: auto;
+    height: 32px;
+    padding: 0 12px;
+    flex-direction: row;
+    writing-mode: horizontal-tb;
+    border-left: 0;
+    border-radius: 0 4px 4px 0;
+  }
+
+  /* 竖排状态：按钮占据面板左侧固定列，可以压住首页/上一页按钮 */
+  .mod-drawer.is-vertical .mod-drawer-handle {
+    position: absolute;
+    left: 0;
+    top: 8px;
+    width: var(--mod-handle-w);
+    height: auto;
+    min-height: 120px;
+    max-height: calc(100vh - 16px);
+    padding: 14px 0;
+    flex-direction: column;
+    writing-mode: vertical-rl;
+    text-orientation: upright;
+    letter-spacing: 4px;
+    z-index: 31;
+    border-left: 0;
+    border-radius: 0 4px 4px 0;
+  }
+  .mod-drawer.is-vertical .mod-drawer-arrow {
+    writing-mode: horizontal-tb;
+    letter-spacing: 0;
+    margin-top: 6px;
+  }
 }
 
 .home-fab {
@@ -1603,14 +1687,8 @@ body.food-modal-open { overflow: hidden; }
   margin: 6px 0;
   line-height: 1.6;
 }
-/* 料理/食物页 character 只上色，不跳转 */
-.dish-effect character,
-.food-effect character,
-.food-modal .tag-text character,
-.cook-dish .tag-text character {
-  cursor: inherit;
-  text-decoration: none;
-}
+/* food 页的 character / somebody / something / creature 与其他页面一致：
+   写了 name 才由 common-tags 的 .is-link 加下划线与手型光标并可点；不写 name 只上色。 */
 .dish-effect details,
 .food-effect details {
   margin-top: 8px;

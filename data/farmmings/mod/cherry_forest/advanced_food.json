@@ -952,10 +952,10 @@
         }
       ],
       "limit": [],
-      "effect": "<display><character>沃利</character>专属物品</display>，<warn>无限耐久</warn>，拥有<b>17点</b><damage>伤害</damage><b>+5点</b><planar>位面伤害</planar>；给使用者<b>每分钟</b>提供<b>1.33点</b><sanity>理智值</sanity>，手持时提供<b>25%</b>移速加成，且食用肉类食物的速度将变得和素食食物一样快。对樱花林生物有<b>10%</b>的<damage>伤害加成</damage>。除了<something>一堆晶樱气球</something>，<character>沃利</character>在使用<something>便携烹饪锅</something>时如果放入<something>晶樱桃</something>则所有料理都会变为<something>晶樱餐叉</something>"
+      "effect": "<display><character>沃利</character>专属物品</display>，<warn>无限耐久</warn>，拥有<b>17点</b><damage>伤害</damage><b>+5点</b><planar>位面伤害</planar>；给使用者<b>每分钟</b>提供<b>1.33点</b><sanity>理智值</sanity>，手持时提供<b>25%</b><move>移速</move>加成，且食用肉类食物的速度将变得和素食食物一样快。对樱花林生物有<b>10%</b>的<damage>伤害加成</damage>。除了<something>一堆晶樱气球</something>，<character>沃利</character>在使用<something>便携烹饪锅</something>时如果放入<something>晶樱桃</something>则所有料理都会变为<something>晶樱餐叉</something>"
     },
     {
-      "id": "soul_hat",
+      "id": "crystal_cherry_soulhat",
       "name": "灵魂帽",
       "foodtype": null,
       "cookSeconds": 40,
@@ -976,6 +976,96 @@
       "only": ["晶樱桃", "石榴"],
       "limit": [],
       "effect": "<display><character>沃托克斯</character>专属物品</display>，<warn>无限耐久</warn>，给穿戴者<b>每分钟</b>提供<b>-3.33点</b><sanity>理智值</sanity>；穿戴后，每分钟给予<character>沃托克斯</character>一个<something>灵魂</something>；当<something>灵魂</something>满时仍会产生<something>灵魂</something>导致<something>灵魂溢出</something>"
+    },
+    {
+      "id": "crystal_cherry_husk",
+      "name": "晶樱核心",
+      "foodtype": null,
+      "cookSeconds": 40,
+      "priority": 256,
+      "requires": [],
+      "must": [
+        {
+          "name": "晶樱桃",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "name": "香蕉",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "only": ["晶樱桃", "香蕉"],
+      "limit": [],
+      "effect": "<display><character>沃姆伍德</character>专属物品</display>，<warn><b>150次</b>耐久</warn>，穿戴后，<character>沃姆伍德</character>所有需要消耗<health>生命值</health>的配方，制作时都将转为消耗其耐久，<b>1点</b><health>生命值</health>对应<b>1点</b>耐久；穿戴后可反弹<somebody>黄蜂</somebody>的弹射攻击，每次反弹消耗<b>10点</b>耐久；穿戴后<character>沃姆伍德</character>在给自己施肥时会根据肥料类型为自己提供不同增益效果：<details><summary>增益效果</summary><table><tr><th>肥料类型</th><th>增益效果</th></tr><tr><td>催长剂</td><td><b>30%</b><move>移速</move>加成，持续时间为<b>催长剂单位数量×2</b>/td></tr><tr><td>堆肥</td><td>在接下的<b>10秒</b>内，每<b>2秒</b>修复<b>1次</b>核心，每次增加<b>堆肥单位数量×0.2</b>的使用次数</td></tr><tr><td>粪肥</td><td>修复<b>1次</b>核心，每次增加<b>粪肥单位数量×0.5</b>的使用次数</td></tr></table></details>"
+    },
+    {
+      "id": "crystal_cherry_fish_tank",
+      "name": "晶樱鱼缸",
+      "foodtype": null,
+      "cookSeconds": 40,
+      "priority": 256,
+      "requires": [],
+      "must": [
+        {
+          "name": "晶樱桃",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "name": "榴莲",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "limit": ["晶樱桃", "榴莲"],
+      "effect": "<display><character>沃特</character>专属物品</display>，所有人都可以携带，但是只有<character>沃特</character>可以打开；拥有<b>4</b>个格子，只能存放除龙虾外的海鱼。放入海鱼时，该海鱼将会变为跟随鱼缸的一个实体，且只有<character>沃特</character>可以将这些鱼从实体重新变回掉落物。只有<character>沃特</character>可以从实体鱼中获得巨额<sanity>理智值</sanity>增益(每条鱼至多<b>+50<sanity>理智值</sanity>/min</b>)。其中跟随的<somebody>口水鱼</somebody>可以灭火，<somebody>炽热太阳鱼</somebody>可以作为一个小光源"
+    },
+    {
+      "id": "crystal_cherry_ballet_cough",
+      "name": "芭蕾咳嗽",
+      "foodtype": null,
+      "cookSeconds": 40,
+      "priority": 256,
+      "requires": [],
+      "must": [
+        {
+          "name": "晶樱桃",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "name": "鸟腿",
+          "op": ">=",
+          "value": 2
+        }
+      ],
+      "limit": [],
+      "effect": "<display><character>薇格弗德</character>专属物品</display>，属于战歌，消耗<b>16点</b><lightpurple>激励值</lightpurple>来吟唱。使用后半径<b>2.5个</b>地皮范围内的所有单位<damage>攻击力</damage>与<move>移动速度</move>均下降<b>25%</b>；单位离开半径<b>2.5个</b>地皮后，效果会消失；新进入的单位需要重新吟唱才能生效"
+    },
+    {
+      "id": "",
+      "name": "超频表",
+      "foodtype": null,
+      "cookSeconds": 40,
+      "priority": 256,
+      "requires": [],
+      "must": [
+        {
+          "name": "晶樱桃",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "name": "蜂蜜",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "only": ["晶樱桃", "蜂蜜"],
+      "limit": [],
+      "effect": "<display><character>旺达</character>专属物品</display>，<warn><b>1</b>次性用品</warn>。一旦使用，会进入为期<b>80分钟</b>的倒计时。在此期间，该表能将附近旺达所有便的冷却时间缩短为原来的<b>50%</b>，范围可以通过将表扔到地面观察，被影响到的表会变为粉红色；时间结束后该表破碎"
     }
   ]
 }

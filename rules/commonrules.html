@@ -12,6 +12,7 @@
   hunger { color: #c49212; }
   sanity { color: #c65a12; }
   seablue { color: #3ec4e0; }
+  move { color: #E8DCA8; }
   damage { color: #5d7084; }
   physical { color: #ffd0f8; }
   planar { color: #bbf0fc; }
@@ -65,6 +66,7 @@
 <p><lightpurple>激励值</lightpurple> 的颜色是 #c084fc，浅紫。属性栏圆圈底层是 <code>stat-inspiration</code>，同色，圆圈里是高音谱号 𝄞（薇格弗德）。浅紫同时用于人物链接，正文里同时出现两者时靠下划线区分。</p>
 <p><age>年龄值</age> 的颜色是 #8e3aad，深紫。浅紫已用于激励值和人物链接，所以年龄值用深紫。<age>年龄值</age> / <age>年龄</age> / <age>岁</age> 都写这个标签。属性栏圆圈底层是 <code>stat-time</code>，同色，圆圈里是表盘（旺达，占用原本生命值那一格）。</p>
 <p><trans>变身值</trans> 的颜色是 #8ed34a，黄绿色。伍迪变身用这个标签。属性栏圆圈底层是 <code>stat-trans</code>，底色是更深的绿 #2f7a32，用来压在图标下面。</p>
+<p><move><move>移动速度</move></move> 的颜色是 #E8DCA8，米黄，偏奶油。写「<move>移动速度</move>」「<move>移速</move>」时整段包进这个标签，例如 <move><move>移动速度</move></move><b>+25%</b>、<b>×1.3</b><move><move>移速</move></move>。<strong>全站通用</strong>，角色页、怪物页、主线、料理都用它。米黄比浅黄 lightyellow（#F8EAB5）更淡，两者不要混用：浅黄是普通色板，<move>移动速度</move>专用 <code>move</code>。</p>
 <p><eggyolk>蛋黄青</eggyolk> 的颜色是 #207488，取自游戏内培根煎蛋图标的蛋黄色。用于标「<eggyolk>培根煎蛋</eggyolk>」这类食物名，不是属性值；它比 cyan 更深更蓝，与力量值区分开。</p>
 <p>以上标签都在 <code>CommonTags.INLINE_TAGS</code> 与 <code>css/common-tags.css</code> 里注册，色值见 <code>CommonTags.TAG_COLORS</code>。新增属性值请同时加这三处，并在本节补一条。</p>
 
@@ -77,6 +79,19 @@
 <p><keyboard>按键</keyboard> 的颜色是 #b7c4d0，灰里带一点蓝。用来写键盘和鼠标按键，例如 &lt;keyboard&gt;Alt&lt;/keyboard&gt;。</p>
 <p><something>特殊物品</something> 的颜色是 #ffffff（纯白）。skill 没有纯白标签（最浅中性是 <code>grey</code> #c5c5c5），故可用。标签名 <code>something</code>，用来标荆棘外壳、仙人掌糖果这类装备/功能物名，例如 &lt;something&gt;荆棘外壳&lt;/something&gt;。</p>
 <p><somebody>生物</somebody> 的颜色是 #e89b7a（偏粉的肉色）。与 skill 的 <code>lightbrown</code>（#e8c39a，浅棕）区分开。标签名 <code>somebody</code>，用来标影怪、猪人、石虾这类生物名，例如 &lt;somebody&gt;影怪&lt;/somebody&gt;。</p>
+
+<h2>可跳转标签：character / somebody / something / creature</h2>
+<p>这四个标签<strong>默认只上色</strong>，不带下划线也不可点。想让它们跳转，必须写 <code>name</code> 字段：</p>
+<ul>
+  <li><code>&lt;character name="沃利"&gt;沃利&lt;/character&gt;</code> — 跳到角色页</li>
+  <li><code>&lt;somebody name="猎犬"&gt;猎犬&lt;/somebody&gt;</code> — 跳到怪物图鉴对应条目</li>
+  <li><code>&lt;creature name="猎犬"&gt;猎犬&lt;/creature&gt;</code> — 同 somebody，旧标签</li>
+  <li><code>&lt;something name="荆棘外壳"&gt;荆棘外壳&lt;/something&gt;</code> — 预留，物品页就绪后接入</li>
+</ul>
+<p><code>name</code> 里<strong>写名字或 id 都可以</strong>，例如 &lt;character name="warly"&gt;沃利&lt;/character&gt; 与 &lt;character name="沃利"&gt;沃利&lt;/character&gt; 等价。<code>name</code> 与显示文本可以不同，用来做「显示别名、跳到正名」：&lt;character name="沃姆伍德"&gt;植物人&lt;/character&gt;。</p>
+<p>不写 <code>name</code> 时只是普通文字标签：&lt;somebody&gt;猪人&lt;/somebody&gt; 显示肉色，无下划线、点了没反应。判断依据是 JS 在 <code>CommonTags.bind</code> 时给写了 name 的标签加上 <code>is-link</code> 类，CSS 用 <code>.is-link</code> 控制下划线与手型光标。</p>
+<p>注意 food 页面（料理与食物图鉴）里 <code>character</code> 一律只上色、不跳转，即使写了 name 也不会跳。其余页面按上面的规则生效。</p>
+<p><code>creature</code> 是旧标签，颜色 #ffb26b，规则与 <code>somebody</code> 完全一致：<strong>也要写 <code>name</code> 才能跳转</strong>，不写只上色。新内容优先用 <code>somebody</code>。</p>
 
 <h2>notice 补充说明</h2>
 <p><notice>补充说明</notice> 是金色虚线下划线。悬停或点按后弹出 text。text 里要换行就写 \n。弹出的框和正文用同一套标签，所以可以写 &lt;character&gt;沃利&lt;/character&gt;，点名字会跳到该角色。例如 &lt;notice text="只能由&lt;character&gt;沃利&lt;/character&gt;制作"&gt;鲜果可丽饼&lt;/notice&gt;。属性栏里的生命值、饥饿值、理智值、力量值、激励值也可以这样写，例如 &lt;notice text="技能可提升上限"&gt;100&lt;/notice&gt;。</p>

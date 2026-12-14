@@ -234,6 +234,37 @@
     if (arrow) arrow.textContent = open ? "<" : ">";
   }
 
+  /**
+   * 手机端按钮收起横排、展开竖排（与食物图鉴同一套交互）：
+   * 展开先切竖排再滑入；收起先滑出再切回横排。
+   */
+  let modDrawerTimer = 0;
+
+  function setModDrawerOpen(open) {
+    const drawer = $("mod-drawer");
+    if (!drawer) return;
+    const on = !!open;
+    const narrow = typeof window.matchMedia === "function"
+      && window.matchMedia("(max-width: 720px)").matches;
+    clearTimeout(modDrawerTimer);
+
+    if (!narrow) {
+      drawer.classList.remove("is-vertical");
+      drawer.classList.toggle("is-open", on);
+      paintModHandle(on);
+      return;
+    }
+    if (on) {
+      drawer.classList.add("is-vertical");
+      paintModHandle(true);
+      modDrawerTimer = setTimeout(() => drawer.classList.add("is-open"), 16);
+      return;
+    }
+    drawer.classList.remove("is-open");
+    paintModHandle(false);
+    modDrawerTimer = setTimeout(() => drawer.classList.remove("is-vertical"), 240);
+  }
+
   function bindModDrawer() {
     const handle = $("mod-drawer-handle");
     if (!handle || handle.dataset.bound === "1") return;
@@ -241,9 +272,7 @@
     handle.addEventListener("click", () => {
       const drawer = $("mod-drawer");
       if (!drawer) return;
-      const open = !drawer.classList.contains("is-open");
-      drawer.classList.toggle("is-open", open);
-      paintModHandle(open);
+      setModDrawerOpen(!drawer.classList.contains("is-open"));
     });
   }
 
@@ -485,16 +514,24 @@
   }
 
   function tagBindOptions() {
+    /** 跳到本页并打开指定怪物，名字或 id 都认 */
+    const goMonster = target => {
+      const item = findByNameOrId(target);
+      if (!item) return;
+      location.href = pageHref(itemKey(item));
+    };
     return {
       onCharacterClick() {
         /* 怪物页不处理角色跳转，只上色 */
       },
-      /** <creature>猎犬</creature>：点了跳到本页并打开该怪物 */
-      onCreatureClick(name) {
-        const item = findByNameOrId(name);
-        if (!item) return;
-        location.href = pageHref(itemKey(item));
-      }
+      /** <somebody name="猎犬">…</somebody> */
+      onSomebodyClick: goMonster,
+      /** <something name="…">…</something>：部分特殊物品指向角色页的专属内容 */
+      onSomethingClick(target) {
+        location.href = asset("../skill.html") + "?item=" + encodeURIComponent(target);
+      },
+      /** <creature name="猎犬">…</creature>：与 somebody 同一套规则 */
+      onCreatureClick: goMonster
     };
   }
 

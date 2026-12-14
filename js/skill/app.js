@@ -276,6 +276,20 @@ async function boot() {
     const tree = await loadJSON(current.data);
     if (!hasSkillTree(current)) showNoTree(tree);
     else initTree(tree);
+
+    // ?item=xxx：从别的页面点 <something name="xxx"> 过来时，直接打开该专属物品。
+    // 放在这里而不是 initTree，因为部分角色（如麦斯威尔）没有技能树，不会走 initTree。
+    // 本角色没有该物品时，找拥有它的角色并跳过去。
+    const itemKey = new URLSearchParams(location.search).get("item");
+    if (itemKey) {
+      if (!state.tree) state.tree = tree;
+      requestAnimationFrame(() => {
+        if (openSkillItemByKey(itemKey)) return;
+        jumpToItemOwner(itemKey, current.id).then(found => {
+          if (!found) console.warn("[skill] 未找到物品：", itemKey);
+        });
+      });
+    }
   } catch (err) {
     $("load-error").hidden = false;
     $("load-error").textContent =
@@ -852,10 +866,31 @@ function noticePayload(tree) {
 
 function tagBindOptions() {
   return {
-    onCharacterClick(name) {
-      const found = (state.characters || []).find(c => c.name === name);
+    /** <character name="沃利">…</character>：name 可写角色名或 id */
+    onCharacterClick(target) {
+      const list = state.characters || [];
+      const key = String(target == null ? "" : target).trim();
+      const found = list.find(c => c.name === key) || list.find(c => String(c.id) === key);
       if (!found) return;
       location.search = selectionSearch(found.id);
+    },
+    /** <somebody name="猎犬">…</somebody>：跳到怪物图鉴对应条目，名字或 id 都认 */
+    onSomebodyClick(target) {
+      location.href = "../monster/monsters.html?id=" + encodeURIComponent(target);
+    },
+    /** <creature name="猎犬">…</creature>：旧标签，与 somebody 同规则 */
+    onCreatureClick(target) {
+      location.href = "../monster/monsters.html?id=" + encodeURIComponent(target);
+    },
+    /**
+     * <something name="…">…</something>：部分特殊物品指向角色页的专属物品内容。
+     * 本页有就在左下角抽屉打开；本页没有就找拥有它的角色并切过去。
+     * name 可写物品 id，也可写名字。
+     */
+    onSomethingClick(target) {
+      const currentId = (new URLSearchParams(location.search).get("char") || "").trim();
+      if (openSkillItemByKey(target)) return;
+      jumpToItemOwner(target, currentId);
     }
   };
 }
@@ -997,6 +1032,58 @@ function openCraftItem(id, fallbackName) {
 
 function openExtraItem(id, fallbackName) {
   openSideSheet(findSheetEntry(extraList(state.tree), id, fallbackName), fallbackName);
+}
+
+/**
+ * <something name="…">…</something> 的落点：在当前角色的专属物品里找对应条目并打开。
+ * name 可以是物品 id，也可以是名字。同一个名字有多条时取数据中的第一条。
+ * 同时兼容 exclusiveItems（角色页展示用）与 craftItems / extraItems（技能树产物）。
+ */
+function openSkillItemByKey(key, tree) {
+  const target = String(key == null ? "" : key).trim();
+  if (!target) return false;
+  const src = tree || state.tree;
+  const pools = [exclusiveList(src), craftList(src), extraList(src)];
+  for (const pool of pools) {
+    const hit = (Array.isArray(pool) ? pool : []).find(entry => {
+      if (!entry) return false;
+      const id = entry.id != null ? String(entry.id).trim() : "";
+      const name = entry.name != null ? plainLabel(entry.name) : "";
+      return id === target || name === target;
+    });
+    if (hit) {
+      openSideSheet(hit, plainLabel(hit.name) || target);
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * 跨角色找物品：当前角色没有时，按 characters.json 的顺序找第一个含该物品的角色，
+ * 跳过去并带上 ?item=，让那个角色页再打开它。命中多条时同样取第一条。
+ */
+async function jumpToItemOwner(key, currentCharId) {
+  const target = String(key == null ? "" : key).trim();
+  if (!target) return false;
+  const list = state.characters || [];
+  for (const c of list) {
+    if (String(c.id) === String(currentCharId)) continue;
+    let tree;
+    try {
+      tree = await loadJSON(c.data);
+    } catch (err) {
+      continue;
+    }
+    const found = openSkillItemByKey(target, tree);
+    if (found) {
+      // 已在本地打开，直接把地址改成该角色 + item，刷新后仍能定位
+      const q = new URLSearchParams({ char: c.id, item: target });
+      history.replaceState(null, "", "?" + q.toString());
+      return true;
+    }
+  }
+  return false;
 }
 
 function onSheetLinkClick(e) {

@@ -335,6 +335,10 @@ function itemDisplayName(item) {
 function compareItemsByTypeThenName(a, b, metaOf) {
   const ma = metaOf ? metaOf(a) : a;
   const mb = metaOf ? metaOf(b) : b;
+  // 非食物（foodtype 显式为 null）放到组内最下方，种子类紧随其后之上
+  const na = isNonFood(ma);
+  const nb = isNonFood(mb);
+  if (na !== nb) return na ? 1 : -1;
   const sa = isSeedsType(ma);
   const sb = isSeedsType(mb);
   // 种子类放到组内最后，避免夹在普通食物中间
@@ -875,11 +879,40 @@ function paintModHandle(open) {
   if (arrow) arrow.textContent = open ? "<" : ">";
 }
 
+/**
+ * 手机端按钮在收起时横排、展开时竖排。
+ * 展开：先切竖排（is-vertical）再滑入；收起：先滑出再切回横排，避免文字在滑动中跳变。
+ */
+let modDrawerTimer = 0;
+
 function setModDrawerOpen(open) {
   const drawer = $("mod-drawer");
   if (!drawer) return;
-  drawer.classList.toggle("is-open", !!open);
-  paintModHandle(!!open);
+  const on = !!open;
+  const narrow = typeof window.matchMedia === "function"
+    && window.matchMedia("(max-width: 720px)").matches;
+  clearTimeout(modDrawerTimer);
+
+  if (!narrow) {
+    drawer.classList.remove("is-vertical");
+    drawer.classList.toggle("is-open", on);
+    paintModHandle(on);
+    return;
+  }
+
+  if (on) {
+    // 先变成竖排，再滑入
+    drawer.classList.add("is-vertical");
+    paintModHandle(true);
+    // 下一帧再加 is-open，让过渡动画从竖排状态开始
+    modDrawerTimer = setTimeout(() => drawer.classList.add("is-open"), 16);
+    return;
+  }
+
+  // 先滑出，动画结束再还原成横排
+  drawer.classList.remove("is-open");
+  paintModHandle(false);
+  modDrawerTimer = setTimeout(() => drawer.classList.remove("is-vertical"), 240);
 }
 
 function bindModDrawer() {
@@ -1040,9 +1073,36 @@ async function reloadEnabledData() {
   disambiguateCollidingItems(DATA.cook.items);
 }
 
+/**
+ * 可跳转标签的回调。没写 name 字段的标签不会触发，只想上色就不写 name 即可。
+ * 跨页面路径用 asset() 拼 root，food 页位于 page/foodfarm/ 下。
+ */
+function tagBindOptions() {
+  /** 跳到怪物图鉴对应条目，名字或 id 都认 */
+  const goMonster = target => {
+    location.href = asset("../monster/monsters.html") + "?id=" + encodeURIComponent(target);
+  };
+  return {
+    /** <character name="沃利">…</character>：跳到角色页 */
+    onCharacterClick(target) {
+      location.href = asset("../skill.html") + "?char=" + encodeURIComponent(target);
+    },
+    onSomebodyClick: goMonster,
+    onCreatureClick: goMonster,
+    /**
+     * <something name="…">…</something>：部分特殊物品会跳到角色页的专属物品内容。
+     * 路径与 character 同为目标页，具体落到哪个角色/条目由 skill 页按 name 解析；
+     * 普通物品不写 name，就不会触发这里。
+     */
+    onSomethingClick(target) {
+      location.href = asset("../skill.html") + "?item=" + encodeURIComponent(target);
+    }
+  };
+}
+
 function bindContentTags(root) {
   if (!window.CommonTags || !root) return;
-  CommonTags.bind(root, {});
+  CommonTags.bind(root, tagBindOptions());
 }
 
 function setOverviewOpen(open) {
