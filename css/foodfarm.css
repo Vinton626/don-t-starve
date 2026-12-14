@@ -288,6 +288,8 @@ body {
   .mod-drawer {
     /* 按钮竖排后的宽度（含边框） */
     --mod-handle-w: 34px;
+    /* 按钮与面板统一从这个高度起（贴着屏幕顶，让开首页/上一页） */
+    --mod-top: 8px;
     top: 0;
     bottom: 0;
     align-items: flex-start;
@@ -310,10 +312,10 @@ body {
     /* 右侧留出按钮那一列 */
     width: calc(100vw - var(--mod-handle-w));
     max-width: none;
-    /* 最短与按钮齐平，内容多了往下长，但不超过屏幕 */
+    /* 最短与按钮齐平，内容多了往下长，但不超过屏幕底部 */
     min-height: 132px;
-    max-height: calc(100vh - 16px);
-    margin-top: 8px;
+    max-height: calc(100vh - var(--mod-top) - 8px);
+    margin-top: var(--mod-top);
     margin-left: 0;
     padding: 10px 12px 12px;
     border-left: 0;
@@ -332,12 +334,12 @@ body {
     transition: transform .22s ease, opacity .18s ease, visibility 0s linear 0s;
   }
 
-  /* 收起状态：按钮横排，贴在左上角（与首页/上一页同一列） */
+  /* 收起状态：按钮横排，贴在左上角，顶端与面板同为 --mod-top */
   .mod-drawer:not(.is-vertical) .mod-drawer-handle {
     pointer-events: auto;
     position: absolute;
     left: 0;
-    top: 44px;
+    top: var(--mod-top);
     width: auto;
     height: 32px;
     padding: 0 12px;
@@ -349,17 +351,17 @@ body {
     transition: transform .2s ease;
   }
 
-  /* 竖排状态：跟着面板往右走，贴在面板右边缘，纵向铺满面板高度 */
+  /* 竖排状态：跟着面板往右走，贴在面板右边缘，顶端与面板齐平 */
   .mod-drawer.is-vertical .mod-drawer-handle {
     pointer-events: auto;
     position: absolute;
     left: calc(100vw - var(--mod-handle-w));
-    top: 8px;
+    top: var(--mod-top);
     width: var(--mod-handle-w);
     /* 与面板同高：最短 132px，面板长高时跟着变高 */
     height: auto;
     min-height: 132px;
-    max-height: calc(100vh - 16px);
+    max-height: calc(100vh - var(--mod-top) - 8px);
     padding: 12px 0;
     justify-content: flex-start;
     flex-direction: column;
