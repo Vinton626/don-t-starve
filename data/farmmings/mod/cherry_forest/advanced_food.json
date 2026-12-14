@@ -1045,7 +1045,7 @@
       "effect": "<display><character>薇格弗德</character>专属物品</display>，属于战歌，消耗<b>16点</b><lightpurple>激励值</lightpurple>来吟唱。使用后半径<b>2.5个</b>地皮范围内的所有单位<damage>攻击力</damage>与<move>移动速度</move>均下降<b>25%</b>；单位离开半径<b>2.5个</b>地皮后，效果会消失；新进入的单位需要重新吟唱才能生效"
     },
     {
-      "id": "",
+      "id": "crystal_cherry_watch",
       "name": "超频表",
       "foodtype": null,
       "cookSeconds": 40,
