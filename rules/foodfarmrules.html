@@ -74,7 +74,8 @@
 <h2>食用类型（foodtype）</h2>
 <p>普通食物本体、烤 <code>cooked</code>、晾 <code>dried</code>、种子 <code>seed</code>、料理都可写，对应谁能吃。和烹饪「度」无关。不要再用 <code>secondaryfoodtype</code>。</p>
 <p>写法：</p>
-<p>只有一种：写 <code>foodtype</code>，例如 <code>"foodtype":"veggie"</code>。显式写 <code>"foodtype": null</code> 时页面显示「非食物」（与未写该字段的「未标注食用类型」不同）。</p>
+<p>只有一种：写 <code>foodtype</code>，例如 <code>"foodtype":"veggie"</code>。显式写 <code>"foodtype": null</code> 时页面显示「非食物」。</p>
+<p><strong>不写 <code>foodtype</code> 或写成空串</strong>时视为<strong>不可直接食用</strong>：卡片与详情都不显示类型，也不写「未标注食用类型」。</p>
 <p>多种：写 <code>foodtype</code> + <code>foodtype2</code> + <code>foodtype3</code>… 有几种写几个。例如浆果 <code>"foodtype":"veggie","foodtype2":"berry"</code>；怪物肉 <code>"foodtype":"meat","foodtype2":"monster"</code>。</p>
 <p>也可以从 <code>foodtype1</code> 起笔：必须同时有 <code>foodtype2</code>（只写 1 不合法）。之后同样 <code>foodtype3</code>…</p>
 <p>完整键与中文（仅这些）：</p>

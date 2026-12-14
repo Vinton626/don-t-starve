@@ -1965,6 +1965,36 @@
       }
     },
     {
+      "id": "",
+      "name": "淡水鱼",
+      "foodtype": "meat",
+      "hide": false,
+      "health": 1,
+      "hunger": 12.5,
+      "sanity": 0,
+      "spoilDays": 3,
+      "degrees": {
+        "meat": 0.5,
+        "fish": 0.5
+      },
+      "fishing": {
+        "areas": [
+          "shallow"
+        ],
+        "drops": [
+          {
+            "name": "小鱼块",
+            "chance": 1
+          }
+        ],
+        "events": [],
+        "weight": {
+          "min": 40.89,
+          "max": 55.28
+        }
+      }
+    },
+    {
       "id": "wobster",
       "name": "龙虾",
       "fish": true,

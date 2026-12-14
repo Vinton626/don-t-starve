@@ -115,16 +115,16 @@ function cookItems() {
   return Array.isArray(DATA.cook && DATA.cook.items) ? DATA.cook.items : [];
 }
 
-/** 钓鱼区域：键写在 fishing.areas 里 */
+/** 钓鱼区域：键写在 fishing.areas 里。water 标明淡水(fresh) / 海(sea) */
 const FISH_AREAS = {
-  pond: { key: "pond", name: "池塘" },
-  mossy_pond: { key: "mossy_pond", name: "苔藓池塘" },
-  cherry_pond: { key: "cherry_pond", name: "樱花池塘" },
-  shallow: { key: "shallow", name: "浅海" },
-  ocean: { key: "ocean", name: "中层海" },
-  deep: { key: "deep", name: "深海" },
-  dangerous: { key: "dangerous", name: "危险海域" },
-  waterlogged: { key: "waterlogged", name: "水中木" }
+  pond: { key: "pond", name: "池塘", water: "fresh" },
+  mossy_pond: { key: "mossy_pond", name: "苔藓池塘", water: "fresh" },
+  cherry_pond: { key: "cherry_pond", name: "樱花池塘", water: "fresh" },
+  shallow: { key: "shallow", name: "浅海", water: "sea" },
+  ocean: { key: "ocean", name: "中层海", water: "sea" },
+  deep: { key: "deep", name: "深海", water: "sea" },
+  dangerous: { key: "dangerous", name: "危险海域", water: "sea" },
+  waterlogged: { key: "waterlogged", name: "水中木", water: "sea" }
 };
 
 const FISH_SEASONS = {
@@ -170,6 +170,23 @@ function fishAreasText(entry) {
   const list = fishAreasOf(entry).map(fishAreaLabel).filter(Boolean);
   if (!list.length) return "不指定特殊区域";
   return list.join("、");
+}
+
+/**
+ * 水类别：fresh 淡水鱼 / sea 海鱼。
+ * 只要任一区域是淡水就是淡水鱼；没写区域（有特殊生成机制）按海鱼处理。
+ */
+function fishWaterKind(entry) {
+  const areas = fishAreasOf(entry);
+  if (!areas.length) return "sea";
+  const kinds = areas.map(key => (FISH_AREAS[key] && FISH_AREAS[key].water) || "").filter(Boolean);
+  if (!kinds.length) return "sea";
+  return kinds.includes("fresh") ? "fresh" : "sea";
+}
+
+/** 水类别中文名：淡水鱼 / 海鱼 */
+function fishWaterLabel(entry) {
+  return fishWaterKind(entry) === "fresh" ? "淡水鱼" : "海鱼";
 }
 
 /** 归一化 drops：支持数组，或单个对象/字符串 */
@@ -846,10 +863,14 @@ function foodTypeText(entry) {
   return foodTypeKeys(entry).map(foodTypeLabel).filter(Boolean).join(" / ");
 }
 
+/**
+ * 没有 foodtype（未写或空串）的条目一律视为「不可直接食用」，不写类型。
+ * 只有显式 foodtype: null 才显示「非食物」。
+ */
 function foodTypeHTML(entry) {
   if (isNonFood(entry)) return `<span class="muted">非食物</span>`;
   const text = foodTypeText(entry);
-  if (!text) return `<span class="muted">未标注食用类型</span>`;
+  if (!text) return "";
   return `<span class="food-type-chip">${escapeHTML(text)}</span>`;
 }
 
@@ -1212,6 +1233,8 @@ window.Foodfarm = {
   fishingInfo,
   fishAreasOf,
   fishAreasText,
+  fishWaterKind,
+  fishWaterLabel,
   dropsOf,
   dropsRaw,
   dropsText,

@@ -509,7 +509,34 @@ body {
   color: #a89068;
   font-size: 12px;
 }
-.food-toolbar { flex: 0 0 auto; margin-bottom: 12px; }
+
+/* 淡水鱼圆标：卡片右上角，蓝底白字「淡」 */
+.fish-water-badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #2b6fa8;
+  color: #eaf6ff;
+  font-size: 12px;
+  line-height: 1;
+  font-weight: 700;
+  border: 1px solid rgba(150, 210, 255, .55);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .4), 0 2px 4px rgba(0, 0, 0, .4);
+  pointer-events: none;
+}
+/* 卡片里的圆标用绝对定位；fish-modal-meta 里的保持行内 */
+.fish-modal-meta .fish-water-badge,
+#fish-modal-meta .fish-water-badge {
+  position: static;
+  vertical-align: middle;
+  margin-left: 4px;
+}.food-toolbar { flex: 0 0 auto; margin-bottom: 12px; }
 .origin-sections {
   display: flex;
   flex-direction: column;

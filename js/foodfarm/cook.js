@@ -164,7 +164,11 @@ function dishInfoHTML(dish, opts) {
   return [
     `<p>${esc(originDishLabel(dish))}</p>`,
     !skipWarlyTip && isWarlyDish(dish) ? warlyTipHTML(false) : "",
-    `<p>类型：${Foodfarm.foodTypeHTML(dish)}</p>`,
+    (() => {
+      // 没有 foodtype（不可直接食用）时整行不写
+      const typeHtml = Foodfarm.foodTypeHTML(dish);
+      return typeHtml ? `<p>类型：${typeHtml}</p>` : "";
+    })(),
     plainMetric(dish.priority) ? `<p>优先级：<b>${esc(plainMetric(dish.priority))}</b></p>` : "",
     cookTimeText(dish.cookSeconds) ? `<p>烹饪：<b>${esc(cookTimeText(dish.cookSeconds))}</b></p>` : "",
     (() => {

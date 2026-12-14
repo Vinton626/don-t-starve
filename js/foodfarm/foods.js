@@ -414,9 +414,11 @@ function openFoodModal(food, form) {
     // 详情里去掉 <display> 包裹，内容照常接在「效果：」后面
     const fx = Foodfarm.effectHTML(view.effect, { stripDisplay: true });
     const drops = Foodfarm.dropsDisplay(view);
+    const typeHtml = Foodfarm.foodTypeHTML(view);
     meta.innerHTML =
       `<span class="meta-short">来源：${Foodfarm.escapeHTML(Foodfarm.originLabel(view))}</span>` +
-      `<span class="meta-short">类型：${Foodfarm.foodTypeHTML(view)}</span>` +
+      // 没有 foodtype（不可直接食用）时这一步整行不写
+      (typeHtml ? `<span class="meta-short">类型：${typeHtml}</span>` : "") +
       `<span class="meta-short">形态：${Foodfarm.escapeHTML(formLabel(mode))}</span>` +
       (Foodfarm.spoilLabel(view.spoilDays)
         ? `<span class="meta-short">保质期：<b>${Foodfarm.escapeHTML(Foodfarm.spoilLabel(view.spoilDays))}</b></span>`

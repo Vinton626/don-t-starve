@@ -15,8 +15,11 @@ function fishCardHTML(fish) {
   const weightText = weight.min != null && weight.max != null
     ? `${weight.min}–${weight.max}`
     : (weight.min != null ? `≥${weight.min}` : (weight.max != null ? `≤${weight.max}` : ""));
+  const fresh = Foodfarm.fishWaterKind(fish) === "fresh";
   return (
     `<button type="button" class="food-card" data-fish-id="${esc(fishKey(fish))}">` +
+    // 淡水鱼：右上角蓝色圆标「淡」
+    (fresh ? `<span class="fish-water-badge is-fresh" title="淡水鱼">淡</span>` : "") +
     `<div class="food-card-name">${esc(fish.name || fish.id || "未命名")}</div>` +
     (areasText ? `<div class="food-card-type">${esc(areasText)}</div>` : "") +
     (weightText ? `<div class="fish-card-weight">重量 ${esc(weightText)}</div>` : "") +
@@ -79,6 +82,7 @@ function fishDetailHTML(fish) {
   if (events.length) appear.push(events.join("、"));
   return [
     `<p>来源：${esc(Foodfarm.originLabel(fish))}</p>`,
+    `<p>类别：${esc(Foodfarm.fishWaterLabel(fish))}</p>`,
     fish.source ? `<p>产出：${esc(fish.source)}</p>` : "",
     areasText ? `<p>区域：${esc(areasText)}</p>` : "",
     drops != null ? `<p>掉落：${esc(drops)}</p>` : "",
@@ -97,7 +101,11 @@ function openFishModal(fish) {
   const meta = Foodfarm.$("fish-modal-meta");
   if (meta) {
     const areasText = Foodfarm.fishAreasText(fish);
-    meta.innerHTML = areasText ? `<span>区域：${esc(areasText)}</span>` : "";
+    const kind = Foodfarm.fishWaterKind(fish);
+    meta.innerHTML =
+      `<span>类别：${esc(Foodfarm.fishWaterLabel(fish))}</span>` +
+      (kind === "fresh" ? `<span class="fish-water-badge is-fresh" title="淡水鱼">淡</span>` : "") +
+      (areasText ? `<span>区域：${esc(areasText)}</span>` : "");
   }
   const desc = Foodfarm.$("fish-modal-desc");
   if (desc) {
