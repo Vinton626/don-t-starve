@@ -186,7 +186,9 @@
       "hunger": null,
       "sanity": null,
       "spoilDays": "永久",
-      "degrees": {}
+      "degrees": {
+        "inedible": 1
+      }
     }
   ]
 }
