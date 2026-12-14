@@ -146,9 +146,12 @@ body {
   align-items: flex-start;
   transform: translateX(-100%);
   transition: transform .22s ease;
+  /* 抽屉容器本身不接收点击，只让按钮与面板接收，避免盖住页面内容 */
+  pointer-events: none;
 }
 .mod-drawer.is-open { transform: translateX(0); }
 .mod-drawer-panel {
+  pointer-events: auto;
   width: min(420px, calc(100vw - 52px));
   min-height: 2.8em;
   max-height: 70vh;
@@ -264,6 +267,8 @@ body {
   letter-spacing: 2px;
   white-space: nowrap;
   cursor: pointer;
+  /* 父级 .mod-drawer 是 pointer-events: none，按钮要单独恢复才能点 */
+  pointer-events: auto;
 }
 .mod-drawer-arrow {
   font-size: 15px;
@@ -276,40 +281,46 @@ body {
 }
 
 /*
- * 手机端：模组选择收起时按钮横排，展开后按钮竖排。
- * 面板左侧固定留出一列给按钮，模组框从最小高度开始、随内容向下扩展、不超出屏幕。
+ * 手机端：模组选择收起时按钮横排；展开后按钮竖排、跟着面板一起往右走，贴在面板右边缘。
+ * 面板左侧不空列，右侧留出按钮宽度的一列；面板最短与按钮齐平，多余位置留白，超高才滚动。
  */
 @media (max-width: 720px) {
   .mod-drawer {
-    /* 按钮竖排后宽度约 36px，加上边框与间距 */
-    --mod-handle-w: 38px;
+    /* 按钮竖排后的宽度（含边框） */
+    --mod-handle-w: 34px;
     top: 0;
     bottom: 0;
     align-items: flex-start;
+    /*
+     * 关键：抽屉本身铺满全屏，但绝不能吃点击，否则会盖住页面上的卡片。
+     * 只让按钮与面板接收点击。
+     */
+    pointer-events: none;
   }
 
-  /*
-   * 收起时整条抽屉不能整体移出屏幕，否则横排按钮也会被拖走、点不到。
-   * 改为：抽屉不动，面板自己滑出，按钮始终留在可视区。
-   */
+  /* 收起时不能整体移出屏幕，否则按钮也被拖走；改为让面板自己滑 */
   .mod-drawer,
   .mod-drawer.is-open {
     transform: none;
     transition: none;
   }
+
   .mod-drawer-panel {
+    pointer-events: auto;
+    /* 右侧留出按钮那一列 */
     width: calc(100vw - var(--mod-handle-w));
     max-width: none;
-    min-height: 0;
+    /* 最短与按钮齐平，内容多了往下长，但不超过屏幕 */
+    min-height: 132px;
     max-height: calc(100vh - 16px);
     margin-top: 8px;
-    margin-left: var(--mod-handle-w);
+    margin-left: 0;
     padding: 10px 12px 12px;
-    border-left: 1px solid rgba(201, 162, 39, .55);
-    border-radius: 0 2px 2px 0;
+    border-left: 0;
+    border-right: 1px solid rgba(201, 162, 39, .55);
+    border-radius: 0;
     box-sizing: border-box;
-    /* 面板从左侧滑入/滑出 */
-    transform: translateX(calc(-100% - var(--mod-handle-w)));
+    transform: translateX(-100%);
     opacity: 0;
     visibility: hidden;
     transition: transform .22s ease, opacity .18s ease, visibility 0s linear .22s;
@@ -321,8 +332,9 @@ body {
     transition: transform .22s ease, opacity .18s ease, visibility 0s linear 0s;
   }
 
-  /* 收起状态：按钮横排，贴在左上角 */
+  /* 收起状态：按钮横排，贴在左上角（与首页/上一页同一列） */
   .mod-drawer:not(.is-vertical) .mod-drawer-handle {
+    pointer-events: auto;
     position: absolute;
     left: 0;
     top: 44px;
@@ -333,25 +345,37 @@ body {
     writing-mode: horizontal-tb;
     border-left: 0;
     border-radius: 0 4px 4px 0;
+    transform: none;
+    transition: transform .2s ease;
   }
 
-  /* 竖排状态：按钮占据面板左侧固定列，可以压住首页/上一页按钮 */
+  /* 竖排状态：跟着面板往右走，贴在面板右边缘，纵向铺满面板高度 */
   .mod-drawer.is-vertical .mod-drawer-handle {
+    pointer-events: auto;
     position: absolute;
-    left: 0;
+    left: calc(100vw - var(--mod-handle-w));
     top: 8px;
     width: var(--mod-handle-w);
+    /* 与面板同高：最短 132px，面板长高时跟着变高 */
     height: auto;
-    min-height: 120px;
+    min-height: 132px;
     max-height: calc(100vh - 16px);
-    padding: 14px 0;
+    padding: 12px 0;
+    justify-content: flex-start;
     flex-direction: column;
     writing-mode: vertical-rl;
     text-orientation: upright;
     letter-spacing: 4px;
     z-index: 31;
     border-left: 0;
+    border-right: 1px solid rgba(201, 162, 39, .55);
     border-radius: 0 4px 4px 0;
+    transform: none;
+    transition: transform .2s ease;
+  }
+  /* 展开但面板还在滑入时，按钮跟着面板一起从左侧滑过来 */
+  .mod-drawer.is-vertical:not(.is-open) .mod-drawer-handle {
+    transform: translateX(calc(-100vw + var(--mod-handle-w)));
   }
   .mod-drawer.is-vertical .mod-drawer-arrow {
     writing-mode: horizontal-tb;
