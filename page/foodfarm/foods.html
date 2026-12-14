@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>普通食物图鉴</title>
 <link rel="stylesheet" href="../../css/common-tags.css?v=4">
-<link rel="stylesheet" href="../../css/foodfarm.css?v=44">
+<link rel="stylesheet" href="../../css/foodfarm.css?v=45">
 </head>
 <body>
   <aside class="mod-drawer" id="mod-drawer">
@@ -64,6 +64,17 @@
     </div>
   </div>
 
+  <div class="food-modal" id="other-modal" hidden>
+    <div class="food-modal-backdrop" id="other-modal-backdrop"></div>
+    <div class="food-modal-panel other-modal-panel" role="dialog" aria-modal="true" aria-labelledby="other-modal-title">
+      <div class="food-modal-head">
+        <h2 class="food-modal-title" id="other-modal-title">其他原料</h2>
+        <button type="button" class="food-modal-close" id="other-modal-close" aria-label="关闭">×</button>
+      </div>
+      <div class="other-list" id="other-list"></div>
+    </div>
+  </div>
+
   <aside class="page-overview" id="page-overview">
     <button type="button" class="page-overview-btn" id="page-overview-btn" aria-expanded="false" aria-controls="page-overview-panel" title="概述">概述</button>
     <div class="page-overview-panel" id="page-overview-panel" hidden>
@@ -75,7 +86,7 @@
   <div id="notice-tip" class="notice-tip tag-text" hidden></div>
   <script>window.APP_ROOT = "../../";</script>
   <script src="../../js/common/tags.js?v=24"></script>
-  <script src="../../js/foodfarm/common.js?v=30"></script>
-  <script src="../../js/foodfarm/foods.js?v=18"></script>
+  <script src="../../js/foodfarm/common.js?v=31"></script>
+  <script src="../../js/foodfarm/foods.js?v=20"></script>
 </body>
 </html>

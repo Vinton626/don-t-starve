@@ -102,6 +102,30 @@ function foodCardHTML(food) {
   );
 }
 
+/**
+ * 「其他原料」卡片：与普通食物卡同等大小，放在每个模组网格末尾。
+ * 点开弹出该模组所有 hide:true 的原料列表。
+ */
+function otherMaterialsCardHTML(group) {
+  const key = Foodfarm.escapeHTML(group.key == null ? "" : String(group.key));
+  const count = group.items.length;
+  return (
+    `<div class="food-card is-other-materials" data-other-materials="${key}">` +
+    `<button type="button" class="food-card-main">` +
+    `<div class="food-card-name">其他原料</div>` +
+    `<div class="food-card-type"><span class="muted">${count} 项</span></div>` +
+    `<div class="other-materials-hint">点击查看列表</div>` +
+    `</button>` +
+    `</div>`
+  );
+}
+
+/** 列表里每项末尾的烹饪度，与锅里一致 */
+function degreesBriefHTML(item) {
+  const html = Foodfarm.foodDegreesHTML(item);
+  return `<span class="other-item-degrees tag-text">${html}</span>`;
+}
+
 function paintCardView(card, food, form) {
   const mode = availableForms(food).includes(form) ? form : "raw";
   const view = displayFood(food, mode);
@@ -135,26 +159,89 @@ function catalogFoods() {
   return base.concat(seeds);
 }
 
+/**
+ * 其它原料：hide: true 的基础食物。
+ * 排除 plantOnly（针刺旋花这类只留种植记录的）和没写 degrees 的（不入锅、无烹饪度可展示）。
+ */
+function otherMaterialFoods() {
+  return Foodfarm.foodItems().filter(item => {
+    if (!item || !(item.id || item.name)) return false;
+    if (item.hide !== true) return false;
+    if (item.plantOnly) return false;
+    if (!Foodfarm.hasDegreesField(item)) return false;
+    return true;
+  });
+}
+
+/** 按模组分组，只保留有其它原料的模组 */
+function groupOtherMaterials() {
+  const list = otherMaterialFoods();
+  const buckets = new Map();
+  list.forEach(item => {
+    const key = Foodfarm.originKeyOf(item);
+    if (!buckets.has(key)) buckets.set(key, []);
+    buckets.get(key).push(item);
+  });
+  // modList() 里取模组顺序（mod.tag 就是要的 key，modKey 未导出）
+  const order = Foodfarm.modList().map(m => (m && m.tag != null ? String(m.tag) : ""));
+  const out = [];
+  const keys = [...order.filter(k => buckets.has(k)), ...[...buckets.keys()].filter(k => !order.includes(k))];
+  keys.forEach(key => {
+    out.push({
+      key,
+      label: Foodfarm.originLabel({ origin: key }),
+      items: buckets.get(key).sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "zh"))
+    });
+  });
+  return out;
+}
+
 function renderFoods() {
   const host = Foodfarm.$("food-body");
   if (!host) return;
   const all = catalogFoods();
-  if (!all.length) {
+  const otherGroups = groupOtherMaterials();
+  if (!all.length && !otherGroups.length) {
     host.innerHTML = `<p class="panel-note">暂无食物数据。</p>`;
     Foodfarm.bindContentTags(host);
     return;
   }
   const q = String(foodQuery || "").trim().toLowerCase();
+  // 搜索时「其他原料」卡片也参与匹配：模组名或任一原料名命中
+  const otherGroupsShown = q
+    ? otherGroups.filter(g =>
+        g.items.some(i => `${i.name || ""} ${i.id || ""}`.toLowerCase().includes(q)) ||
+        String(g.label).toLowerCase().includes(q)
+      )
+    : otherGroups;
   const items = q
     ? all.filter(item => `${item.name || ""} ${item.id || ""}`.toLowerCase().includes(q))
     : all;
-  if (!items.length) {
+  if (!items.length && !otherGroupsShown.length) {
     host.innerHTML = `<p class="panel-note">没有匹配的食物。</p>`;
     Foodfarm.bindContentTags(host);
     return;
   }
+
+  // 按模组分组；某模组没有普通食物但有其他原料时也要出现在列表里
   const groups = Foodfarm.groupItemsByOrigin(items);
-  host.innerHTML = Foodfarm.originSectionsHTML(groups, foodCardHTML);
+  const seenKeys = new Set(groups.map(g => g.key));
+  otherGroupsShown.forEach(g => {
+    if (seenKeys.has(g.key)) return;
+    groups.push({ key: g.key, label: g.label, items: [] });
+  });
+  // 按 mod_config 顺序重排
+  const order = Foodfarm.modList().map(m => (m && m.tag != null ? String(m.tag) : ""));
+  groups.sort((a, b) => {
+    const ia = order.indexOf(a.key); const ib = order.indexOf(b.key);
+    return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
+  });
+
+  const otherByKey = new Map(otherGroupsShown.map(g => [g.key, g]));
+  host.innerHTML = Foodfarm.originSectionsHTML(groups, foodCardHTML, key => {
+    const g = otherByKey.get(key);
+    return g ? otherMaterialsCardHTML(g) : "";
+  });
   Foodfarm.bindOriginSections(host);
   Foodfarm.bindContentTags(host);
 
@@ -179,6 +266,60 @@ function renderFoods() {
       });
     }
   });
+
+  // 「其他原料」卡片：点开列表
+  host.querySelectorAll("[data-other-materials]").forEach(card => {
+    const key = card.getAttribute("data-other-materials");
+    const group = otherGroupsShown.find(g => String(g.key) === key);
+    const main = card.querySelector(".food-card-main");
+    if (main && group) {
+      main.addEventListener("click", () => openOtherModal(group));
+    }
+  });
+}
+
+/**
+ * 「其他原料」弹窗：列出该模组所有 hide:true 原料，末尾附烹饪度（与锅里一致）。
+ * 点某一项看详情。
+ */
+function openOtherModal(group) {
+  const modal = Foodfarm.$("other-modal");
+  const listHost = Foodfarm.$("other-list");
+  const title = Foodfarm.$("other-modal-title");
+  if (!modal || !listHost) return;
+  if (title) title.textContent = `${group.label} · 其他原料`;
+  listHost.innerHTML = group.items.map(item => {
+    const id = Foodfarm.escapeHTML(item.id || "");
+    return (
+      `<div class="other-item" data-other-id="${id}">` +
+      `<button type="button" class="other-item-main">` +
+      `<span class="other-item-name">${Foodfarm.escapeHTML(item.name || item.id || "")}</span>` +
+      degreesBriefHTML(item) +
+      `</button>` +
+      `</div>`
+    );
+  }).join("");
+  Foodfarm.bindContentTags(listHost);
+  listHost.querySelectorAll(".other-item-main").forEach(btn => {
+    const row = btn.closest("[data-other-id]");
+    const id = row && row.getAttribute("data-other-id");
+    const item = group.items.find(x => String(x.id) === id);
+    if (!item) return;
+    btn.addEventListener("click", () => {
+      closeOtherModal();
+      openFoodModal(item, "raw");
+    });
+  });
+  modal.hidden = false;
+  document.body.classList.add("food-modal-open");
+}
+
+function closeOtherModal() {
+  const modal = Foodfarm.$("other-modal");
+  if (modal) modal.hidden = true;
+  if (!document.querySelector(".food-modal:not([hidden])")) {
+    document.body.classList.remove("food-modal-open");
+  }
 }
 
 function seedBriefHTML(food) {
@@ -262,7 +403,13 @@ function openFoodModal(food, form) {
   const seed = Foodfarm.$("food-modal-seed");
 
   if (title) title.textContent = view.name || view.id || "食物";
-  if (stats) stats.innerHTML = Foodfarm.foodStatesHTML(view);
+  if (stats) {
+    // 三维全为 null（且非 -·- 占位）时不显示 <state>，直接看去 「其它数据」
+    const allNull = !Foodfarm.hasStateFields(view) ||
+      (view.health == null && view.hunger == null && view.sanity == null);
+    stats.innerHTML = allNull ? "" : Foodfarm.foodStatesHTML(view);
+    stats.hidden = allNull;
+  }
   if (meta) {
     // 详情里去掉 <display> 包裹，内容照常接在「效果：」后面
     const fx = Foodfarm.effectHTML(view.effect, { stripDisplay: true });
@@ -305,6 +452,14 @@ function bindFoodModal() {
 
   if (backdrop) backdrop.addEventListener("click", closeFoodModal);
   if (closeBtn) closeBtn.addEventListener("click", closeFoodModal);
+
+  // 其他原料弹窗
+  const otherModal = Foodfarm.$("other-modal");
+  const otherBackdrop = Foodfarm.$("other-modal-backdrop");
+  const otherClose = Foodfarm.$("other-modal-close");
+  if (otherBackdrop) otherBackdrop.addEventListener("click", closeOtherModal);
+  if (otherClose) otherClose.addEventListener("click", closeOtherModal);
+
   if (toggle) {
     toggle.addEventListener("click", () => {
       const open = toggle.getAttribute("aria-expanded") === "true";

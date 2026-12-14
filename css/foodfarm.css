@@ -2076,3 +2076,67 @@ body.food-modal-open { overflow: hidden; }
     padding: 4px 10px;
   }
 }
+
+/* ---------- 其他原料（hide:true 的原料卡片与列表） ---------- */
+.food-card.is-other-materials {
+  background: rgba(16, 12, 8, .95);
+  border-style: dashed;
+  border-color: rgba(201, 162, 39, .4);
+}
+.food-card.is-other-materials:hover {
+  border-color: rgba(240, 208, 96, .8);
+  border-style: solid;
+}
+.other-materials-hint {
+  color: #8a7860;
+  font-size: clamp(10px, 2.6cqi, 12px);
+  text-align: center;
+  padding: 6px 0 2px;
+  letter-spacing: .04em;
+}
+/* 弹窗列表 */
+.other-modal-panel { max-height: 78vh; }
+.other-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow-y: auto;
+}
+.other-item {
+  border-bottom: 1px solid rgba(201, 162, 39, .18);
+}
+.other-item:last-child { border-bottom: 0; }
+.other-item-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #e6d3a4;
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+.other-item-main:hover {
+  background: rgba(42, 30, 16, .8);
+  border-color: rgba(201, 162, 39, .45);
+}
+.other-item-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.other-item-degrees {
+  flex: 0 0 auto;
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: flex-end;
+  font-size: 12px;
+}

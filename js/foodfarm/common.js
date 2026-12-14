@@ -409,8 +409,13 @@ function syncOriginSection(section, collapsed) {
   if (body) body.hidden = !!collapsed;
 }
 
-function originSectionsHTML(groups, cardHTML) {
+/**
+ * 模组分区 HTML。
+ * extraHTML(group.key) 有值时，会追加在该模组卡片网格末尾（用于「其他原料」这类特殊卡）。
+ */
+function originSectionsHTML(groups, cardHTML, extraHTML) {
   const renderCard = typeof cardHTML === "function" ? cardHTML : () => "";
+  const renderExtra = typeof extraHTML === "function" ? extraHTML : () => "";
   return (
     `<div class="origin-sections">` +
     (Array.isArray(groups) ? groups : []).map(group => {
@@ -418,6 +423,8 @@ function originSectionsHTML(groups, cardHTML) {
       const key = escapeHTML(group.key == null ? "" : String(group.key));
       const title = escapeHTML(group.label || "未分类");
       const count = Array.isArray(group.items) ? group.items.length : 0;
+      const cards = (group.items || []).map(renderCard).join("");
+      const extra = renderExtra(group.key) || "";
       return (
         `<section class="origin-section${collapsed ? " is-collapsed" : ""}" data-origin="${key}">` +
         `<button type="button" class="origin-section-toggle" data-origin-toggle="${key}" aria-expanded="${collapsed ? "false" : "true"}">` +
@@ -426,7 +433,7 @@ function originSectionsHTML(groups, cardHTML) {
         `<span class="origin-section-count">${count}</span>` +
         `</button>` +
         `<div class="origin-section-body"${collapsed ? " hidden" : ""}>` +
-        `<div class="food-grid">${(group.items || []).map(renderCard).join("")}</div>` +
+        `<div class="food-grid">${cards}${extra}</div>` +
         `</div>` +
         `</section>`
       );
