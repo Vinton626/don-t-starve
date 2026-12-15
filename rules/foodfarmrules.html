@@ -134,13 +134,24 @@
 <ul>
   <li><code>areas</code>：区域数组。取值 <code>pond</code> 池塘、<code>mossy_pond</code> 苔藓池塘、<code>cherry_pond</code> 樱花池塘、<code>shallow</code> 浅海、<code>ocean</code> 中层海、<code>deep</code> 深海、<code>dangerous</code> 危险海域、<code>waterlogged</code> 水中木。不写或空数组时页面显示「不指定特殊区域」。新区域在 <code>FISH_AREAS</code> 加一项后即可在数据里写对应键。</li>
   <li><code>drops</code>（也可写在条目顶层，见下）：掉落数组。鱼类仍可写在 <code>fishing.drops</code>。</li>
-  <li><code>seasons</code>：出现季节数组，<code>spring</code> / <code>summer</code> / <code>autumn</code> / <code>winter</code>。不写或空数组视为四季，页面显示「四季」；只有少数鱼需要指定季节时才写。</li>
-  <li><code>events</code>：活动名字符串数组，与季节一起显示在「出现」。</li>
+  <li><code>seasons</code>：出现季节数组，<code>spring</code> / <code>summer</code> / <code>autumn</code> / <code>winter</code>。不写、空数组、或四季齐全时，详情「出现」行显示「四季皆可遇见」；只写了其中几个季节就只列这几个（如「春」「夏、秋」）。</li>
+  <li><code>events</code>：活动名字符串数组，与季节一起显示在详情的「出现」行，用分号隔开。例如 <code>"events": ["春节活动"]</code> → 「出现：四季皆可遇见；春节活动」。</li>
   <li><code>weight</code>：<code>{"min":最轻,"max":最重}</code>。也可直接写 <code>weightMin</code> / <code>weightMax</code>。</li>
   <li><code>note</code>：补充说明，可选。</li>
 </ul>
 <p>由海草产生的鱼：写在条目的 <code>source</code>（例如 <code>"source": "海草"</code>），不要塞进季节/活动。季节/活动只写真正的出现时段；<code>source</code> 表示从哪里产出。条目不必写 <code>origin</code>：归属由 <code>mod_config.json</code> 的路径与 <code>tag</code> 在加载时注入。若多个模组出现相同 <code>id</code> / <code>name</code>，加载后会给<strong>模组</strong>条目自动消歧：id 前加 <code>tag_</code>，名字前加「模组名·」（如 <code>cherry_forest_cherry</code> / <code>樱花林·樱桃</code>）。原版保持原样。模组若与原版<strong>同 id</strong>（如烤种子 <code>seeds_cooked</code>），视为指向原版，不加前缀。同一模组内共用的名字也不改。料理 <code>must</code> 仍可写短名，判定时按该料理所属模组优先对应。</p>
-<p><code>drops</code>：通用掉落，写在条目顶层。普通食物（如鼹鼠）、鱼类、之后的怪物篇都用同一套。推荐数组；也可以写单个对象。每项可以是字符串，或 <code>{"name":"小肉","chance":1}</code> / <code>{"name":"小肉","value":1,"chance":1}</code> / <code>{"id":"...","name":"...","chance":0.25}</code>。<code>value</code>（或 <code>count</code>）是数量，写了就显示为 ×N（含 ×1）；不写则不缀数量；<code>chance</code> 为 0–1 时按百分比显示，大于 1 时当百分数，字符串原样显示。未写该字段：页面不显示掉落行；显式 <code>"drops": null</code>：显示「无掉落物」。鱼类若只写在 <code>fishing.drops</code> 里也认；新数据优先写顶层 <code>drops</code>。</p>
+<p><code>drops</code>：通用掉落，写在条目顶层。普通食物（如鼹鼠）、鱼类、之后的怪物篇都用同一套。推荐数组；也可以写单个对象。每项可以是字符串，或 <code>{"name":"小肉","chance":1}</code> / <code>{"name":"小鱼块×1","chance":0.7}</code> / <code>{"id":"...","name":"...","chance":0.25}</code>。</p>
+<p><strong>数量直接写在 <code>name</code> 里</strong>（如「小鱼块×1」「大肉×2」），不再写 <code>value</code> / <code>count</code>——这两个字段已不生效，写了也不会再追加 ×N。<code>chance</code> 为 0–1 时按百分比显示，大于 1 时当百分数，字符串原样显示。未写该字段：页面不显示掉落行；显式 <code>"drops": null</code>：显示「无掉落物」。鱼类若只写在 <code>fishing.drops</code> 里也认；新数据优先写顶层 <code>drops</code>。</p>
+<p><strong><code>basic</code> 与重量档位</strong>：鱼这类按体重分档的掉落，在掉落项里写 <code>"basic": {"weight": "min" | "max"}</code>。此时页面会按鱼的重量区间算出具体克数显示在概率后面，例如口水鱼「小鱼块×1（70%，31.15–43.79）」。</p>
+<p><code>basic</code> 还接受两个字符串值：<code>"total"</code>（独立概率，不参与其它归一化）、<code>"extra"</code>（额外掉落，概率独立，怪物详情里单独列一行「额外」）。</p>
+<p><strong><code>group</code> 分组归一化</strong>：写 <code>group</code> 把掉落分组，<strong>同一组内</strong>的 <code>chance</code> 才互相归一化，跨组独立。没写 <code>group</code> 的一律算第 1 组。典型用法是「两样东西概率凑成 1，第三样 100% 必掉」：</p>
+<pre><code>"drops": [
+  { "name": "小鱼块×1", "chance": 0.7, "basic": { "weight": "min" }, "group": 1 },
+  { "name": "生鱼肉×1", "chance": 0.3, "basic": { "weight": "max" }, "group": 1 },
+  { "name": "必掉物",   "chance": 1,   "basic": "total",           "group": 2 }
+]</code></pre>
+<p>组内概率加起来正好是 1 时，直接用它自己的概率；不是 1 时按该组总和归一化（0.5 + 0.2 先变成 0.714 / 0.286）。<strong>重量区间只由 <code>basic.weight</code> 的 min/max 决定，且只在同组内归一</strong>；<code>total</code> / <code>extra</code> 不参与任何归一化，也不会影响重量计算。</p>
+<p>特例：某个 <code>group</code> 里只有<strong> 1 项</strong> <code>weight</code> 掉落时，它的 <code>chance</code> 强制按 <strong>1</strong> 算（占满整个重量区间），不按填的概率切，也不受该组其它项影响。</p>
 <p><code>effect</code>：效果文案，基础食物与料理都可写。页面显示「效果：…」。冷食写 <code>&lt;冷食&gt;</code>，热食写 <code>&lt;热食&gt;</code>，后面接持续时间等（例如 <code>"&lt;冷食&gt;持续5秒"</code>）。展示时展开为：</p>
 <ul>
   <li>冷食：在角色个体温度高于12°时生效，降低个体体感温度40°，</li>

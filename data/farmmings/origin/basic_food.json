@@ -1615,6 +1615,46 @@
       }
     },
     {
+      "id": "fishmeat",
+      "name": "生鱼肉",
+      "hide": false,
+      "foodtype": "meat",
+      "health": 8,
+      "hunger": 25,
+      "sanity": 0,
+      "spoilDays": 3,
+      "degrees": {
+        "meat": 1,
+        "fish": 1
+      },
+      "cooked": {
+        "id": "fishmeat_cooked",
+        "name": "鱼排",
+        "foodtype": "meat",
+        "health": 8,
+        "hunger": 25,
+        "sanity": 0,
+        "spoilDays": 6,
+        "degrees": {
+          "meat": 1,
+          "fish": 1
+        }
+      },
+      "dried": {
+        "id": "fishmeat_dried",
+        "name": "鱼肉干",
+        "foodtype": "meat",
+        "health": 30,
+        "hunger": 25,
+        "sanity": 15,
+        "spoilDays": 15,
+        "degrees": {
+          "meat": 1,
+          "fish": 1
+        }
+      }
+    },
+    {
       "id": "ice",
       "name": "冰",
       "hide": false,
@@ -1959,13 +1999,12 @@
         "meat": 0.5
       },
       "drops": {
-        "name": "小肉",
-        "value": 1,
+        "name": "小肉×1",
         "chance": 1
       }
     },
     {
-      "id": "",
+      "id": "freshwaterfish",
       "name": "淡水鱼",
       "foodtype": "meat",
       "hide": false,
@@ -1978,12 +2017,13 @@
         "fish": 0.5
       },
       "fishing": {
+        "id": "freshwaterfish",
         "areas": [
           "shallow"
         ],
         "drops": [
           {
-            "name": "小鱼块",
+            "name": "小鱼块×1",
             "chance": 1
           }
         ],
@@ -2008,12 +2048,13 @@
         "fish": 1
       },
       "fishing": {
+        "id": "wobster",
         "areas": [
-          "shallow"
+          "beach"
         ],
         "drops": [
           {
-            "name": "死龙虾",
+            "name": "死龙虾×1",
             "chance": 1
           }
         ],
@@ -2096,12 +2137,13 @@
         "fish": 1
       },
       "fishing": {
+        "id": "liveeel",
         "areas": [
           "mossy_pond"
         ],
         "drops": [
           {
-            "name": "鳗鱼",
+            "name": "鳗鱼×1",
             "chance": 1
           }
         ],
@@ -2121,13 +2163,14 @@
         "veg": 1
       },
       "fishing": {
+        "id": "cornfish",
         "areas": [
           "ocean",
           "shallow"
         ],
         "drops": [
           {
-            "name": "玉米",
+            "name": "玉米×1",
             "chance": 1
           }
         ],
@@ -2147,12 +2190,13 @@
         "veg": 1
       },
       "fishing": {
+        "id": "popcornfish",
         "areas": [
           "shallow"
         ],
         "drops": [
           {
-            "name": "爆米花",
+            "name": "爆米花×1",
             "chance": 1
           }
         ],
@@ -2174,21 +2218,543 @@
         "fish": 0.5
       },
       "fishing": {
+        "id": "spittlefish",
         "areas": [],
         "drops": [
           {
-            "name": "小鱼块",
-            "chance": 1
+            "name": "小鱼块×1",
+            "chance": 0.7,
+            "basic": {
+              "weight": "min"
+            }
+          },
+          {
+            "name": "生鱼肉×1",
+            "chance": 0.3,
+            "basic": {
+              "weight": "max"
+            }
           }
         ],
-        "seasons": [
-          "autumn",
-          "winter"
-        ],
+        "seasons": [],
         "events": [],
         "weight": {
           "min": 31.15,
           "max": 49.2
+        }
+      }
+    },
+    {
+      "id": "smallpufffish",
+      "name": "小孔雀鱼",
+      "fish": true,
+      "hide": true,
+      "degrees": {
+        "meat": 0.5,
+        "fish": 0.5
+      },
+      "fishing": {
+        "id": "smallpufffish",
+        "areas": [
+          "shallow", 
+          "ocean"
+        ],
+        "drops": [
+          {
+            "name": "小鱼块×1",
+            "chance": 0.7,
+            "basic": "weight"
+          },
+          {
+            "name": "生鱼肉×1",
+            "chance": 0.3,
+            "basic": "weight"
+          }
+        ],
+        "seasons": [],
+        "events": [],
+        "weight": {
+          "min": 48.34,
+          "max": 60.3
+        }
+      }
+    },
+    {
+      "id": "needlenosedsquid",
+      "name": "针鼻喷墨鱼",
+      "fish": true,
+      "hide": true,
+      "degrees": {
+        "meat": 0.5,
+        "fish": 0.5
+      },
+      "fishing": {
+        "id": "needlenosedsquid",
+        "areas": [
+          "shallow", 
+          "waterlogged"
+        ],
+        "drops": [
+          {
+            "name": "小鱼块×1",
+            "chance": 0.7,
+            "basic": "weight"
+          },
+          {
+            "name": "生鱼肉×1",
+            "chance": 0.3,
+            "basic": "weight"
+          }
+        ],
+        "seasons": [],
+        "events": [],
+        "weight": {
+          "min": 37.54,
+          "max": 57.62
+        }
+      }
+    },
+    {
+      "id": "minnowbait",
+      "name": "小饵鱼",
+      "fish": true,
+      "hide": true,
+      "degrees": {
+        "meat": 0.5,
+        "fish": 0.5
+      },
+      "fishing": {
+        "id": "minnowbait",
+        "areas": [
+          "shallow", 
+          "ocean",
+          "deep"
+        ],
+        "drops": [
+          {
+            "name": "小鱼块×1",
+            "chance": 0.7,
+            "basic": "weight"
+          },
+          {
+            "name": "生鱼肉×1",
+            "chance": 0.3,
+            "basic": "weight"
+          }
+        ],
+        "seasons": [],
+        "events": [],
+        "weight": {
+          "min": 39.66,
+          "max": 63.58
+        }
+      }
+    },
+    {
+      "id": "salmonfry",
+      "name": "三文鱼苗",
+      "fish": true,
+      "hide": true,
+      "degrees": {
+        "meat": 0.5,
+        "fish": 0.5
+      },
+      "fishing": {
+        "id": "salmonfry",
+        "areas": [
+          "shallow", 
+          "waterlogged"
+        ],
+        "drops": [
+          {
+            "name": "小鱼块×1",
+            "chance": 0.7,
+            "basic": "weight"
+          },
+          {
+            "name": "生鱼肉×1",
+            "chance": 0.3,
+            "basic": "weight"
+          }
+        ],
+        "seasons": [],
+        "events": [],
+        "weight": {
+          "min": 39.7,
+          "max": 56.26
+        }
+      }
+    },
+    {
+      "id": "fallflounder",
+      "name": "落叶比目鱼",
+      "fish": true,
+      "hide": true,
+      "degrees": {
+        "meat": 0.5,
+        "fish": 0.5
+      },
+      "fishing": {
+        "id": "fallflounder",
+        "areas": [
+          "waterlogged", 
+          "ocean"
+        ],
+        "drops": [
+          {
+            "name": "叶肉×1",
+            "chance": 1
+          }
+        ],
+        "seasons": ["autumn"],
+        "events": [],
+        "weight": {
+          "min": 28.87,
+          "max": 44.44
+        }
+      }
+    },
+    {
+      "id": "flowertuna",
+      "name": "花朵金枪鱼",
+      "fish": true,
+      "hide": true,
+      "degrees": {
+        "meat": 0.5,
+        "fish": 0.5
+      },
+      "fishing": {
+        "id": "flowertuna",
+        "areas": [
+          "shallow", 
+          "waterlogged"
+        ],
+        "drops": [
+          {
+            "name": "叶肉×1",
+            "chance": 1
+          }
+        ],
+        "seasons": ["spring"],
+        "events": [],
+        "weight": {
+          "min": 53.64,
+          "max": 63.36
+        }
+      }
+    },
+    {
+      "id": "hotsunfish",
+      "name": "炽热太阳鱼",
+      "fish": true,
+      "hide": true,
+      "degrees": {
+        "meat": 0.5,
+        "fish": 0.5
+      },
+      "fishing": {
+        "id": "hotsunfish",
+        "areas": [
+          "ocean"
+        ],
+        "drops": [
+          {
+            "name": "熟小鱼块×1",
+            "chance": 0.7,
+            "basic": "weight"
+          },
+          {
+            "name": "鱼排×1",
+            "chance": 0.3,
+            "basic": "weight"
+          }
+        ],
+        "seasons": ["summer"],
+        "events": [],
+        "weight": {
+          "min": 41.14,
+          "max": 56.78
+        }
+      }
+    },
+    {
+      "id": "mudfish",
+      "name": "泥鱼",
+      "fish": true,
+      "hide": true,
+      "degrees": {
+        "meat": 1,
+        "fish": 1
+      },
+      "fishing": {
+        "id": "mudfish",
+        "areas": [
+          "shallow", 
+          "ocean"
+        ],
+        "drops": [
+          {
+            "name": "生鱼肉×1",
+            "chance": 0.7,
+            "basic": "weight"
+          },
+          {
+            "name": "生鱼肉×1、小鱼块×1",
+            "chance": 0.3,
+            "basic": "weight"
+          }
+        ],
+        "seasons": [],
+        "events": [],
+        "weight": {
+          "min": 154.32,
+          "max": 214.97
+        }
+      }
+    },
+    {
+      "id": "spotfish",
+      "name": "斑鱼",
+      "fish": true,
+      "hide": true,
+      "degrees": {
+        "meat": 1,
+        "fish": 1
+      },
+      "fishing": {
+        "id": "spotfish",
+        "areas": [
+          "ocean",
+          "deep"
+        ],
+        "drops": [
+          {
+            "name": "生鱼肉×1",
+            "chance": 0.7,
+            "basic": "weight"
+          },
+          {
+            "name": "生鱼肉×1、小鱼块×1",
+            "chance": 0.3,
+            "basic": "weight"
+          }
+        ],
+        "seasons": [],
+        "events": [],
+        "weight": {
+          "min": 172.41,
+          "max": 228.88
+        }
+      }
+    },
+    {
+      "id": "flashlionfish",
+      "name": "浮夸狮子鱼",
+      "fish": true,
+      "hide": true,
+      "degrees": {
+        "meat": 1,
+        "fish": 1
+      },
+      "fishing": {
+        "id": "flashlionfish",
+        "areas": [
+          "deep",
+          "dangerous"
+        ],
+        "drops": [
+          {
+            "name": "生鱼肉×1",
+            "chance": 0.7,
+            "basic": "weight"
+          },
+          {
+            "name": "生鱼肉×1、小鱼块×1",
+            "chance": 0.3,
+            "basic": "weight"
+          }
+        ],
+        "seasons": [],
+        "events": [],
+        "weight": {
+          "min": 246.77,
+          "max": 302.32
+        }
+      }
+    },
+    {
+      "id": "blackcatfish",
+      "name": "黑鲶鱼",
+      "fish": true,
+      "hide": true,
+      "degrees": {
+        "meat": 1,
+        "fish": 1
+      },
+      "fishing": {
+        "id": "blackcatfish",
+        "areas": [
+          "ocean",
+          "deep"
+        ],
+        "drops": [
+          {
+            "name": "生鱼肉×1",
+            "chance": 0.7,
+            "basic": "weight"
+          },
+          {
+            "name": "生鱼肉×1、小鱼块×1",
+            "chance": 0.3,
+            "basic": "weight"
+          }
+        ],
+        "seasons": [],
+        "events": [],
+        "weight": {
+          "min": 193.27,
+          "max": 278.5
+        }
+      }
+    },
+    {
+      "id": "icesnapper",
+      "name": "冰鲷鱼",
+      "fish": true,
+      "hide": true,
+      "degrees": {
+        "meat": 1,
+        "fish": 1,
+        "ice": 1
+      },
+      "fishing": {
+        "id": "icesnapper",
+        "areas": [
+          "ocean"
+        ],
+        "drops": [
+          {
+            "name": "生鱼肉×1、冰×2",
+            "chance": 0.7,
+            "basic": "weight"
+          },
+          {
+            "name": "生鱼肉×1、小鱼块×1、冰×2",
+            "chance": 0.3,
+            "basic": "weight"
+          }
+        ],
+        "seasons": ["winter"],
+        "events": [],
+        "weight": {
+          "min": 190.9,
+          "max": 270.7
+        }
+      }
+    },
+    {
+      "id": "sweetfish",
+      "name": "甜味鱼",
+      "fish": true,
+      "hide": true,
+      "degrees": {
+        "meat": 1,
+        "fish": 1
+      },
+      "fishing": {
+        "id": "sweetfish",
+        "areas": [
+          "waterlogged"
+        ],
+        "drops": [
+          {
+            "name": "生鱼肉×1",
+            "chance": 0.7,
+            "basic": "weight"
+          },
+          {
+            "name": "生鱼肉×1、小鱼块×1",
+            "chance": 0.3,
+            "basic": "weight"
+          }
+        ],
+        "seasons": [],
+        "events": [],
+        "weight": {
+          "min": 210.5,
+          "max": 315.14
+        }
+      }
+    },
+    {
+      "id": "flowerkoi",
+      "name": "花锦鲤",
+      "fish": true,
+      "hide": true,
+      "degrees": {
+        "meat": 1,
+        "fish": 1
+      },
+      "fishing": {
+        "id": "flowerkoi",
+        "areas": [
+          "shallow", 
+          "ocean",
+          "deep"
+        ],
+        "drops": [
+          {
+            "name": "生鱼肉×1",
+            "chance": 0.7,
+            "basic": "weight"
+          },
+          {
+            "name": "生鱼肉×1、小鱼块×1、幸运金块×2",
+            "chance": 0.3,
+            "basic": "weight"
+          }
+        ],
+        "seasons": [],
+        "events": ["<notice text=\"某某之年类的活动\">春节活动</notice>"],
+        "weight": {
+          "min": 188.88,
+          "max": 238.88
+        }
+      }
+    },
+    {
+      "id": "goldkoi",
+      "name": "金锦鲤",
+      "fish": true,
+      "hide": true,
+      "degrees": {
+        "meat": 1,
+        "fish": 1
+      },
+      "fishing": {
+        "id": "goldkoi",
+        "areas": [
+          "shallow", 
+          "ocean",
+          "deep"
+        ],
+        "drops": [
+          {
+            "name": "生鱼肉×1",
+            "chance": 0.7,
+            "basic": "weight"
+          },
+          {
+            "name": "生鱼肉×1、小鱼块×1、幸运金块×3",
+            "chance": 0.3,
+            "basic": "weight"
+          }
+        ],
+        "seasons": [],
+        "events": ["<notice text=\"某某之年类的活动\">春节活动</notice>"],
+        "weight": {
+          "min": 188.88,
+          "max": 238.88
         }
       }
     }

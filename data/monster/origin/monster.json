@@ -18,6 +18,12 @@
         "special": "被火焰点燃后会慌张乱跑，不会继续攻击"
       },
       "activity": "猎犬潮：整群猎犬会周期性袭击基地",
+      "drops": [
+        { "name": "小肉", "chance": 0.7, "basic": { "weight": "min" } },
+        { "name": "大肉", "chance": 0.3, "basic": { "weight": "max" } },
+        { "name": "猎犬牙", "chance": 0.3, "basic": "total" },
+        { "name": "噩梦燃料", "chance": 0.3, "basic": "extra" }
+      ],
       "extra": "可以用<something>猎犬牙</something>制作<something>猎犬之牙</something>"
     },
     {

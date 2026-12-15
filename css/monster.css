@@ -360,3 +360,22 @@
   .monster-card-name { font-size: 15px; }
   .monster-card-attack { font-size: 12px; }
 }
+
+/* ---------- 掉落 ---------- */
+.monster-drops-row {
+  color: #e6d3a4;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.monster-drops-row.is-extra {
+  margin-top: 4px;
+}
+.monster-drops-tag {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 0 6px;
+  border: 1px solid rgba(240, 208, 96, .45);
+  color: #f0d060;
+  font-size: 12px;
+  line-height: 1.6;
+}

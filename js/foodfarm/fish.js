@@ -29,7 +29,7 @@ function fishCardHTML(fish) {
 
 function fishSearchBlob(fish) {
   const areas = Foodfarm.fishAreasText(fish);
-  const drops = Foodfarm.fishDropsOf(fish).map(Foodfarm.fishDropLabel).join(" ");
+  const drops = Foodfarm.fishDropsOf(fish).map(d => Foodfarm.fishDropLabel(d, fish)).join(" ");
   const seasons = Foodfarm.fishSeasonsText(fish);
   const events = Foodfarm.fishEventsOf(fish).join(" ");
   const info = Foodfarm.fishingInfo(fish);
@@ -78,15 +78,16 @@ function fishDetailHTML(fish) {
     ? `${weight.min} – ${weight.max}`
     : (weight.min != null ? `最轻 ${weight.min}` : (weight.max != null ? `最重 ${weight.max}` : ""));
   const appear = [];
-  if (seasonsText) appear.push(seasonsText);
-  if (events.length) appear.push(events.join("、"));
+  if (seasonsText) appear.push(esc(seasonsText));
+  // events 可以写 notice / b / something 等标签：走 effectHTML 的白名单转义，不整段 esc
+  if (events.length) appear.push(events.map(e => Foodfarm.effectHTML(e)).join("、"));
   return [
     `<p>来源：${esc(Foodfarm.originLabel(fish))}</p>`,
     `<p>类别：${esc(Foodfarm.fishWaterLabel(fish))}</p>`,
     fish.source ? `<p>产出：${esc(fish.source)}</p>` : "",
     areasText ? `<p>区域：${esc(areasText)}</p>` : "",
-    drops != null ? `<p>掉落：${esc(drops)}</p>` : "",
-    appear.length ? `<p>出现：${esc(appear.join("；"))}</p>` : "",
+    drops != null ? `<p>掉落：${Foodfarm.effectHTML(drops)}</p>` : "",
+    appear.length ? `<p>出现：${appear.join("；")}</p>` : "",
     weightText ? `<p>重量：<b>${esc(weightText)}</b></p>` : "",
     info.note ? `<p>${info.note}</p>` : ""
   ].join("");

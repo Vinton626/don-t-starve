@@ -120,6 +120,7 @@ const FISH_AREAS = {
   pond: { key: "pond", name: "池塘", water: "fresh" },
   mossy_pond: { key: "mossy_pond", name: "苔藓池塘", water: "fresh" },
   cherry_pond: { key: "cherry_pond", name: "樱花池塘", water: "fresh" },
+  beach: { key: "beach", name: "海滨", water: "sea" },
   shallow: { key: "shallow", name: "浅海", water: "sea" },
   ocean: { key: "ocean", name: "中层海", water: "sea" },
   deep: { key: "deep", name: "深海", water: "sea" },
@@ -230,11 +231,15 @@ function fishSeasonsOf(entry) {
   return list;
 }
 
-/** 展示用：四季齐全写「四季」，否则春、夏… */
+/**
+ * 展示用：
+ * - 不写 seasons 或写空数组（或四季齐全）→ 「四季皆可遇见」
+ * - 只写了某些季节 → 列出这些季节（春、夏…）
+ */
 function fishSeasonsText(entry) {
   const list = fishSeasonsOf(entry);
   const all = ["spring", "summer", "autumn", "winter"];
-  if (list.length === 4 && all.every(key => list.indexOf(key) >= 0)) return "四季";
+  if (list.length === 4 && all.every(key => list.indexOf(key) >= 0)) return "四季皆可遇见";
   return list.map(fishSeasonLabel).filter(Boolean).join("、");
 }
 
@@ -266,7 +271,144 @@ function dropChanceText(chance) {
   return String(n) + "%";
 }
 
-function dropLabel(drop) {
+/**
+ * 掉落项的「重量档位」：读 drop.basic。
+ * - { weight: "min" | "max" } → 返回 "min" / "max"，按重量区间切分
+ * - "total"  → 独立概率，不参与归一化
+ * - "extra"  → 额外掉落，概率独立
+ * 返回 "" 表示没有 basic 字段。
+ */
+function dropBasicKind(drop) {
+  if (!drop || typeof drop !== "object") return "";
+  const basic = drop.basic;
+  if (basic == null) return "";
+  if (typeof basic === "string") {
+    const s = basic.trim().toLowerCase();
+    if (s === "total" || s === "extra" || s === "weight") return s;
+    return "";
+  }
+  if (typeof basic === "object") {
+    const w = String(basic.weight == null ? "" : basic.weight).trim().toLowerCase();
+    if (w === "min" || w === "max") return w;
+    if (w === "total" || w === "extra") return w;
+  }
+  return "";
+}
+
+/** 「重量档位」：只认 basic.weight 的 min / max（给区间计算用） */
+function dropWeightSlot(drop) {
+  const kind = dropBasicKind(drop);
+  return kind === "min" || kind === "max" ? kind : "";
+}
+
+/**
+ * 把某条鱼（或怪物）所有 basic 掉落收集起来，按概率之和归一化。
+ * 返回 { total, ratioOf(drop) }；ratioOf 给出该掉落占basic掉落总概率的比例。
+ * - 概率加起来正好是 1 时，比例就是它自身的概率
+ * - 不是 1 时按 total 归一化（例如 0.5+0.2=0.7 → 0.714 / 0.286）
+ * - basic 为 "total"/"extra" 的不参与归一化
+ */
+/**
+ * 分组归一化：drops 里的 chance 只在同一 group 内互相归一。
+ * - 写了 group 的进对应组；没写 group 的都算第 1 组（旧数据自动迁移）
+ * - 概率加起来正好是 1 时，比例就是它自身的概率
+ * - 不是 1 时按该组 total 归一化（例如 0.5+0.2=0.7 → 0.714 / 0.286）
+ * - basic 为 "total"/"extra" 的不参与归一化
+ * 返回函数：ratioOf(drop) 给出该掉落在其组内的占比。
+ */
+function dropGroupKey(drop) {
+  if (!drop || typeof drop !== "object") return 1;
+  const g = drop.group;
+  if (g == null || g === "") return 1;
+  const n = Number(g);
+  return Number.isFinite(n) ? n : String(g);
+}
+
+function basicDropRatios(owner) {
+  const list = dropsOf(owner).filter(d => d && typeof d === "object");
+  const basicDrops = list.filter(d => {
+    const kind = dropBasicKind(d);
+    return kind === "min" || kind === "max";
+  });
+  // 按 group 汇总概率与条目数
+  const groupTotals = new Map();
+  const groupCounts = new Map();
+  basicDrops.forEach(d => {
+    const key = dropGroupKey(d);
+    const c = d.chance != null ? Number(d.chance) : 0;
+    const add = Number.isFinite(c) && c > 0 ? c : 0;
+    groupTotals.set(key, (groupTotals.get(key) || 0) + add);
+    groupCounts.set(key, (groupCounts.get(key) || 0) + 1);
+  });
+  return {
+    basicDrops,
+    groupTotal(key) { return groupTotals.get(key) || 0; },
+    groupCount(key) { return groupCounts.get(key) || 0; },
+    ratioOf(drop) {
+      if (!drop || typeof drop !== "object") return null;
+      const kind = dropBasicKind(drop);
+      if (kind !== "min" && kind !== "max") return null;
+      const key = dropGroupKey(drop);
+      const count = groupCounts.get(key) || 0;
+      if (!count) return null;
+      // 同组内只有 1 项 weight 掉落：它的 chance 强制按 1 算（占满整个重量区间）
+      if (count < 2) return 1;
+      const total = groupTotals.get(key) || 0;
+      if (!(total > 0)) return null;
+      const c = drop.chance != null ? Number(drop.chance) : 0;
+      if (!(Number.isFinite(c) && c > 0)) return null;
+      return c / total;
+    }
+  };
+}
+
+/**
+ * 按概率把重量区间切成若干段，算出该掉落对应的那一段。
+ * 概率在同 group 内归一化后，依次从最小端（min 档）/ 最大端（max 档）切。
+ * 例：口水鱼 31.15–49.2，小鱼块 70% min → 31.15–43.785；生鱼肉 30% max → 43.785–49.2。
+ * 返回 { min, max } 或 null（无重量数据 / 无数值可算）。
+ */
+function dropWeightRange(fish, drop) {
+  const slot = dropWeightSlot(drop);
+  if (!slot) return null;
+  const range = fishWeightRange(fish);
+  if (range.min == null || range.max == null) return null;
+  const span = range.max - range.min;
+  if (!(span > 0)) return null;
+
+  const ratios = basicDropRatios(fish);
+  const ratio = ratios.ratioOf(drop);
+  if (ratio == null) return null;
+
+  if (slot === "min") {
+    // min 档：从最小端开始，占归一化后比例
+    return { min: range.min, max: range.min + span * ratio };
+  }
+  // max 档：从最大端开始往回，占归一化后比例
+  return { min: range.max - span * ratio, max: range.max };
+}
+
+/** 重量数字：保留两位小数，去掉多余的 0 */
+function weightNumText(n) {
+  if (!Number.isFinite(Number(n))) return "";
+  return String(Math.round(Number(n) * 100) / 100);
+}
+
+/** 重量区间文案：「31.15–40.79」 */
+function weightRangeText(range) {
+  if (!range) return "";
+  return weightNumText(range.min) + "–" + weightNumText(range.max);
+}
+
+/** 掉落名里的数量（×1、×2…）包进 <b>，与规则里的强调写法一致 */
+function dropNameHTML(base) {
+  const text = String(base == null ? "" : base);
+  if (!text) return "";
+  // 只处理「×数字」这一段，其余保持原样
+  return text.replace(/(×\s*\d+(?:\.\d+)?)/g, "<b>$1</b>");
+}
+
+function dropLabel(drop, fish) {
   if (drop == null) return "";
   if (typeof drop === "string") return drop.trim();
   if (typeof drop !== "object") return String(drop);
@@ -274,19 +416,23 @@ function dropLabel(drop) {
   const id = drop.id != null && String(drop.id).trim() ? String(drop.id).trim() : "";
   const base = name || id;
   if (!base) return "";
-  const qtyRaw = drop.value != null ? drop.value : drop.count;
-  const hasQty = qtyRaw != null && qtyRaw !== "";
-  const qty = hasQty ? Number(qtyRaw) : NaN;
-  // 写了 value/count 就显示个数（含 1）；没写则不缀 ×N
-  const qtyText = hasQty && Number.isFinite(qty) ? "×" + String(qty) : (hasQty ? "×" + String(qtyRaw) : "");
+  // 数量直接写在 name 里（如「小鱼块×1」），不再读 value / count，避免重复；数量段用 <b> 强调
+  const nameHtml = dropNameHTML(base);
   const chance = dropChanceText(drop.chance != null ? drop.chance : drop.prob);
-  let out = base + qtyText;
-  if (chance) out += "（" + chance + "）";
+  // basic.weight 的 min/max 是重量档位，算出具体区间；total / extra 不参与
+  const basicKind = dropBasicKind(drop);
+  const wRange = fish ? dropWeightRange(fish, drop) : null;
+  const wText = weightRangeText(wRange);
+  // extra 在怪物详情里已单独「额外」一行，这里只在非怪物场景标注，避免重复
+  const partText = basicKind === "extra" ? "额外" : "";
+  let out = nameHtml;
+  const parts = [chance, wText, partText].filter(Boolean);
+  if (parts.length) out += "（" + parts.join("，") + "）";
   return out;
 }
 
 function dropsText(entry) {
-  return dropsOf(entry).map(dropLabel).filter(Boolean).join("、");
+  return dropsOf(entry).map(d => dropLabel(d, entry)).filter(Boolean).join("、");
 }
 
 /**
@@ -294,12 +440,13 @@ function dropsText(entry) {
  * - 未写 drops → null（整行不显示）
  * - drops: null → 「无掉落物」
  * - 有内容 → 格式化列表；空数组仍不显示
+ * 传入 fish 上下文时，带 basic.weight 的掉落会附带按概率算出的重量区间。
  */
 function dropsDisplay(entry) {
   const raw = dropsRaw(entry);
   if (raw === undefined) return null;
   if (raw === null) return "无掉落物";
-  const text = normalizeDropsList(raw).map(dropLabel).filter(Boolean).join("、");
+  const text = normalizeDropsList(raw).map(d => dropLabel(d, entry)).filter(Boolean).join("、");
   return text || null;
 }
 
@@ -307,8 +454,8 @@ function fishChanceText(chance) {
   return dropChanceText(chance);
 }
 
-function fishDropLabel(drop) {
-  return dropLabel(drop);
+function fishDropLabel(drop, fish) {
+  return dropLabel(drop, fish);
 }
 
 function modList() {
@@ -1240,6 +1387,11 @@ window.Foodfarm = {
   dropsText,
   dropsDisplay,
   dropLabel,
+  dropBasicKind,
+  dropGroupKey,
+  dropWeightSlot,
+  dropWeightRange,
+  weightRangeText,
   dropChanceText,
   fishDropsOf,
   fishSeasonsOf,

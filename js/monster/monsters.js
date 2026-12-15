@@ -301,8 +301,31 @@ function mechanismHTML(item) {
   );
 }
 
-function modalBodyHTML(item) {
-  const parts = [];
+/** 掉落块：普通掉落一行、额外掉落一行 */
+function monsterDropsHTML(item) {
+  const drops = Monster.dropsOf(item);
+  if (!drops.length) return "";
+  // 「额外」：basic 为 extra 的单独列；其余都算普通
+  const extraList = drops.filter(d => d && typeof d === "object" && Monster.dropBasicKind(d) === "extra");
+  const normalList = drops.filter(d => !(extraList.indexOf(d) >= 0));
+  const line = list => list.map(d => Monster.dropLabel(d)).filter(Boolean).join("、");
+  const rows = [];
+  const normalText = line(normalList);
+  if (normalText) rows.push(`<div class="monster-drops-row">${html(normalText)}</div>`);
+  const extraText = line(extraList);
+  if (extraText) {
+    rows.push(`<div class="monster-drops-row is-extra"><span class="monster-drops-tag">额外</span>${html(extraText)}</div>`);
+  }
+  if (!rows.length) return "";
+  return (
+    `<div class="monster-modal-block">` +
+    `<div class="monster-modal-label">掉落</div>` +
+    rows.join("") +
+    `</div>`
+  );
+}
+
+function modalBodyHTML(item) {  const parts = [];
   const manage = item.manage != null ? String(item.manage).trim() : "";
   if (manage) {
     parts.push(
@@ -332,6 +355,11 @@ function modalBodyHTML(item) {
       `</div>`
     );
   }
+
+  // 掉落：按 normal / extra 分两行列出；没有 drops 字段就整块不显示
+  const dropsHTML = monsterDropsHTML(item);
+  if (dropsHTML) parts.push(dropsHTML);
+
   const extra = item.extra != null ? String(item.extra).trim() : "";
   if (extra) {
     parts.push(

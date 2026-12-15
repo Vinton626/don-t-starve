@@ -105,6 +105,7 @@
         }
       },
       "fishing": {
+        "id": "cherry_shrimp",
         "areas": [
           "cherry_pond"
         ],

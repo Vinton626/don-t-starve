@@ -424,7 +424,7 @@ function openFoodModal(food, form) {
         ? `<span class="meta-short">保质期：<b>${Foodfarm.escapeHTML(Foodfarm.spoilLabel(view.spoilDays))}</b></span>`
         : "") +
       (fx ? `<div class="meta-long tag-text food-effect">效果：${fx}</div>` : "") +
-      (drops != null ? `<span class="meta-long">掉落：${Foodfarm.escapeHTML(drops)}</span>` : "");
+      (drops != null ? `<span class="meta-long">掉落：${Foodfarm.effectHTML(drops)}</span>` : "");
   }
   if (degrees) degrees.innerHTML = Foodfarm.foodDegreesHTML(view);
   if (seed) seed.innerHTML = mode === "raw" ? seedBriefHTML(food) : "";

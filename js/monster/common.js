@@ -596,6 +596,101 @@
     }
   }
 
+  /* ---------- 掉落 ---------- */
+
+  /**
+   * 掉落：基本元素。与 foodfarm 的 dropLabel 同语义，但怪物页没有重量上限，
+   * 所以这里只处理概率与 basic 标注（total / extra）。
+   */
+  function dropChanceText(chance) {
+    if (chance == null || chance === "") return "";
+    if (typeof chance === "string") return chance.trim();
+    const n = Number(chance);
+    if (!Number.isFinite(n)) return String(chance);
+    if (n >= 0 && n <= 1) {
+      const pct = Math.round(n * 1000) / 10;
+      return (Number.isInteger(pct) ? String(pct) : pct.toFixed(1)) + "%";
+    }
+    return String(n) + "%";
+  }
+
+  /** basic 语义：min/max（重量档位）、total（独立概率）、extra（额外掉落） */
+  function dropBasicKind(drop) {
+    if (!drop || typeof drop !== "object") return "";
+    const basic = drop.basic;
+    if (basic == null) return "";
+    if (typeof basic === "string") {
+      const s = basic.trim().toLowerCase();
+      return s === "total" || s === "extra" || s === "weight" ? s : "";
+    }
+    if (typeof basic === "object") {
+      const w = String(basic.weight == null ? "" : basic.weight).trim().toLowerCase();
+      if (w === "min" || w === "max" || w === "total" || w === "extra") return w;
+    }
+    return "";
+  }
+
+  /** 分组归一化的组号：没写 group 的都算第 1 组 */
+  function dropGroupKey(drop) {
+    if (!drop || typeof drop !== "object") return 1;
+    const g = drop.group;
+    if (g == null || g === "") return 1;
+    const n = Number(g);
+    return Number.isFinite(n) ? n : String(g);
+  }
+
+  function dropsRaw(item) {
+    if (!item) return undefined;
+    if (Object.prototype.hasOwnProperty.call(item, "drops")) return item.drops;
+    return undefined;
+  }
+
+  function dropsOf(item) {
+    const raw = dropsRaw(item);
+    if (raw == null) return [];
+    if (Array.isArray(raw)) return raw.filter(Boolean);
+    if (typeof raw === "string" || typeof raw === "object") return [raw];
+    return [];
+  }
+
+  /** 掉落名里的数量（×1、×2…）包进 <b>，与规则里的强调写法一致 */
+  function dropNameHTML(base) {
+    const text = String(base == null ? "" : base);
+    if (!text) return "";
+    return text.replace(/(×\s*\d+(?:\.\d+)?)/g, "<b>$1</b>");
+  }
+
+  function dropLabel(drop) {
+    if (drop == null) return "";
+    if (typeof drop === "string") return drop.trim();
+    if (typeof drop !== "object") return String(drop);
+    const name = drop.name != null && String(drop.name).trim() ? String(drop.name).trim() : "";
+    const id = drop.id != null && String(drop.id).trim() ? String(drop.id).trim() : "";
+    const base = name || id;
+    if (!base) return "";
+    // 数量直接写在 name 里（如「小鱼块×1」），不再读 value / count，避免重复；数量段用 <b> 强调
+    const nameHtml = dropNameHTML(base);
+    const chance = dropChanceText(drop.chance != null ? drop.chance : drop.prob);
+    // total 就是普通独立概率（不额外标注）；extra 由列表行首的「额外」标出，这里不重复
+    let out = nameHtml;
+    if (chance) out += "（" + chance + "）";
+    return out;
+  }
+
+  /** 展示用掉落文案：undefined → null（整行不显示）；null → 「无掉落物」 */
+  function dropsDisplay(item) {
+    const raw = dropsRaw(item);
+    if (raw === undefined) return null;
+    if (raw === null) return "无掉落物";
+    const text = dropsOf(item).map(dropLabel).filter(Boolean).join("、");
+    return text || null;
+  }
+
+  /** 是否写了 basic（用于决定是否按「按类别」分组展示） */
+  function hasBasicDrops(item) {
+    return dropsOf(item).some(d => d && typeof d === "object" && dropBasicKind(d));
+  }
+
   return {
     DATA,
     $,
@@ -626,6 +721,13 @@
     bindContentTags,
     boot,
     reload,
-    setOverviewOpen
+    setOverviewOpen,
+    dropsOf,
+    dropsDisplay,
+    dropLabel,
+    dropChanceText,
+    dropBasicKind,
+    dropGroupKey,
+    hasBasicDrops
   };
 });
