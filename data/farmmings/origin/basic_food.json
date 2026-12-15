@@ -2007,6 +2007,7 @@
       "id": "freshwaterfish",
       "name": "淡水鱼",
       "foodtype": "meat",
+      "fish": true,
       "hide": false,
       "health": 1,
       "hunger": 12.5,
