@@ -2264,12 +2264,12 @@
           {
             "name": "小鱼块×1",
             "chance": 0.7,
-            "basic": "weight"
+            "basic": { "weight": "min" }
           },
           {
             "name": "生鱼肉×1",
             "chance": 0.3,
-            "basic": "weight"
+            "basic": { "weight": "max" }
           }
         ],
         "seasons": [],
@@ -2299,12 +2299,12 @@
           {
             "name": "小鱼块×1",
             "chance": 0.7,
-            "basic": "weight"
+            "basic": { "weight": "min" }
           },
           {
             "name": "生鱼肉×1",
             "chance": 0.3,
-            "basic": "weight"
+            "basic": { "weight": "max" }
           }
         ],
         "seasons": [],
@@ -2335,12 +2335,12 @@
           {
             "name": "小鱼块×1",
             "chance": 0.7,
-            "basic": "weight"
+            "basic": { "weight": "min" }
           },
           {
             "name": "生鱼肉×1",
             "chance": 0.3,
-            "basic": "weight"
+            "basic": { "weight": "max" }
           }
         ],
         "seasons": [],
@@ -2370,12 +2370,12 @@
           {
             "name": "小鱼块×1",
             "chance": 0.7,
-            "basic": "weight"
+            "basic": { "weight": "min" }
           },
           {
             "name": "生鱼肉×1",
             "chance": 0.3,
-            "basic": "weight"
+            "basic": { "weight": "max" }
           }
         ],
         "seasons": [],
@@ -2462,12 +2462,12 @@
           {
             "name": "熟小鱼块×1",
             "chance": 0.7,
-            "basic": "weight"
+            "basic": { "weight": "min" }
           },
           {
             "name": "鱼排×1",
             "chance": 0.3,
-            "basic": "weight"
+            "basic": { "weight": "max" }
           }
         ],
         "seasons": ["summer"],
@@ -2497,12 +2497,12 @@
           {
             "name": "生鱼肉×1",
             "chance": 0.7,
-            "basic": "weight"
+            "basic": { "weight": "min" }
           },
           {
             "name": "生鱼肉×1、小鱼块×1",
             "chance": 0.3,
-            "basic": "weight"
+            "basic": { "weight": "max" }
           }
         ],
         "seasons": [],
@@ -2532,12 +2532,12 @@
           {
             "name": "生鱼肉×1",
             "chance": 0.7,
-            "basic": "weight"
+            "basic": { "weight": "min" }
           },
           {
             "name": "生鱼肉×1、小鱼块×1",
             "chance": 0.3,
-            "basic": "weight"
+            "basic": { "weight": "max" }
           }
         ],
         "seasons": [],
@@ -2567,12 +2567,12 @@
           {
             "name": "生鱼肉×1",
             "chance": 0.7,
-            "basic": "weight"
+            "basic": { "weight": "min" }
           },
           {
             "name": "生鱼肉×1、小鱼块×1",
             "chance": 0.3,
-            "basic": "weight"
+            "basic": { "weight": "max" }
           }
         ],
         "seasons": [],
@@ -2602,12 +2602,12 @@
           {
             "name": "生鱼肉×1",
             "chance": 0.7,
-            "basic": "weight"
+            "basic": { "weight": "min" }
           },
           {
             "name": "生鱼肉×1、小鱼块×1",
             "chance": 0.3,
-            "basic": "weight"
+            "basic": { "weight": "max" }
           }
         ],
         "seasons": [],
@@ -2637,12 +2637,12 @@
           {
             "name": "生鱼肉×1、冰×2",
             "chance": 0.7,
-            "basic": "weight"
+            "basic": { "weight": "min" }
           },
           {
             "name": "生鱼肉×1、小鱼块×1、冰×2",
             "chance": 0.3,
-            "basic": "weight"
+            "basic": { "weight": "max" }
           }
         ],
         "seasons": ["winter"],
@@ -2671,12 +2671,12 @@
           {
             "name": "生鱼肉×1",
             "chance": 0.7,
-            "basic": "weight"
+            "basic": { "weight": "min" }
           },
           {
             "name": "生鱼肉×1、小鱼块×1",
             "chance": 0.3,
-            "basic": "weight"
+            "basic": { "weight": "max" }
           }
         ],
         "seasons": [],
@@ -2707,12 +2707,12 @@
           {
             "name": "生鱼肉×1",
             "chance": 0.7,
-            "basic": "weight"
+            "basic": { "weight": "min" }
           },
           {
             "name": "生鱼肉×1、小鱼块×1、幸运金块×2",
             "chance": 0.3,
-            "basic": "weight"
+            "basic": { "weight": "max" }
           }
         ],
         "seasons": [],
@@ -2743,12 +2743,12 @@
           {
             "name": "生鱼肉×1",
             "chance": 0.7,
-            "basic": "weight"
+            "basic": { "weight": "min" }
           },
           {
             "name": "生鱼肉×1、小鱼块×1、幸运金块×3",
             "chance": 0.3,
-            "basic": "weight"
+            "basic": { "weight": "max" }
           }
         ],
         "seasons": [],

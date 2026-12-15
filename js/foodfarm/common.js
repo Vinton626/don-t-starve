@@ -274,6 +274,7 @@ function dropChanceText(chance) {
 /**
  * 掉落项的「重量档位」：读 drop.basic。
  * - { weight: "min" | "max" } → 返回 "min" / "max"，按重量区间切分
+ * - "weight"（字符串简写）    → 返回 "weight"，按该鱼的掉落顺序自动分 min/max
  * - "total"  → 独立概率，不参与归一化
  * - "extra"  → 额外掉落，概率独立
  * 返回 "" 表示没有 basic 字段。
