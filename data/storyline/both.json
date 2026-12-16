@@ -2,6 +2,6 @@
   "id": "both",
   "name": "both",
   "lead": "",
-  "body": "",
+  "bodyPath": "data/storyline/body/both.html",
   "extra": ""
 }

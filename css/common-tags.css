@@ -308,3 +308,17 @@ hotfood,
   border-radius: 4px;
 }
 .table-scroll::-webkit-scrollbar-thumb:hover { background: #a6843f; }
+
+/* tips：上标 + 浅蓝 notice（<tips text="说明">文字</tips> 由 JS 转成 <sup class="tips-sup"><notice …>） */
+.tips-sup {
+  font-size: .72em;
+  vertical-align: super;
+  line-height: 0;
+}
+.tips-sup notice,
+.tag-text tips,
+.profile-text tips {
+  cursor: help;
+  color: #9fd8ff;
+  border-bottom: 1px dashed rgba(159, 216, 255, .75);
+}

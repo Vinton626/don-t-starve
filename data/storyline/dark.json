@@ -2,6 +2,6 @@
   "id": "dark",
   "name": "暗影线",
   "lead": "",
-  "body": "",
+  "bodyPath": "data/storyline/body/dark.html",
   "extra": ""
 }

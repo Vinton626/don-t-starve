@@ -2020,7 +2020,7 @@
       "fishing": {
         "id": "freshwaterfish",
         "areas": [
-          "shallow"
+          "pond"
         ],
         "drops": [
           {

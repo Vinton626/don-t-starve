@@ -36,6 +36,7 @@
     "lightpurple",
     "age",
     "notice",
+    "tips",
     "character",
     "creature",
     "something",
@@ -66,10 +67,16 @@
     "hotfood"
   ];
 
-  /** 效果文案等富文本额外保留：折叠块与表格（仍走 escapeKeepingTags） */
+  /** 效果文案等富文本额外保留：折叠块、表格与标题（仍走 escapeKeepingTags） */
   const STRUCTURE_TAGS = [
     "details",
     "summary",
+    "h1",
+    "h2",
+    "h3",
+    "h4",
+    "h5",
+    "h6",
     "table",
     "thead",
     "tbody",
@@ -257,6 +264,33 @@
   }
 
   /**
+   * tips 标签：<tips text="说明">文字</tips>
+   * 渲染成上标 + notice：<sup class="tips-sup"><notice text="说明">文字</notice></sup>，
+   * 悬停（或触屏点按）弹出说明，文字颜色用浅蓝，与 notice 的金色区分。
+   */
+  function wrapTips(root) {
+    if (!root || !root.querySelectorAll) return;
+    root.querySelectorAll("tips").forEach(el => {
+      if (el.dataset.tipsDone) return;
+      el.dataset.tipsDone = "1";
+      const text = el.getAttribute("text") || "";
+      const inner = el.innerHTML;
+      const sup = document.createElement("sup");
+      sup.className = "tips-sup";
+      if (text) {
+        const notice = document.createElement("notice");
+        notice.setAttribute("text", text);
+        notice.innerHTML = inner;
+        sup.appendChild(notice);
+      } else {
+        sup.innerHTML = inner;
+      }
+      el.parentNode.insertBefore(sup, el);
+      el.parentNode.removeChild(el);
+    });
+  }
+
+  /**
    * 可跳转的内联标签：
    *   character（角色）/ somebody（生物）/ something（物品）/ creature（生物，旧标签）
    *   这四种必须写 name 字段才算可跳转——带下划线、手型光标、点击回调；
@@ -283,6 +317,7 @@
     bindSharedCopies(root);
     wrapWideTables(root);
     bindRoleSwitch(root);
+    wrapTips(root);
 
     // 四种可跳转标签：写了 name 才可跳转，否则只上色
     Object.keys(LINK_TAGS).forEach(tagName => {

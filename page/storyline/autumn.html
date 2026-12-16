@@ -4,13 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>首秋工作 - 主线</title>
-<link rel="stylesheet" href="../../css/common-tags.css?v=4">
+<link rel="stylesheet" href="../../css/common-tags.css?v=5">
 <link rel="stylesheet" href="../../css/foodfarm.css?v=44">
-<link rel="stylesheet" href="../../css/storyline.css?v=1">
+<link rel="stylesheet" href="../../css/storyline.css?v=2">
 </head>
 <body>
   <a class="home-fab" href="../../index.html">首页</a>
   <a class="home-fab back-fab" href="../storyline.html">上一页</a>
+  <aside class="story-toc-drawer" id="story-toc-drawer" aria-hidden="true">
+    <div class="story-toc-head">
+      <span class="story-toc-title">目录</span>
+      <button type="button" class="story-toc-close" id="story-toc-close" aria-label="关闭目录">×</button>
+    </div>
+    <div class="story-toc-list" id="story-toc-list"></div>
+  </aside>
 
   <div class="page">
     <h1 class="title">首秋工作</h1>
@@ -19,10 +26,11 @@
     </main>
   </div>
 
+  <button type="button" class="story-toc-fab" id="story-toc-fab" aria-expanded="false" aria-controls="story-toc-drawer" title="目录">目录</button>
   <div id="notice-tip" class="notice-tip tag-text" hidden></div>
   <script>window.APP_ROOT = "../../";</script>
-  <script src="../../js/common/tags.js?v=25"></script>
-  <script src="../../js/storyline/common.js?v=4"></script>
+  <script src="../../js/common/tags.js?v=27"></script>
+  <script src="../../js/storyline/common.js?v=7"></script>
   <script>Storyline.boot({ id: "autumn" });</script>
 </body>
 </html>
