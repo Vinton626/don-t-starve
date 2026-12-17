@@ -41,6 +41,7 @@
     "creature",
     "something",
     "somebody",
+    "digital",
     "meat",
     "veg",
     "fruit",

@@ -363,15 +363,130 @@ body {
   border-radius: 2px;
 }
 .toc-item:hover { background: rgba(42, 30, 16, .8); color: #f0d060; }
-.toc-item.toc-h1 { font-weight: bold; }
-.toc-item.toc-h2 { padding-left: 18px; }
-.toc-item.toc-h3 { padding-left: 30px; }
-.toc-item.toc-h4 { padding-left: 42px; }
-.toc-item.toc-h5 { padding-left: 54px; }
-.toc-item.toc-h6 { padding-left: 66px; }
+/* 目录缩进跟 cata 嵌套等级走（toc-l1 … toc-l6） */
+.toc-item.toc-l1.is-top { font-weight: bold; }
+.toc-item.toc-l1 { padding-left: 8px; }
+.toc-item.toc-l2 { padding-left: 18px; }
+.toc-item.toc-l3 { padding-left: 30px; }
+.toc-item.toc-l4 { padding-left: 42px; }
+.toc-item.toc-l5 { padding-left: 54px; }
+.toc-item.toc-l6 { padding-left: 66px; }
 .toc-item-text { overflow-wrap: anywhere; }
+
+/* ---------- 右抽屉工具（复用 foodfarm .side-drawer.filter-drawer） ---------- */
+.story-tools-drawer .side-drawer-handle { top: 124px; }
+.story-tools-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.story-tool-item {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid rgba(201, 162, 39, .45);
+  background: rgba(20, 14, 8, .92);
+  color: #e6d3a4;
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 2px;
+}
+.story-tool-item:hover,
+.story-tool-item:focus-visible {
+  outline: none;
+  border-color: #c9a227;
+  color: #f0d060;
+  background: rgba(42, 30, 16, .95);
+}
+.story-tool-item-name {
+  letter-spacing: .06em;
+}
+
+.story-tool-panel { width: min(520px, 100%); }
+.story-tool-head {
+  align-items: flex-start;
+  gap: 10px;
+}
+.story-tool-head-right {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.story-tool-filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  max-width: min(360px, 70vw);
+}
+.story-tool-chip {
+  min-width: 36px;
+  height: 32px;
+  padding: 0 10px;
+  white-space: nowrap;
+  border: 1px solid rgba(201, 162, 39, .45);
+  background: rgba(28, 20, 12, .9);
+  color: #e6d3a4;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  border-radius: 2px;
+}
+.story-tool-chip.is-on {
+  border-color: #c9a227;
+  color: #f0d060;
+  background: rgba(42, 30, 16, .96);
+}
+.story-tool-chip:hover { border-color: #c9a227; color: #ffe7a0; }
+
+.story-tool-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.story-tool-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid rgba(201, 162, 39, .28);
+  background: rgba(20, 14, 8, .72);
+}
+.story-tool-mark {
+  flex: 0 0 auto;
+  min-width: 1.6em;
+  text-align: center;
+  font-size: 18px;
+  line-height: 1.2;
+}
+.story-tool-row-name {
+  flex: 1 1 auto;
+  color: #e6d3a4;
+  line-height: 1.45;
+}
 
 @media (max-width: 720px) {
   .story-toc-fab { left: 12px; bottom: 12px; width: 44px; height: 44px; font-size: 12px; }
   .story-toc-drawer { width: 66vw; }
+  .story-tools-drawer .side-drawer-handle { top: 112px; }
+  .story-tool-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .story-tool-head-right {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .story-tool-filters {
+    flex: 1 1 auto;
+    max-width: none;
+    justify-content: flex-start;
+  }
 }

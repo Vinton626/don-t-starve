@@ -80,6 +80,11 @@
 <p><something>特殊物品</something> 的颜色是 #ffffff（纯白）。skill 没有纯白标签（最浅中性是 <code>grey</code> #c5c5c5），故可用。标签名 <code>something</code>，用来标荆棘外壳、仙人掌糖果这类装备/功能物名，例如 &lt;something&gt;荆棘外壳&lt;/something&gt;。</p>
 <p><somebody>生物</somebody> 的颜色是 #e89b7a（偏粉的肉色）。与 skill 的 <code>lightbrown</code>（#e8c39a，浅棕）区分开。标签名 <code>somebody</code>，用来标影怪、猪人、石虾这类生物名，例如 &lt;somebody&gt;影怪&lt;/somebody&gt;。</p>
 
+<h2>digital 主线工具数据</h2>
+<p>主线正文用 <code>digital</code> 从表格收工具数据（白名单保留，正文只显示内容、不上色）。<code>class</code> 对应章节 json 里 <code>tools</code> 的 key（如 <code>buildingarea</code>）；同一条目的 <code>key</code> / <code>value</code> 属性写同一个稳定 id。</p>
+<p>例如 &lt;digital class="buildingarea" key="spawn"&gt;出生地群系&lt;/digital&gt; 与 &lt;digital class="buildingarea" value="spawn"&gt;✅&lt;/digital&gt;。运行时扫成 <code>{ buildingarea: { spawn: { name, value } } }</code>，可用 <code>Storyline.filterDigital(entries, "✅")</code> 按评估 emoji 过滤。</p>
+<p>章节 json 写 <code>tools.buildingarea.name</code> 即可；右抽屉列出工具名，点开弹框展示对应 digital 条目。弹框右上角用 emoji 筛选（✅ / ❌ / ⚠️ / 🤣 等，按正文实际出现的值生成）。</p>
+
 <h2>可跳转标签：character / somebody / something / creature</h2>
 <p>这四个标签<strong>默认只上色</strong>，不带下划线也不可点。想让它们跳转，必须写 <code>name</code> 字段：</p>
 <ul>

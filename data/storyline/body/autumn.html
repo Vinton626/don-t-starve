@@ -8,58 +8,86 @@
   <details cata open>
     <summary>建家休闲党</summary>
     <p>休闲玩家自然无需追求强度，首秋的任务就是选址建家与生存</p>
-    <P>刚开局的短期目标，是将地图边缘探索出来，然后在合适的地形进行建家选址。<notice text="关掉分支后会固定生成环形地形，以下生成位置可能会变">分支类别地形</notice>共有以下几种：</P>
-    <details>
+    <P>刚开局的短期目标，是将地图边缘探索出来(为了开图找地形的同时好找月岛等其他海外资源)，并且尽可能横穿较大块未探索区域（避免某个不沿海群系漏掉）， 然后在合适的地形进行建家选址。<notice text="关掉分支后会固定生成环形地形，以下生成位置可能会变">分支类别地形</notice>共有以下几种：</P>
+    <details cata>
       <summary>原版森林世界主大陆地形（分支类）</summary>
       <table>
         <tr>
           <th>地形名称</th>
           <th>生成位置</th>
           <th>显著特点</th>
-          <th><notice text="建家最重要的是交通与资源获取条件，以下说法中<warn>不涉及虫洞与海岸线的情况</warn>，如果实际情况下海岸相邻或虫洞相连群系的资源较多，完全可以考虑去相关群系上或强相关位置建家">建家评估</notice></th>
+          <th><notice text="建家最重要的是交通与资源获取条件，以下说法中<warn>不涉及<something>虫洞</something>与海岸线的情况</warn>，如果实际情况下海岸相邻或<something>虫洞</something>相连群系的资源较多，完全可以考虑去相关群系上或强相关位置建家">建家评估</notice></th>
+        </tr>
+        <tr><th colspan="4"><warn>必定生成</warn></th></tr>
+        <tr> 
+          <td><digital class="buildingarea" key="spawn">出生地群系</digital></td>
+          <td>人物初始位置（<something>绚丽之门</something>）</td>
+          <td>多种地块覆盖，且各种<notice text="<something>树枝</something>、<something>草</something>、<something>燧石</something>(三大基础制作资源)、<something>胡萝卜</something>、<something>浆果丛</something>、<something>蘑菇</something>、<something>常青树</something>等，偶有<something>岩石</something>">基础资源</notice>齐全。开启<something>绚丽之门</something>的情况下必定会有<something>绚丽之门</something>在此<tips text="默认情况下<something>树枝</something>可能是<something>多枝树</something>，<something>浆果</something>可能是<something>多汁浆果</something>，<something>草</something>一般情况下不会在出生地群系变为<somebody>草壁虎</somebody>">tips</tips></td>
+          <td><digital class="buildingarea" value="spawn">✅</digital>不能开局无脑建家，如果开启了在<something>绚丽之门</something>复活可以考虑，其他需要考虑生存条件与交通条件，以及要远离混合地形群系</td>
         </tr>
         <tr>
-          <td>出生地群系</td>
-          <td>人物初始位置（绚丽之门）</td>
-          <td>多种地块覆盖，且各种<notice text="树枝、草、燧石(三大基础制作资源)、胡萝卜、浆果丛、蘑菇、常青树等，偶有岩石">基础资源</notice>齐全。开启绚丽之门的情况下必定会有绚丽之门在此<tips text="默认情况下树枝可能是多枝树，浆果可能是多汁浆果，草一般情况下不会在出生地群系变为草壁虎">tips</tips></td>
-          <td>✅不能开局无脑建家，如果开启了在绚丽之门复活可以考虑，其他需要考虑生存条件与交通条件，以及要远离混合地形群系</td>
-        </tr>
-        <tr>
-          <td>混合地群系</td>
+          <td><digital class="buildingarea" key="mosaic">混合地群系</digital></td>
           <td>默认一定与出生地群系相邻</td>
-          <td>有大量墓碑与坟墓与一点散落的金子，且地皮混杂，会长有常青树与一些石头，会有一些散落的石头与月岩，冬天会刷新一些冰川，还会固定刷新几个高脚鸟巢。有<notice text="<warn>会摧毁建筑并对玩家造成伤害</warn>,所以建家一定不能选择此处附近">流星雨</notice>/td>
-          <td>🤣嫌没难度的话就在这建吧，反正资源不缺，就是家能不能建起来人能不能活着就不知道了</td>
+          <td>有大量<something>墓碑</something>与<something>坟墓</something>与一点散落的<something>金子</something>，且地皮混杂，会长有<something>常青树</something>与一些<something>石头</something>，会有一些散落的<something>石子</something>与<something>月岩</something>，冬天会刷新一些<something>冰川</something>，还会固定刷新几个<something>高脚鸟巢</something>。有<notice text="<warn>会摧毁建筑并对玩家造成伤害</warn>,所以建家一定不能选择此处附近">流星雨</notice></td>
+          <td><digital class="buildingarea" value="mosaic">🤣</digital>嫌没难度的话就在这建吧，反正资源不缺，就是家能不能建起来人能不能活着就不知道了</td>
         </tr>
         <tr>
-          <td><notice text="一般有皮弗娄牛草原、普通草原与林中空地<b>3种</b>，">大草原群系</notice></td>
+          <td><notice text="一般有皮弗娄牛草原、普通草原与林中空地<b>3种</b>，"><digital class="buildingarea" key="grassland">大草原群系</digital></notice></td>
           <td>皮弗娄牛草原与普通草原一定是一大块独立区域，地皮为黄色草皮；林中空地一般会同小面积的森林群落出现</td>
           <td>
             <ul>
-              <li>皮弗娄牛草原会有一大群皮弗娄牛，但是草比较稀疏。最大的特点是卵石路必定会穿过此处，会有少量兔子洞</li>
-              <li>普通草原会有大量草与兔子洞，且会有少量蜘蛛巢与少量花</li>
-              <li>林中空地一般会在森林群落中出现，会长有一些常青树与树苗，范围较小</li>
+              <li>皮弗娄牛草原会有一大群<somebody>皮弗娄牛</somebody>，但是<something>草</something>比较稀疏。最大的特点是<something>卵石路</something>必定会穿过此处，会有少量<something>兔子洞</something></li>
+              <li>普通草原会有大量<something>草</something>与<something>兔子洞</something>，且会有少量<something>蜘蛛巢</something>与少量<something>花</something></li>
+              <li>林中空地一般会在森林群落中出现，会长有一些<something>常青树</something>与<something>树苗</something>，范围较小</li>
             </ul>
           </td>
-          <td>⚠️可以考虑在与其他群系接壤处建家，里面基础资源只有草，其他资源太少了</td>
+          <td><digital class="buildingarea" value="grassland">⚠️</digital>可以考虑在与其他群系接壤处建家，里面基础资源只有<something>草</something>，其他资源太少了</td>
         </tr>
         <tr>
-          <td>大沼泽群系</td>
-          <td>一块独立区域，由紫色沼泽地皮覆盖</td>
-          <td>有大量触手、芦苇、沼泽池塘、鱼人屋、蜘蛛巢、针刺树、尖刺灌木与少量常青树，会产生蚊子、鱼人等生物</td>
-          <td>❌<warn>除了<character>鱼人沃特</character></warn>可以再次建家外，此处虽然可以拿到不少战斗战利品，但是看不见的触手就够你提心吊胆了。而且你也不想被蚊子叮吧</td>
+          <td><digital class="buildingarea" key="swamp">大沼泽群系</digital></td>
+          <td>一块独立区域，生成位置随机，由紫色沼泽地皮覆盖</td>
+          <td>有大量<somebody>触手</somebody>、<something>芦苇</something>、<something>沼泽池塘</something>、<something>鱼人屋</something>、<something>蜘蛛巢</something>、<something>针刺树</something>、<something>尖刺灌木</something>与少量<something>常青树</something>，会产生<somebody>蚊子</somebody>、<somebody>鱼人</somebody>等生物</td>
+          <td><digital class="buildingarea" value="swamp">❌</digital><warn>除了<character>鱼人沃特</character></warn>可以再次建家外，此处虽然可以拿到不少战斗战利品，但是看不见的<somebody>触手</somebody>就够你提心吊胆了。而且你也不想被<somebody>蚊子</somebody>叮吧</td>
         </tr>
         <tr>
-          <td>蜂王平原群系</td>
+          <td><digital class="buildingarea" key="beeplain">蜂王平原群系</digital></td>
           <td>生成位置随机，但是据我所见大部分会在出生地群系不远的地方出现</td>
-          <td>会有一个<something>巨大蜂窝</something>，周围会有少量<something>蜜蜂/杀人蜂巢</something>，会有一些常青树、桦栗树、较多花、少量树枝、草等</td>
-          <td>✅可以考虑在此处建家，且<b>浅绿色</b>草皮也很好看，移植一些资源或者出门批量采集一些回来就很滋润了</td>
+          <td>会有一个<something>巨大蜂窝</something>，周围会有少量<something>蜜蜂/杀人蜂巢</something>，会有一些<something>常青树</something>、<something>桦栗树</something>、较多<something>花</something>、少量<something>树枝</something>、<something>草</something>等</td>
+          <td><digital class="buildingarea" value="beeplain">✅</digital>可以考虑在此处建家，且<b>浅绿色</b>草皮也很好看，移植一些资源或者出门批量采集一些回来就很滋润了</td>
         </tr>
         <tr>
-          
+          <td><digital class="buildingarea" key="pigforest">猪王树林群系</digital></td>
+          <td>一块独立区域，生成位置随机，由橙色桦树林地皮覆盖</td>
+          <td>必定刷新一个<something>格罗姆雕像</something>以及一个<something>排箫</something>,以及一个<somebody>猪王</somebody>及附近大量<something>猪屋</something>。有大量<something>桦栗树</something>、<something>花</something>、<something>蘑菇</something>、<something>萤火虫</something>，一些<something>空心树桩</something>、<somebody>浣猫</somebody>少量<something>树枝</something>、<something>浆果丛</something>等，且可在特定的事件生成<something>无眼鹿</something>与<something>赃物袋</something></td>
+          <td>除了<character>沃托克斯</character>与<character>韦伯</character>这两个怪物分类的角色会被<somebody>猪人</somebody>攻击所以不合适以外<digital class="buildingarea" value="pigforest">✅</digital>可以考虑在此处建家，且<b>橙色</b>桦树林地皮也很好看，移植一些资源或者出门批量采集一些回来就很滋润了。但是由于猪王树林群系一般沿海，可能会刷到某个极远分支的末端，所以需要根据交通便利性评估是否建家(一般来说此处一定会生成一个<something>虫洞</something>，这个<something>虫洞</something>是很好的交通手段，但是仍需综合评估)</td>
+        </tr>
+        <tr>
+          <td><digital class="buildingarea" key="walrus">海象森林群系</digital></td>
+          <td>森林群系之一，生成位置随机，一般沿海</td>
+          <td>固定刷新一个<something>月台</something>和一个<something>海象营地</something>，且这两处附近为浅绿色草皮。其余大部分是森林草皮。有大量<something>常青树</something>、<something>树枝</something>、还有一些<something>猪屋</something>、<something>草</something>、<something>石头</something>、<something>蜘蛛巢</something>等</td>
+          <td><digital class="buildingarea" value="walrus">✅</digital>在月圆时将一个<something>唤星者法杖</something>放上<something>月台</something>成功转换后不收集则为永久冷源，方便建造小范围的恒温基地，且离海象近，刷海象也方便。唯一缺点就是石头资源较少，需要多出门收集资源(后期部分树可能会变为石化树，此时可能不再缺石头)，其他问题同猪王树林群系的交通能力</td>
+        </tr>
+        <tr>
+          <td><notice text="龙蝇荒漠"><digital class="buildingarea" key="wolfwood">恶地群系</digital></notice></td>
+          <td>一个独立区域，生成位置随机，但是紧邻群系一定会有<b></b>至少1个</b>森林。由荒漠地皮与一小部分干草地皮覆盖</td>
+          <td>必定生成<somebody>龙蝇</somebody>与<something>岩浆池</something>，必定有<b>1条</b><something>岩浆池</something>附近的小路，有大量<something><notice text="工作后仅掉落石头">方形石头</notice></something>、<something>针刺树</something>、<something>尖刺灌木</something>、<something><notice text="与绿洲沙漠群系最显著的区别">球形仙人掌</something>，一些<something>风滚草</something>，同时<notice text="<b>67%</b>产生<b>1片</b>；<b>33%</b>产生<b>2片</b>">概率生成</notice>一些<something>猎犬丘</something></td>
+          <td><digital class="buildingarea" value="wolfwood">✅</digital>前期用量少的情况下不会缺任何资源，且<something>风滚草</something>可以开出<something>齿轮</something>等前期重要道具，以及许多<something>玩具</something>，通过拿去与<somebody>猪王</somebody>兑换一番也可以淘到不少<something>金子</something>，<something>石头</something>多，<something>风滚草</something>可以开出<something>草</something>与<something>树枝</something>，相邻群系有树可解决<something>木头</something>问题。只是后期仍需通过大批量移植来方便资源收集（<something>风滚草</something>收集效率不如批量种植）。(一般来说此处一定会生成一个<something>虫洞</something>，这个<something>虫洞</something>是很好的交通手段，需综合评估)建议在远离<something>猎犬丘</something>的岸边建家，并且可以通过放船等方式去相邻地皮砍树</td>
+        </tr>
+        <tr>
+          <td><digital class="buildingarea" key="mandrake">曼德拉草深林群系</digital></td>
+          <td>森林群系之一，生成位置随机，一般森林地皮部分沿海</td>
+          <td>由草地地皮、草原地皮以及森林地皮构成，浅绿色草地地皮固定刷新<b>2-4个</b><something>曼德拉草</something>，且有<something>树枝</something>与<something>常青树</something>；草原地皮有一群<somebody>小皮弗娄牛</somebody>与零星<something>草</something>；森林地皮占较大面积，有大量<something>常青树</something>、一些<something>树枝</something>、<something>猪屋</something>、<something>草</something>、<something>石头</something>、<something>蜘蛛巢</something>、<something>坟墓</something>与<something>墓碑</something>等</td>
+          <td><digital class="buildingarea" value="mandrake">⚠️</digital>如果在大片的森林地皮上建家，前期开阔森林的工作量就已经不小了，再加上<somebody>蜘蛛</somebody>、资源问题，尤其是<warn>夏天自燃</warn>问题，不推荐。其他两个地皮一般在内陆，相对好一些，但是资源采集不方便，唯一的优势就是有一条路贯穿，跑快一点</td>
+        </tr>
+        <tr>
+          <td><notice text="蚁狮荒漠"><digital class="buildingarea" key="oasis">绿洲沙漠群系</digital></notice></td>
+          <td>一个独立区域，生成位置随机，由荒漠地皮与一块绿洲(浅绿色草地地皮)覆盖</td>
+          <td>是<somebody>蚁狮</somebody>刷新区域。必定有一个中心有<something>池塘</td>something>，周围长有<something>桦栗树</something>与<something>多肉植物</something>，以及<b>1个</b>掉有<b>1个</b><something>淡水钓竿</something>、<b>1个</b><something>草帽</something>、<b>1个</b><something>草席卷</something>的<something>骷髅</something>的绿洲。其余部分长有<notice text="与恶地群系最显著的区别"><something>叉形仙人掌</something></notice>，以及许多<something>岩石</something>。生物有<somebody>秃鹫</somebody>与<somebody>伏特羊</somebody></td>
+>          <td><digital class="buildingarea" value="oasis">❌</digital>无需讨论其他因素，这里夏天时会有<warn>沙尘暴</warn>，会寸步难行，不可以建家，而绿洲较小，<something>池塘</something>占据较大位置，活动范围有限，故不推荐。更何况资源也少得可怜，只有<something>石头</something>，交通也大概不便利</td>
         </tr>
       </table>
     </details>
-    <p>开局收集资源，优先制做一把<something>镐子</something>出来，尽可能采集<something>小树枝</something>、<something>草</something>(一般来说各30个就够撑到初探主大陆了)</p>
+    <p>开局收集资源，优先制做一把<something>镐子</something>出来，尽可能采集<something>小树枝</something>、<something>草</something>(一般来说各<b>30个</b>就够撑到初探主大陆了)</p>
   </details>
   <details cata open>
     <summary>战斗强度党</summary>

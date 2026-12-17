@@ -309,6 +309,13 @@ hotfood,
 }
 .table-scroll::-webkit-scrollbar-thumb:hover { background: #a6843f; }
 
+/* digital：主线工具数据标记，正文只显示内容，不上色 */
+.tag-text digital,
+.profile-text digital {
+  color: inherit;
+  font: inherit;
+}
+
 /* tips：上标 + 浅蓝 notice（<tips text="说明">文字</tips> 由 JS 转成 <sup class="tips-sup"><notice …>） */
 .tips-sup {
   font-size: .72em;

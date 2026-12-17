@@ -3,5 +3,9 @@
   "name": "首秋工作",
   "lead": "首秋默认情况下为初入游戏<b>20天</b>前，可以根据长期建家党与战斗爽党来做区分，且每个角色也可能会有不同的游戏方式。以下均以世界规则、洞穴规则<warn>默认</warn>的前提下说明",
   "bodyPath": "data/storyline/body/autumn.html",
-  "extra": ""
+  "tools": {
+    "buildingarea": {
+      "name": "建家选址推荐工具"
+    }
+  }
 }
