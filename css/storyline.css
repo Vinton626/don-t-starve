@@ -236,8 +236,20 @@ body {
   padding: 5px 8px;
   border: 1px solid rgba(201, 162, 39, .3);
   text-align: left;
+  vertical-align: top;
 }
 .story-text th { color: #f0d060; background: rgba(42, 30, 16, .7); }
+/* 分组行（如「必定生成」）：加大、居中 */
+.story-text th[colspan] {
+  text-align: center;
+  font-size: 1.35em;
+  font-weight: 700;
+  letter-spacing: .2em;
+  padding: 12px 10px;
+}
+.story-text th[colspan] warn {
+  font-size: inherit;
+}
 
 /* ---------- 手机 ---------- */
 @media (max-width: 720px) {
@@ -488,5 +500,30 @@ body {
     flex: 1 1 auto;
     max-width: none;
     justify-content: flex-start;
+  }
+
+  /* 表格：左右横滑；每列约 10 个汉字宽再换行，避免挤成细条 */
+  .story-text .table-scroll {
+    margin-left: 0;
+    margin-right: 0;
+  }
+  .story-text table {
+    width: max-content;
+    min-width: 100%;
+    table-layout: fixed;
+  }
+  .story-text th,
+  .story-text td {
+    width: 10em;
+    min-width: 10em;
+    max-width: 10em;
+    overflow-wrap: break-word;
+    word-break: break-word;
+    line-break: strict;
+  }
+  .story-text th[colspan] {
+    width: auto;
+    min-width: 40em;
+    max-width: none;
   }
 }
