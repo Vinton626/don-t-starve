@@ -502,7 +502,7 @@ body {
     justify-content: flex-start;
   }
 
-  /* 表格：左右横滑；每列约 10 个汉字宽再换行，避免挤成细条 */
+  /* 表格：左右横滑；长文列最多约 10 字宽再换行，短文列按内容收窄 */
   .story-text .table-scroll {
     margin-left: 0;
     margin-right: 0;
@@ -510,12 +510,11 @@ body {
   .story-text table {
     width: max-content;
     min-width: 100%;
-    table-layout: fixed;
+    table-layout: auto;
   }
   .story-text th,
   .story-text td {
-    width: 10em;
-    min-width: 10em;
+    width: auto;
     max-width: 10em;
     overflow-wrap: break-word;
     word-break: break-word;
@@ -523,7 +522,6 @@ body {
   }
   .story-text th[colspan] {
     width: auto;
-    min-width: 40em;
     max-width: none;
   }
 }
