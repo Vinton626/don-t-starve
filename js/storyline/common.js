@@ -27,7 +27,7 @@
   }
 
   async function loadJson(path) {
-    const res = await fetch(asset(path));
+    const res = await fetch(asset(path), { cache: "no-store" });
     if (!res.ok) throw new Error(path + " " + res.status);
     const text = await res.text();
     if (!String(text || "").trim()) return {};
@@ -62,9 +62,24 @@
   }
 
   /**
-   * 从正文收集 <digital class="工具key" key|value="条目id">内容</digital>
-   * 返回 { buildingarea: { spawn: { name, value }, … }, … }
-   * class 对应章节 json 里 tools 的 key；key 格取地形名，value 格取评估 emoji。
+   * digital 的 type 枚举（写法同 food 的 FOOD_TYPES / 钓鱼的 FISH_AREAS）。
+   * 正文：&lt;digital … type="always"&gt;；展示用 digitalTypeLabel。
+   */
+  const DIGITAL_TYPES = {
+    always: { key: "always", name: "必定生成" },
+    chance: { key: "chance", name: "概率生成" }
+  };
+
+  function digitalTypeLabel(key) {
+    const conf = DIGITAL_TYPES[String(key || "").trim()];
+    return conf ? conf.name : "";
+  }
+
+  /**
+   * 从正文收集 <digital class="工具key" key|value="条目id" type="always">内容</digital>
+   * 返回 { buildingarea: { spawn: { name, value, type }, … }, … }
+   * class 对应章节 json 里 tools 的 key；key 格取地形名，value 格取评估 emoji；
+   * type 取 DIGITAL_TYPES 的键（写在 key 或 value 任一格即可）。
    */
   function collectDigital(host) {
     const byTool = {};
@@ -78,29 +93,46 @@
       if (!byTool[tool]) byTool[tool] = {};
       const keyAttr = el.getAttribute("key");
       const valueAttr = el.getAttribute("value");
+      const typeAttr = el.getAttribute("type");
+      const type = typeAttr != null ? String(typeAttr).trim() : "";
       const text = String(el.textContent || "").replace(/\s+/g, " ").trim();
+      let id = "";
       if (keyAttr != null && String(keyAttr).trim()) {
-        const id = String(keyAttr).trim();
+        id = String(keyAttr).trim();
         if (!byTool[tool][id]) byTool[tool][id] = {};
         byTool[tool][id].name = text;
       } else if (valueAttr != null && String(valueAttr).trim()) {
-        const id = String(valueAttr).trim();
+        id = String(valueAttr).trim();
         if (!byTool[tool][id]) byTool[tool][id] = {};
         byTool[tool][id].value = text;
       }
+      if (id && type) byTool[tool][id].type = type;
     });
     return byTool;
   }
 
-  /** 按 emoji（value）过滤某工具数据集；emoji 空则返回全部 */
-  function filterDigital(entries, emoji) {
+  /**
+   * 按 emoji（value）与/或 type 过滤；对应参数空则不限制该项。
+   * filterDigital(entries, "✅") 或 filterDigital(entries, { value: "✅", type: "always" })
+   */
+  function filterDigital(entries, emojiOrOpts) {
     const src = entries && typeof entries === "object" ? entries : {};
-    const want = emoji == null ? "" : String(emoji).trim();
-    if (!want) return Object.assign({}, src);
+    let wantValue = "";
+    let wantType = "";
+    if (emojiOrOpts && typeof emojiOrOpts === "object") {
+      wantValue = emojiOrOpts.value == null ? "" : String(emojiOrOpts.value).trim();
+      wantType = emojiOrOpts.type == null ? "" : String(emojiOrOpts.type).trim();
+    } else {
+      wantValue = emojiOrOpts == null ? "" : String(emojiOrOpts).trim();
+    }
+    if (!wantValue && !wantType) return Object.assign({}, src);
     const out = {};
     Object.keys(src).forEach(id => {
       const row = src[id];
-      if (row && String(row.value || "").trim() === want) out[id] = row;
+      if (!row) return;
+      if (wantValue && String(row.value || "").trim() !== wantValue) return;
+      if (wantType && String(row.type || "").trim() !== wantType) return;
+      out[id] = row;
     });
     return out;
   }
@@ -191,7 +223,7 @@
    * ------------------------------------------------------------ */
 
   async function loadBodyFile(path) {
-    const res = await fetch(asset(path));
+    const res = await fetch(asset(path), { cache: "no-store" });
     if (!res.ok) throw new Error(path + " " + res.status);
     const text = await res.text();
     if (!String(text || "").trim()) return "";
@@ -203,13 +235,11 @@
   }
 
   /**
-   * 目录：扫描正文里带 cata 属性的标签（布尔写法，如 <details cata open>）。
-   * 只有写了 cata 的标签才进目录；等级跟嵌套走：
-   * 自身算 1 级，外面每多一层带 cata 的祖先 +1（封顶 6）。
-   * 文字：details 取 summary；其它（h1-h6 等）取自身文本。
+   * 目录：扫描带 cata 的元素（不限标签名）。
+   * - <details cata> / <p cata>：有属性就进目录
+   * - <p cata="首秋任务清单">：属性值非空时作目录标题；空/布尔则按内容取
+   * 等级跟嵌套走：自身 1 级，外面每多一层带 cata 的祖先 +1（封顶 6）。
    */
-  const TOC_TAGS = "details, h1, h2, h3, h4, h5, h6";
-
   /** 目录等级：数自己外面还有多少带 cata 的祖先 */
   function tocLevelFromNest(el) {
     let level = 1;
@@ -223,28 +253,37 @@
     return level;
   }
 
+  function tocTextOf(el) {
+    if (!el) return "";
+    const assigned = el.getAttribute("cata");
+    // 赋值非空：目录用这个标题（如 cata="首秋任务清单"）
+    if (assigned != null && String(assigned).trim()) {
+      return String(assigned).replace(/\s+/g, " ").trim();
+    }
+    const tag = el.tagName.toLowerCase();
+    let text = "";
+    if (tag === "details") {
+      const sum = el.querySelector(":scope > summary") || el.querySelector("summary");
+      text = sum ? sum.textContent : el.textContent;
+    } else {
+      text = el.textContent;
+    }
+    return String(text || "").replace(/\s+/g, " ").trim();
+  }
+
   function buildToc(host) {
     const list = [];
     if (!host) return list;
-    const nodes = host.querySelectorAll(TOC_TAGS);
+    const nodes = host.querySelectorAll("[cata]");
     let seq = 0;
     nodes.forEach(el => {
-      // cata 是布尔标记：没有这个属性就不进目录
-      if (!el.hasAttribute("cata")) return;
-      const tag = el.tagName.toLowerCase();
-      let text = "";
-      if (tag === "details") {
-        const sum = el.querySelector(":scope > summary") || el.querySelector("summary");
-        text = sum ? sum.textContent : el.textContent;
-      } else {
-        text = el.textContent;
-      }
-      text = String(text || "").replace(/\s+/g, " ").trim();
+      let text = tocTextOf(el);
       // 目录项太长就截断，避免抽屉被撑爆
       if (text.length > 60) text = text.slice(0, 57) + "…";
       if (!text) return;
       seq++;
       const id = "toc-" + seq;
+      const tag = el.tagName.toLowerCase();
       const level = tocLevelFromNest(el);
       el.setAttribute("data-toc-id", id);
       el.setAttribute("data-toc-level", String(level));
@@ -351,7 +390,7 @@
   }
 
   /* ------------------------------------------------------------
-   * 右抽屉工具（对齐 food 页 filter-drawer）：列表 → 弹框 → 顶部 emoji 筛选
+   * 右抽屉工具（对齐 food 页 filter-drawer）：列表 → 弹框 → 左上「筛选」级联菜单
    * ------------------------------------------------------------ */
 
   const EMOJI_ORDER = ["✅", "⚠️", "❌", "🤣"];
@@ -365,8 +404,27 @@
     tools: {},
     digital: {},
     activeId: "",
-    filterEmoji: ""
+    filterValue: "",
+    filterType: ""
   };
+  let filterMenuBound = false;
+  let filterFlyoutKey = "";
+  /** Amazon 式预测锥：斜向进二级时，路过其它一级项先不切换 */
+  let filterAim = {
+    x: 0,
+    y: 0,
+    anchorX: 0,
+    anchorY: 0,
+    subTopX: 0,
+    subTopY: 0,
+    subBotX: 0,
+    subBotY: 0,
+    hasSub: false,
+    pendingKey: "",
+    pendingEl: null,
+    timer: 0
+  };
+  const FILTER_AIM_DELAY_MS = 300;
 
   function ensureToolsUI() {
     if ($("story-tools-drawer")) return;
@@ -391,11 +449,24 @@
       `<div class="food-modal-backdrop" id="story-tool-backdrop"></div>` +
       `<div class="food-modal-panel story-tool-panel" role="dialog" aria-modal="true" aria-labelledby="story-tool-title">` +
       `<div class="food-modal-head story-tool-head">` +
-      `<div class="food-modal-title" id="story-tool-title">工具</div>` +
-      `<div class="story-tool-head-right">` +
-      `<div class="story-tool-filters" id="story-tool-filters" role="toolbar" aria-label="适合度筛选"></div>` +
-      `<button type="button" class="food-modal-close" id="story-tool-close" aria-label="关闭">×</button>` +
+      `<div class="story-tool-head-left">` +
+      `<div class="story-tool-filter" id="story-tool-filter">` +
+      `<button type="button" class="story-tool-filter-btn" id="story-tool-filter-btn" aria-expanded="false" aria-haspopup="menu">筛选</button>` +
+      `<div class="story-tool-filter-menu" id="story-tool-filter-menu" role="menu" hidden>` +
+      `<button type="button" class="story-tool-filter-item has-sub" data-flyout="value" role="menuitem">` +
+      `<span>推荐度</span><span class="story-tool-filter-caret" aria-hidden="true">›</span>` +
+      `</button>` +
+      `<button type="button" class="story-tool-filter-item has-sub" data-flyout="type" role="menuitem">` +
+      `<span>群系类型</span><span class="story-tool-filter-caret" aria-hidden="true">›</span>` +
+      `</button>` +
+      `<button type="button" class="story-tool-filter-item" data-filter-clear role="menuitem">清除筛选</button>` +
       `</div>` +
+      `<div class="story-tool-filter-sub" id="story-tool-filter-sub" role="menu" hidden></div>` +
+      `<div class="story-tool-filter-bridge" id="story-tool-filter-bridge" hidden aria-hidden="true"></div>` +
+      `</div>` +
+      `</div>` +
+      `<div class="food-modal-title" id="story-tool-title">工具</div>` +
+      `<button type="button" class="food-modal-close" id="story-tool-close" aria-label="关闭">×</button>` +
       `</div>` +
       `<div class="story-tool-body" id="story-tool-body"></div>` +
       `</div>`;
@@ -415,6 +486,7 @@
     if (!modal) return;
     modal.hidden = !open;
     document.body.classList.toggle("food-modal-open", !!open);
+    if (!open) closeFilterMenu();
   }
 
   function toolEntries(toolId) {
@@ -430,6 +502,17 @@
     });
     const ordered = EMOJI_ORDER.filter(e => seen.has(e));
     const rest = [...seen].filter(e => !EMOJI_ORDER.includes(e)).sort();
+    return ordered.concat(rest);
+  }
+
+  function typeOptions(entries) {
+    const seen = new Set();
+    Object.keys(entries).forEach(id => {
+      const t = String((entries[id] && entries[id].type) || "").trim();
+      if (t) seen.add(t);
+    });
+    const ordered = Object.keys(DIGITAL_TYPES).filter(k => seen.has(k));
+    const rest = [...seen].filter(k => !DIGITAL_TYPES[k]).sort();
     return ordered.concat(rest);
   }
 
@@ -465,32 +548,331 @@
     });
   }
 
-  function renderToolFilters(entries) {
-    const host = $("story-tool-filters");
-    if (!host) return;
-    const emojis = emojiOptions(entries);
-    const cur = toolsCtx.filterEmoji;
-    const chips = [`<button type="button" class="story-tool-chip${cur ? "" : " is-on"}" data-emoji="">全部</button>`]
-      .concat(emojis.map(e => {
-        const label = EMOJI_LABELS[e] ? e + EMOJI_LABELS[e] : e;
-        return (
-          `<button type="button" class="story-tool-chip${cur === e ? " is-on" : ""}" data-emoji="${escapeText(e)}">${escapeText(label)}</button>`
-        );
+  function syncFilterBtn() {
+    const btn = $("story-tool-filter-btn");
+    if (!btn) return;
+    const parts = [];
+    if (toolsCtx.filterValue) {
+      const e = toolsCtx.filterValue;
+      parts.push(EMOJI_LABELS[e] ? e + EMOJI_LABELS[e] : e);
+    }
+    if (toolsCtx.filterType) {
+      parts.push(digitalTypeLabel(toolsCtx.filterType) || toolsCtx.filterType);
+    }
+    btn.textContent = parts.length ? "筛选 · " + parts.join(" / ") : "筛选";
+    btn.classList.toggle("is-active", !!parts.length);
+  }
+
+  function setFilterMenuOpen(open) {
+    const menu = $("story-tool-filter-menu");
+    const btn = $("story-tool-filter-btn");
+    if (!menu || !btn) return;
+    menu.hidden = !open;
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+    if (!open) closeFilterFlyout();
+  }
+
+  function closeFilterMenu() {
+    setFilterMenuOpen(false);
+  }
+
+  function clearFilterAimTimer() {
+    if (filterAim.timer) {
+      clearTimeout(filterAim.timer);
+      filterAim.timer = 0;
+    }
+    filterAim.pendingKey = "";
+    filterAim.pendingEl = null;
+  }
+
+  function closeFilterFlyout() {
+    const sub = $("story-tool-filter-sub");
+    const bridge = $("story-tool-filter-bridge");
+    if (sub) {
+      sub.hidden = true;
+      sub.innerHTML = "";
+    }
+    if (bridge) bridge.hidden = true;
+    filterFlyoutKey = "";
+    filterAim.hasSub = false;
+    clearFilterAimTimer();
+    document.querySelectorAll(".story-tool-filter-item.is-open").forEach(el => {
+      el.classList.remove("is-open");
+    });
+  }
+
+  function pointInTriangle(px, py, ax, ay, bx, by, cx, cy) {
+    const v0x = cx - ax;
+    const v0y = cy - ay;
+    const v1x = bx - ax;
+    const v1y = by - ay;
+    const v2x = px - ax;
+    const v2y = py - ay;
+    const dot00 = v0x * v0x + v0y * v0y;
+    const dot01 = v0x * v1x + v0y * v1y;
+    const dot02 = v0x * v2x + v0y * v2y;
+    const dot11 = v1x * v1x + v1y * v1y;
+    const dot12 = v1x * v2x + v1y * v2y;
+    const den = dot00 * dot11 - dot01 * dot01;
+    if (!den) return false;
+    const u = (dot11 * dot02 - dot01 * dot12) / den;
+    const v = (dot00 * dot12 - dot01 * dot02) / den;
+    return u >= 0 && v >= 0 && u + v <= 1;
+  }
+
+  /** 当前指针是否落在「锚点 → 子菜单左上/左下」预测锥内 */
+  function isInFilterAimCone(x, y) {
+    if (!filterAim.hasSub) return false;
+    return pointInTriangle(
+      x,
+      y,
+      filterAim.anchorX,
+      filterAim.anchorY,
+      filterAim.subTopX,
+      filterAim.subTopY,
+      filterAim.subBotX,
+      filterAim.subBotY
+    );
+  }
+
+  function refreshFilterAimGeometry(anchor) {
+    const sub = $("story-tool-filter-sub");
+    const bridge = $("story-tool-filter-bridge");
+    const root = $("story-tool-filter");
+    if (!sub || sub.hidden || !anchor || !root) {
+      filterAim.hasSub = false;
+      if (bridge) bridge.hidden = true;
+      return;
+    }
+    const s = sub.getBoundingClientRect();
+    // 锚点：刚离开当前一级项时的指针位置（斜向进二级的起点）
+    filterAim.anchorX = filterAim.x;
+    filterAim.anchorY = filterAim.y;
+    filterAim.subTopX = s.left;
+    filterAim.subTopY = s.top;
+    filterAim.subBotX = s.left;
+    filterAim.subBotY = s.bottom;
+    filterAim.hasSub = s.width > 0;
+    // 可视化锥形（不抢事件，只辅助理解；真正判定走几何）
+    if (bridge && filterAim.hasSub) {
+      const rootBox = root.getBoundingClientRect();
+      const ax = filterAim.anchorX - rootBox.left;
+      const ay = filterAim.anchorY - rootBox.top;
+      const bx = filterAim.subTopX - rootBox.left;
+      const by = filterAim.subTopY - rootBox.top;
+      const cx = filterAim.subBotX - rootBox.left;
+      const cy = filterAim.subBotY - rootBox.top;
+      const minX = Math.min(ax, bx, cx);
+      const minY = Math.min(ay, by, cy);
+      const maxX = Math.max(ax, bx, cx);
+      const maxY = Math.max(ay, by, cy);
+      bridge.style.left = minX + "px";
+      bridge.style.top = minY + "px";
+      bridge.style.width = Math.max(8, maxX - minX) + "px";
+      bridge.style.height = Math.max(8, maxY - minY) + "px";
+      bridge.style.clipPath =
+        "polygon(" +
+        (ax - minX) + "px " + (ay - minY) + "px, " +
+        (bx - minX) + "px " + (by - minY) + "px, " +
+        (cx - minX) + "px " + (cy - minY) + "px)";
+      bridge.hidden = false;
+    }
+  }
+
+  function openFilterFlyout(key, anchor) {
+    const sub = $("story-tool-filter-sub");
+    const menu = $("story-tool-filter-menu");
+    if (!sub || !menu || !anchor) return;
+    clearFilterAimTimer();
+    const entries = toolEntries(toolsCtx.activeId);
+    let options = [];
+    if (key === "value") {
+      options = emojiOptions(entries).map(e => ({
+        kind: "value",
+        id: e,
+        label: EMOJI_LABELS[e] ? e + EMOJI_LABELS[e] : e,
+        on: toolsCtx.filterValue === e
       }));
-    host.innerHTML = chips.join("");
-    host.querySelectorAll(".story-tool-chip").forEach(btn => {
-      btn.addEventListener("click", () => {
-        toolsCtx.filterEmoji = btn.getAttribute("data-emoji") || "";
-        renderToolModalBody();
-        renderToolFilters(toolEntries(toolsCtx.activeId));
-      });
+    } else if (key === "type") {
+      options = typeOptions(entries).map(t => ({
+        kind: "type",
+        id: t,
+        label: digitalTypeLabel(t) || t,
+        on: toolsCtx.filterType === t
+      }));
+    }
+    if (!options.length) {
+      sub.innerHTML = `<div class="story-tool-filter-empty">暂无可选项</div>`;
+    } else {
+      sub.innerHTML = options.map(opt => (
+        `<button type="button" class="story-tool-filter-item${opt.on ? " is-on" : ""}" data-filter-kind="${opt.kind}" data-filter-id="${escapeText(opt.id)}" role="menuitem">` +
+        `${escapeText(opt.label)}` +
+        `</button>`
+      )).join("");
+    }
+    filterFlyoutKey = key;
+    document.querySelectorAll(".story-tool-filter-item.has-sub").forEach(el => {
+      el.classList.toggle("is-open", el.getAttribute("data-flyout") === key);
+    });
+    sub.hidden = false;
+
+    const root = $("story-tool-filter");
+    const rootBox = root.getBoundingClientRect();
+    const a = anchor.getBoundingClientRect();
+    const menuBox = menu.getBoundingClientRect();
+    sub.style.top = (a.top - rootBox.top) + "px";
+    sub.style.left = (menuBox.right - rootBox.left - 2) + "px";
+    requestAnimationFrame(() => {
+      const subBox = sub.getBoundingClientRect();
+      const panel = document.querySelector(".story-tool-panel");
+      const panelBox = panel ? panel.getBoundingClientRect() : null;
+      if (panelBox && subBox.right > panelBox.right - 8) {
+        sub.style.left = (menuBox.left - rootBox.left - subBox.width + 2) + "px";
+      }
+      refreshFilterAimGeometry(anchor);
+    });
+  }
+
+  /**
+   * 尝试切换一级项：若指针在预测锥内（正朝二级去），延迟切换；否则立刻切换。
+   * 点击一级项应传 immediate=true，跳过锥形。
+   */
+  function requestFilterFlyout(key, anchor, immediate) {
+    if (!key || !anchor) return;
+    if (key === filterFlyoutKey) {
+      // 仍在当前一级项上：更新锥锚点为当前位置，方便再次斜向进入
+      filterAim.anchorX = filterAim.x;
+      filterAim.anchorY = filterAim.y;
+      clearFilterAimTimer();
+      return;
+    }
+    if (immediate || !filterAim.hasSub || !isInFilterAimCone(filterAim.x, filterAim.y)) {
+      openFilterFlyout(key, anchor);
+      return;
+    }
+    // 在锥内：先不切，等停住/离开锥后再切
+    filterAim.pendingKey = key;
+    filterAim.pendingEl = anchor;
+    if (filterAim.timer) clearTimeout(filterAim.timer);
+    filterAim.timer = setTimeout(() => {
+      filterAim.timer = 0;
+      if (filterAim.pendingKey && filterAim.pendingEl) {
+        openFilterFlyout(filterAim.pendingKey, filterAim.pendingEl);
+      }
+    }, FILTER_AIM_DELAY_MS);
+  }
+
+  function applyFilterChoice(kind, id) {
+    if (kind === "value") toolsCtx.filterValue = id === toolsCtx.filterValue ? "" : id;
+    if (kind === "type") toolsCtx.filterType = id === toolsCtx.filterType ? "" : id;
+    syncFilterBtn();
+    renderToolModalBody();
+    closeFilterMenu();
+  }
+
+  function clearFilters() {
+    toolsCtx.filterValue = "";
+    toolsCtx.filterType = "";
+    syncFilterBtn();
+    renderToolModalBody();
+    closeFilterMenu();
+  }
+
+  function bindFilterMenu() {
+    if (filterMenuBound) return;
+    filterMenuBound = true;
+    const root = $("story-tool-filter");
+    const btn = $("story-tool-filter-btn");
+    const menu = $("story-tool-filter-menu");
+    const sub = $("story-tool-filter-sub");
+    if (!root || !btn || !menu || !sub) return;
+
+    btn.addEventListener("click", e => {
+      e.stopPropagation();
+      setFilterMenuOpen(menu.hidden);
+    });
+
+    // 点击一级：立刻切换（手机点按、桌面明确点击都不走预测锥）
+    menu.addEventListener("click", e => {
+      const clear = e.target.closest && e.target.closest("[data-filter-clear]");
+      if (clear) {
+        e.stopPropagation();
+        clearFilters();
+        return;
+      }
+      const item = e.target.closest && e.target.closest("[data-flyout]");
+      if (!item) return;
+      e.stopPropagation();
+      requestFilterFlyout(item.getAttribute("data-flyout"), item, true);
+    });
+
+    // 悬停一级：若正朝二级斜移（在预测锥内）则延迟切换，否则立刻切换
+    menu.addEventListener("mouseover", e => {
+      const item = e.target.closest && e.target.closest("[data-flyout]");
+      if (!item || menu.hidden) return;
+      requestFilterFlyout(item.getAttribute("data-flyout"), item, false);
+    });
+
+    sub.addEventListener("click", e => {
+      const item = e.target.closest && e.target.closest("[data-filter-kind]");
+      if (!item) return;
+      e.stopPropagation();
+      applyFilterChoice(item.getAttribute("data-filter-kind"), item.getAttribute("data-filter-id") || "");
+    });
+
+    sub.addEventListener("mouseenter", () => {
+      clearFilterAimTimer();
+    });
+
+    document.addEventListener("mousemove", e => {
+      filterAim.x = e.clientX;
+      filterAim.y = e.clientY;
+      if (!filterAim.hasSub || !filterFlyoutKey) return;
+
+      const onActive = e.target.closest && e.target.closest(".story-tool-filter-item.is-open");
+      if (onActive) {
+        // 在当前一级项上移动：锚点跟着走，下次斜向出发更准
+        filterAim.anchorX = e.clientX;
+        filterAim.anchorY = e.clientY;
+        clearFilterAimTimer();
+        return;
+      }
+
+      const inCone = isInFilterAimCone(e.clientX, e.clientY);
+      const onSub = sub.contains(e.target);
+      if (onSub) {
+        clearFilterAimTimer();
+        return;
+      }
+      // 已离开锥形且停在别的一级项上：立刻兑现挂起的切换
+      if (!inCone && filterAim.pendingKey && filterAim.pendingEl) {
+        const key = filterAim.pendingKey;
+        const el = filterAim.pendingEl;
+        clearFilterAimTimer();
+        openFilterFlyout(key, el);
+      }
+    });
+
+    root.addEventListener("mouseleave", e => {
+      const to = e.relatedTarget;
+      if (to && (menu.contains(to) || sub.contains(to))) return;
+      // 离开整块筛选区时，若还在锥内则暂不关（允许斜向进二级）
+      if (filterAim.hasSub && isInFilterAimCone(filterAim.x, filterAim.y)) return;
+      closeFilterFlyout();
+    });
+
+    document.addEventListener("click", e => {
+      if (!root.contains(e.target)) closeFilterMenu();
     });
   }
 
   function renderToolModalBody() {
     const body = $("story-tool-body");
     if (!body) return;
-    const entries = filterDigital(toolEntries(toolsCtx.activeId), toolsCtx.filterEmoji);
+    const entries = filterDigital(toolEntries(toolsCtx.activeId), {
+      value: toolsCtx.filterValue,
+      type: toolsCtx.filterType
+    });
     const ids = Object.keys(entries);
     if (!ids.length) {
       body.innerHTML = `<p class="side-note">没有符合筛选的条目。</p>`;
@@ -502,10 +884,14 @@
         const row = entries[id] || {};
         const mark = String(row.value || "").trim() || "·";
         const name = String(row.name || id);
+        const typeName = digitalTypeLabel(row.type);
         return (
           `<li class="story-tool-row">` +
           `<span class="story-tool-mark" aria-hidden="true">${escapeText(mark)}</span>` +
+          `<span class="story-tool-row-main">` +
           `<span class="story-tool-row-name">${escapeText(name)}</span>` +
+          (typeName ? `<span class="story-tool-row-type">${escapeText(typeName)}</span>` : "") +
+          `</span>` +
           `</li>`
         );
       }).join("") +
@@ -517,10 +903,12 @@
     if (!id) return;
     const meta = (toolsCtx.tools && toolsCtx.tools[id]) || {};
     toolsCtx.activeId = id;
-    toolsCtx.filterEmoji = "";
+    toolsCtx.filterValue = "";
+    toolsCtx.filterType = "";
     const title = $("story-tool-title");
     if (title) title.textContent = String(meta.name || id);
-    renderToolFilters(toolEntries(id));
+    syncFilterBtn();
+    closeFilterMenu();
     renderToolModalBody();
     setToolsDrawerOpen(false);
     setToolModalOpen(true);
@@ -528,6 +916,7 @@
 
   function bindToolsUI() {
     ensureToolsUI();
+    bindFilterMenu();
     const handle = $("story-tools-handle");
     const close = $("story-tool-close");
     const backdrop = $("story-tool-backdrop");
@@ -555,11 +944,15 @@
         if (!d || d.hidden || !d.classList.contains("is-open")) return;
         if (d.contains(e.target)) return;
         if (e.target && e.target.closest && e.target.closest("#story-tools-handle")) return;
-        // 弹框打开时不抢关抽屉（抽屉已关）
         setToolsDrawerOpen(false);
       });
       document.addEventListener("keydown", e => {
         if (e.key !== "Escape") return;
+        const menu = $("story-tool-filter-menu");
+        if (menu && !menu.hidden) {
+          closeFilterMenu();
+          return;
+        }
         const modal = $("story-tool-modal");
         if (modal && !modal.hidden) {
           setToolModalOpen(false);
@@ -574,7 +967,8 @@
     toolsCtx.tools = (packed && packed.tools) || {};
     toolsCtx.digital = (packed && packed.digital) || {};
     toolsCtx.activeId = "";
-    toolsCtx.filterEmoji = "";
+    toolsCtx.filterValue = "";
+    toolsCtx.filterType = "";
     bindToolsUI();
     renderToolsList();
   }
@@ -616,6 +1010,8 @@
     asset,
     loadJson,
     bodyHTML,
+    DIGITAL_TYPES,
+    digitalTypeLabel,
     collectDigital,
     filterDigital,
     boot,

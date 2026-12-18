@@ -90,7 +90,9 @@
     "p",
     "ul",
     "ol",
-    "li"
+    "li",
+    /** 不渲染到画面，但仍在 DOM 里；主线可在表外放 digital 给 tools 补数据 */
+    "hide"
   ];
 
   const EFFECT_TAGS = INLINE_TAGS.concat(STRUCTURE_TAGS);

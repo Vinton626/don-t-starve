@@ -316,6 +316,13 @@ hotfood,
   font: inherit;
 }
 
+/* hide：不显示；内部 digital 等仍保留在 DOM，可供 tools 扫描 */
+.tag-text hide,
+.profile-text hide,
+hide {
+  display: none !important;
+}
+
 /* tips：上标 + 浅蓝 notice（<tips text="说明">文字</tips> 由 JS 转成 <sup class="tips-sup"><notice …>） */
 .tips-sup {
   font-size: .72em;

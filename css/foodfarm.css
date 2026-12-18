@@ -711,6 +711,8 @@ body {
   justify-content: center;
   width: 100%;
   min-width: 0;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 .food-card .food-card-stats states {
   width: 100%;
@@ -724,6 +726,13 @@ body {
   min-width: 0;
   max-width: 64px;
   margin-top: 0;
+}
+/* display 文案（人物专属物品等）在窄卡片里缩小字号，避免名字被拆行 */
+@container (max-width: 175px) {
+  .food-card-stats { font-size: 13px; }
+}
+@container (max-width: 140px) {
+  .food-card-stats { font-size: 12px; }
 }
 .food-card .food-card-stats notice {
   display: flex;

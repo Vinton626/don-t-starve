@@ -224,6 +224,8 @@ body {
 .story-text summary {
   color: #f0d060;
   cursor: pointer;
+  font-size: 1.15em;
+  text-align: center;
 }
 .story-text table {
   width: 100%;
@@ -235,7 +237,7 @@ body {
 .story-text td {
   padding: 5px 8px;
   border: 1px solid rgba(201, 162, 39, .3);
-  text-align: left;
+  text-align: center;
   vertical-align: top;
 }
 .story-text th { color: #f0d060; background: rgba(42, 30, 16, .7); }
@@ -416,29 +418,32 @@ body {
   letter-spacing: .06em;
 }
 
-.story-tool-panel { width: min(520px, 100%); }
+.story-tool-panel {
+  width: min(560px, 100%);
+  overflow: visible;
+}
+.story-tool-body {
+  max-height: min(60vh, 520px);
+  overflow: auto;
+}
 .story-tool-head {
-  align-items: flex-start;
+  align-items: center;
   gap: 10px;
 }
-.story-tool-head-right {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  flex-shrink: 0;
+.story-tool-head-left {
+  flex: 0 0 auto;
+  position: relative;
+  z-index: 5;
 }
-.story-tool-filters {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 6px;
-  max-width: min(360px, 70vw);
+.story-tool-head .food-modal-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: center;
 }
-.story-tool-chip {
-  min-width: 36px;
+.story-tool-filter { position: relative; }
+.story-tool-filter-btn {
   height: 32px;
-  padding: 0 10px;
-  white-space: nowrap;
+  padding: 0 12px;
   border: 1px solid rgba(201, 162, 39, .45);
   background: rgba(28, 20, 12, .9);
   color: #e6d3a4;
@@ -447,13 +452,77 @@ body {
   line-height: 1;
   cursor: pointer;
   border-radius: 2px;
+  white-space: nowrap;
+  max-width: min(220px, 46vw);
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.story-tool-chip.is-on {
+.story-tool-filter-btn.is-active,
+.story-tool-filter-btn[aria-expanded="true"] {
   border-color: #c9a227;
   color: #f0d060;
   background: rgba(42, 30, 16, .96);
 }
-.story-tool-chip:hover { border-color: #c9a227; color: #ffe7a0; }
+.story-tool-filter-btn:hover { border-color: #c9a227; color: #ffe7a0; }
+
+.story-tool-filter-menu,
+.story-tool-filter-sub {
+  position: absolute;
+  z-index: 7;
+  min-width: 148px;
+  padding: 4px;
+  background: rgba(14, 10, 7, .98);
+  border: 1px solid rgba(201, 162, 39, .55);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .45);
+}
+.story-tool-filter-menu {
+  top: calc(100% + 4px);
+  left: 0;
+}
+.story-tool-filter-sub {
+  /* top/left 由 JS 按触发项定位 */
+}
+.story-tool-filter-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  background: transparent;
+  color: #e6d3a4;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 2px;
+}
+.story-tool-filter-item:hover,
+.story-tool-filter-item.is-open {
+  background: rgba(42, 30, 16, .95);
+  color: #f0d060;
+}
+.story-tool-filter-item.is-on {
+  color: #f0d060;
+}
+.story-tool-filter-caret {
+  color: #c9a227;
+  font-size: 14px;
+  line-height: 1;
+}
+.story-tool-filter-empty {
+  padding: 8px 10px;
+  color: #a89068;
+  font-size: 12px;
+}
+/* 预测锥可视化层：不抢鼠标；真正判定在 JS 几何里 */
+.story-tool-filter-bridge {
+  position: absolute;
+  z-index: 6;
+  pointer-events: none;
+  background: transparent;
+}
 
 .story-tool-rows {
   list-style: none;
@@ -478,10 +547,21 @@ body {
   font-size: 18px;
   line-height: 1.2;
 }
-.story-tool-row-name {
+.story-tool-row-main {
   flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.story-tool-row-name {
   color: #e6d3a4;
   line-height: 1.45;
+}
+.story-tool-row-type {
+  color: #a89068;
+  font-size: 12px;
+  letter-spacing: .06em;
 }
 
 @media (max-width: 720px) {
@@ -489,18 +569,15 @@ body {
   .story-toc-drawer { width: 66vw; }
   .story-tools-drawer .side-drawer-handle { top: 112px; }
   .story-tool-head {
-    flex-direction: column;
-    align-items: stretch;
+    flex-wrap: wrap;
   }
-  .story-tool-head-right {
-    width: 100%;
-    justify-content: space-between;
+  .story-tool-head .food-modal-title {
+    order: -1;
+    flex: 1 1 calc(100% - 40px);
+    text-align: left;
   }
-  .story-tool-filters {
-    flex: 1 1 auto;
-    max-width: none;
-    justify-content: flex-start;
-  }
+  .story-tool-head-left { order: 1; }
+  .story-tool-filter-btn { max-width: 70vw; }
 
   /* 表格：左右横滑；长文列最多约 10 字宽再换行，短文列按内容收窄 */
   .story-text .table-scroll {

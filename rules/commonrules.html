@@ -82,8 +82,10 @@
 
 <h2>digital 主线工具数据</h2>
 <p>主线正文用 <code>digital</code> 从表格收工具数据（白名单保留，正文只显示内容、不上色）。<code>class</code> 对应章节 json 里 <code>tools</code> 的 key（如 <code>buildingarea</code>）；同一条目的 <code>key</code> / <code>value</code> 属性写同一个稳定 id。</p>
-<p>例如 &lt;digital class="buildingarea" key="spawn"&gt;出生地群系&lt;/digital&gt; 与 &lt;digital class="buildingarea" value="spawn"&gt;✅&lt;/digital&gt;。运行时扫成 <code>{ buildingarea: { spawn: { name, value } } }</code>，可用 <code>Storyline.filterDigital(entries, "✅")</code> 按评估 emoji 过滤。</p>
-<p>章节 json 写 <code>tools.buildingarea.name</code> 即可；右抽屉列出工具名，点开弹框展示对应 digital 条目。弹框右上角用 emoji 筛选（✅ / ❌ / ⚠️ / 🤣 等，按正文实际出现的值生成）。</p>
+<p>例如 &lt;digital class="buildingarea" key="spawn" type="always"&gt;出生地群系&lt;/digital&gt; 与 &lt;digital class="buildingarea" value="spawn"&gt;✅&lt;/digital&gt;。运行时扫成 <code>{ buildingarea: { spawn: { name, value, type } } }</code>。</p>
+<p><code>type</code> 枚举在 <code>js/storyline/common.js</code> 的 <code>DIGITAL_TYPES</code>（同 food 的 <code>FOOD_TYPES</code> / 钓鱼的 <code>FISH_AREAS</code>）：<code>always</code> 必定生成、<code>chance</code> 概率生成。写在 key 或 value 任一格；展示用 <code>Storyline.digitalTypeLabel</code>。过滤：<code>filterDigital(entries, "✅")</code> 或 <code>filterDigital(entries, { value: "✅", type: "always" })</code>。</p>
+<p>章节 json 写 <code>tools.buildingarea.name</code> 即可；右抽屉列出工具名，点开弹框展示对应 digital 条目。弹框左上「筛选」级联菜单：推荐度（value emoji）与群系类型（type），悬停/点按右侧 › 拉出子选项。桌面用预测锥（指针 → 二级菜单左上/左下）：斜向进二级时路过其它一级项不立刻切换，离开锥或约 300ms 后再切；点击一级项则立刻切换。</p>
+<p>表外补充数据用 <code>hide</code>（结构白名单，画面不显示，DOM 仍在）。例如在 <code>table</code> 后写 &lt;hide&gt;&lt;digital class="buildingarea" key="x" type="chance"&gt;…&lt;/digital&gt;&lt;digital class="buildingarea" value="x"&gt;✅&lt;/digital&gt;&lt;/hide&gt;，tools 扫描时与表内 digital 一并收取。</p>
 
 <h2>可跳转标签：character / somebody / something / creature</h2>
 <p>这四个标签<strong>默认只上色</strong>，不带下划线也不可点。想让它们跳转，必须写 <code>name</code> 字段：</p>
