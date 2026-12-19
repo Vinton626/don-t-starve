@@ -38,6 +38,11 @@
           "autumn",
           "winter"
         ],
+        "fertilizer": {
+          "formula": 8,
+          "compost": -4,
+          "manure": -4
+        },
         "cooked": {
           "id": "seeds_cooked",
           "name": "烤幻想小桃种子",
