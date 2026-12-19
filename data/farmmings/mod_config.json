@@ -17,6 +17,12 @@
       "tag": "cherry_forest",
       "basic": "data/farmmings/mod/cherry_forest/basic_food.json",
       "advanced": "data/farmmings/mod/cherry_forest/advanced_food.json"
+    },
+    {
+      "name": "万物之书",
+      "tag": "book_of_all",
+      "basic": "data/farmmings/mod/book_of_all/basic_food.json",
+      "advanced": "data/farmmings/mod/book_of_all/advanced_food.json"
     }
   ]
 }

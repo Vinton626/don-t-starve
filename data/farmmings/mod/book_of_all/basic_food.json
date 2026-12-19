@@ -1,0 +1,53 @@
+{
+  "items": [
+    {
+      "id": "fantasy_peach",
+      "name": "幻想小桃",
+      "source": "fantasy_peach_seeds",
+      "hide": false,
+      "foodtype": "veggie",
+      "health": 3,
+      "hunger": 18.8,
+      "sanity": 3,
+      "spoilDays": 6,
+      "degrees": {
+        "fruit": 1
+      },
+      "cooked": {
+        "id": "fantasy_peach_cooked",
+        "name": "烤熟的幻想小桃",
+        "foodtype": "veggie",
+        "health": 8,
+        "hunger": 15,
+        "sanity": 20,
+        "spoilDays": 6,
+        "degrees": {
+          "fruit": 1
+        }
+      },
+      "seed": {
+        "id": "fantasy_peach_seeds",
+        "name": "幻想小桃种子",
+        "foodtype": "seeds",
+        "source": "将薰衣草猫猫寄养在玩家建造的薰衣草花房中。猫猫拾取木头、草、石头、种子等指定地面物品后，会按物品数量逐个随机转换，每次有 15% 概率产出幻想小桃种子",
+        "health": 1,
+        "hunger": 10,
+        "sanity": 0,
+        "spoilDays": 40,
+        "hate_season": [
+          "autumn",
+          "winter"
+        ],
+        "cooked": {
+          "id": "seeds_cooked",
+          "name": "烤幻想小桃种子",
+          "foodtype": "seeds",
+          "health": 2,
+          "hunger": 15,
+          "sanity": 0,
+          "spoilDays": 40
+        }
+      }
+    }
+  ]
+}
