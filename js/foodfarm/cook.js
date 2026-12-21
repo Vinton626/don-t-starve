@@ -1,13 +1,19 @@
 const NARROW = window.matchMedia("(max-width: 720px)");
+const REDUCE_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)");
+const SNAIL_GROUP = "mushroom_snail_pot";
+const SNAIL_WARN = "该物品非任何药剂原料，会直接制作出失败药剂。请使用万物书相关物品尝试";
 
 const cook = {
   foods: [],
+  allFoods: [],
   dishes: [],
   foodById: new Map(),
   dishById: new Map(),
   slots: [null, null, null, null],
   pickIndex: -1,
   ingSearch: "",
+  ingOrigin: null,
+  modFilterOpen: true,
   possibleSearch: "",
   pickSearch: "",
   calcWant: new Set(),
@@ -21,8 +27,16 @@ const cook = {
   exampleCache: new Map(),
   /** 满锅并列时当前查看的料理 id */
   resultFocusId: "",
-  /** 当前锅类型：normal 普通烹饪锅 / warly 便携烹饪锅（解锁大厨特色菜） */
-  pot: "normal"
+  /** 当前锅：normal / warly / 模组锅 id。生产能力看该锅的 group */
+  pot: "normal",
+  /** 可能产生列表的渲染代数；新的一次计算或点配方入锅会丢弃过期结果 */
+  possibleSeq: 0,
+  possibleLoading: false,
+  /** 已完成覆盖比对、可供搜索过滤的分批结果 */
+  possibleReady: [],
+  /** 本轮已经入场过的模组分栏，避免搜索重绘时重复拉伸 */
+  possibleEntered: new Set(),
+  transitioning: false
 };
 
 function plainMetric(value) {
@@ -33,7 +47,7 @@ function plainMetric(value) {
 function cookTimeText(value) {
   const text = plainMetric(value);
   if (!text) return "";
-  if (text === "待补充") return "待补充";
+  if (text === "待补充" || text === "【待确定】") return text;
   return text + " 秒";
 }
 
@@ -47,6 +61,7 @@ function dishKey(dish) {
 
 /** 当前锅类型下能出现的料理（普通锅排除大厨特色菜），用于举例与判定 */
 function potDishes() {
+  syncPotGroups();
   return CookCalc.dishesForPot(cook.dishes, cook.pot);
 }
 
@@ -56,23 +71,65 @@ function foodKey(food) {
   return String(food.name || "").trim();
 }
 
-function rebuild() {
-  cook.foods = Foodfarm.foodItems().filter(item =>
-    item && (item.id || item.name) && !item.plantOnly && !item.noCook && Foodfarm.hasDegreesField(item)
+/** 原料 exclusive：标明可进对应独立埚；有 degrees 的仍可进普通烹饪埚 */
+function foodExclusiveOf(food) {
+  const src = food && food._base ? food._base : food;
+  return String(src && src.exclusive != null ? src.exclusive : "").trim();
+}
+
+function currentPotGroup() {
+  syncPotGroups();
+  if (window.CookCalc && typeof CookCalc.cookGroupOf === "function") {
+    return CookCalc.cookGroupOf(cook.pot);
+  }
+  return "pot";
+}
+
+function isPotionPot(pot) {
+  const key = pot == null ? cook.pot : pot;
+  if (window.CookCalc && typeof CookCalc.cookGroupOf === "function") {
+    syncPotGroups();
+    return CookCalc.cookGroupOf(key) === SNAIL_GROUP;
+  }
+  return String(key || "") === SNAIL_GROUP;
+}
+
+function foodAllowedInPot(food, pot) {
+  if (!food || food.plantOnly || food.noCook) return false;
+  if (Foodfarm.hasDegreesField(food) || (food._base && Foodfarm.hasDegreesField(food._base))) return true;
+  const exclusive = foodExclusiveOf(food);
+  if (!exclusive) return false;
+  syncPotGroups();
+  return !!(window.CookCalc && CookCalc.cookGroupOf(pot) === exclusive);
+}
+
+function catalogCookFoods() {
+  return Foodfarm.foodItems().filter(item =>
+    item && (item.id || item.name) && !item.plantOnly && !item.noCook &&
+    (Foodfarm.hasDegreesField(item) || foodExclusiveOf(item))
   );
-  cook.dishes = Foodfarm.cookItems().filter(item => item && (item.id || item.name));
+}
+
+function refreshPotFoods() {
+  cook.foods = cook.allFoods.filter(item => foodAllowedInPot(item, cook.pot));
   cook.foodById.clear();
-  cook.dishById.clear();
   cook.foods.forEach(f => cook.foodById.set(foodKey(f), f));
-  cook.dishes.forEach(d => cook.dishById.set(dishKey(d), d));
   if (window.CookCalc && CookCalc.useFoods) CookCalc.useFoods(cook.foods);
-  cook.exampleCache.clear();
   cook.slots = cook.slots.map(s => {
     if (!s) return null;
     const base = cook.foodById.get(s.baseId || foodKey(s));
     if (!base) return null;
     return presentSlot(base, s.form);
   });
+}
+
+function rebuild() {
+  cook.allFoods = catalogCookFoods();
+  cook.dishes = Foodfarm.cookItems().filter(item => item && (item.id || item.name));
+  cook.dishById.clear();
+  cook.dishes.forEach(d => cook.dishById.set(dishKey(d), d));
+  cook.exampleCache.clear();
+  refreshPotFoods();
 }
 
 /* ---------- 中间图鉴 ---------- */
@@ -121,6 +178,14 @@ function isWarlyDish(dish) {
   return !!(dish && String(dish.exclusive || "").trim() === "warly");
 }
 
+function isNoPotDish(dish) {
+  return !!(dish && dish.noPot === true);
+}
+
+function noPotTipHTML() {
+  return `<p class="cook-warly-note">该料理不能通过烹饪锅合成</p>`;
+}
+
 function warlyTipHTML(withExtra) {
   let text = "大厨特色菜，需要使用便携烹饪锅烹饪";
   if (withExtra) text += "。普通烹饪锅只会做出其他料理";
@@ -163,6 +228,8 @@ function dishInfoHTML(dish, opts) {
   }).join("；");
   return [
     `<p>${esc(originDishLabel(dish))}</p>`,
+    Foodfarm.sourceDetailHTML(dish),
+    isNoPotDish(dish) ? noPotTipHTML() : "",
     !skipWarlyTip && isWarlyDish(dish) ? warlyTipHTML(false) : "",
     (() => {
       // 没有 foodtype（不可直接食用）时整行不写
@@ -198,14 +265,33 @@ function mustEntryHTML(entry, preferOrigin) {
     ? String(entry.name).trim()
     : (entry.id != null ? String(entry.id).trim() : "");
   const name = esc(Foodfarm.mustNameLabel(rawName, preferOrigin) || rawName);
-  if (entry.value == null) return name;
-  return `${name} ${esc(entry.op || ">=")} <b>${esc(entry.value)}</b>`;
+  const shown = entry.real != null ? entry.real : entry.value;
+  if (shown == null) return name;
+  return `${name} ${esc(entry.op || ">=")} <b>${esc(shown)}</b>`;
+}
+
+function examplePotOf(dish) {
+  const exclusive = String(dish && dish.exclusive || "").trim();
+  if (exclusive && exclusive !== "warly") return exclusive;
+  return cook.pot;
+}
+
+function exampleFoodsOf(dish) {
+  const pot = examplePotOf(dish);
+  return cook.allFoods.filter(item => foodAllowedInPot(item, pot));
+}
+
+function exampleDishesOf(dish) {
+  syncPotGroups();
+  return CookCalc.dishesForPot(cook.dishes, examplePotOf(dish));
 }
 
 function ensureExamples(dish) {
   const id = dishKey(dish);
   if (!cook.exampleCache.has(id)) {
-    cook.exampleCache.set(id, CookCalc.exampleRecipes(dish, cook.foods, potDishes()));
+    cook.exampleCache.set(id, CookCalc.exampleRecipes(dish, exampleFoodsOf(dish), exampleDishesOf(dish), {
+      pot: examplePotOf(dish)
+    }));
   }
   return cook.exampleCache.get(id);
 }
@@ -215,6 +301,7 @@ function exampleRecipeKey(rec) {
 }
 
 function dishExamplesMarkup(dish, withNote) {
+  if (isNoPotDish(dish)) return "";
   const id = dishKey(dish);
   const examples = ensureExamples(dish);
   const recipeLines = (examples.recipes || []).map(rec => {
@@ -250,7 +337,11 @@ function rerollExamples(id) {
     const key = exampleRecipeKey(rec);
     if (key) exclude[key] = true;
   });
-  const next = CookCalc.exampleRecipes(dish, cook.foods, potDishes(), { exclude, want: 2 });
+  const next = CookCalc.exampleRecipes(dish, exampleFoodsOf(dish), exampleDishesOf(dish), {
+    exclude,
+    want: 2,
+    pot: examplePotOf(dish)
+  });
   if (next.fresh) cook.exampleCache.set(id, next);
   else cook.exampleCache.set(id, { recipes: current.recipes || [], note: "没有其他可行配方" });
   refreshExampleBlocks(id);
@@ -258,7 +349,10 @@ function rerollExamples(id) {
 
 function dishDescHTML(dish) {
   const id = esc(dishKey(dish));
-  return dishInfoHTML(dish) + `<div class="dish-recipes" data-dish-examples="${id}" data-example-note="1">${dishExamplesMarkup(dish, true)}</div>`;
+  const examples = dishExamplesMarkup(dish, true);
+  return dishInfoHTML(dish) + (examples
+    ? `<div class="dish-recipes" data-dish-examples="${id}" data-example-note="1">${examples}</div>`
+    : "");
 }
 
 function dishFullHTML(dish, opts) {
@@ -269,7 +363,9 @@ function dishFullHTML(dish, opts) {
     `<div class="food-card-stats tag-text">${Foodfarm.foodCardStatsHTML(dish)}</div>` +
     `</div>` +
     `<div class="cook-dish-scroll tag-text">${dishInfoHTML(dish, opts)}</div>` +
-    `<div class="cook-dish-examples tag-text" data-dish-examples="${esc(dishKey(dish))}">${dishExamplesMarkup(dish, false)}</div>` +
+    (isNoPotDish(dish)
+      ? ""
+      : `<div class="cook-dish-examples tag-text" data-dish-examples="${esc(dishKey(dish))}">${dishExamplesMarkup(dish, false)}</div>`) +
     `</article>`
   );
 }
@@ -370,7 +466,8 @@ function bindWantChecks() {
       set.delete(key);
     }
     if (input.dataset.scope === "grid") renderGrid();
-    else renderPossibleList();
+    else if (cook.possibleLoading) refreshPossibleSearch();
+    else paintPossibleReady(Foodfarm.$("possible-list"), false);
   });
 
   const bindNum = (id, key, scope) => {
@@ -380,7 +477,8 @@ function bindWantChecks() {
       const n = Number(el.value);
       cook[key] = Number.isFinite(n) ? n : 10;
       if (scope === "grid") renderGrid();
-      else renderPossibleList();
+      else if (cook.possibleLoading) refreshPossibleSearch();
+      else paintPossibleReady(Foodfarm.$("possible-list"), false);
     });
   };
   bindNum("cook-heal-min", "healMin", "calc");
@@ -440,6 +538,7 @@ function presentSlot(base, form) {
     degrees: variant.degrees || base.degrees || {},
     foodtype: variant.foodtype || base.foodtype || "",
     origin: base.origin || "",
+    exclusive: foodExclusiveOf(base),
     form: mode,
     baseId: foodKey(base),
     _base: base
@@ -524,6 +623,13 @@ function clearSlots() {
   renderCookState();
 }
 
+function potionSlotWarn() {
+  if (!isPotionPot()) return "";
+  const group = currentPotGroup();
+  const bad = cook.slots.some(s => s && foodExclusiveOf(s) !== group);
+  return bad ? SNAIL_WARN : "";
+}
+
 function addIngredient(food) {
   if (!food) return;
   const i = firstEmptySlot();
@@ -595,14 +701,54 @@ function ingGroupsHTML(list, query, itemHTML) {
   return parts.join("");
 }
 
+function foodMatchesPicker(food, query) {
+  if (cook.ingOrigin != null && Foodfarm.originKeyOf(food) !== cook.ingOrigin) return false;
+  if (!query) return true;
+  return `${food.name || ""} ${food.id || ""}`.toLowerCase().includes(query);
+}
+
+function renderModFilter() {
+  const used = new Set(cook.foods.map(f => Foodfarm.originKeyOf(f)));
+  const chips = [{ key: null, token: "__all__", label: "全部" }];
+  const seen = new Set();
+  Foodfarm.modList().forEach(mod => {
+    const key = mod && mod.tag != null ? String(mod.tag) : "";
+    if (seen.has(key) || !used.has(key)) return;
+    seen.add(key);
+    chips.push({ key, token: key, label: Foodfarm.originLabel({ origin: key }) });
+  });
+  used.forEach(key => {
+    if (seen.has(key)) return;
+    seen.add(key);
+    chips.push({ key, token: key, label: Foodfarm.originLabel({ origin: key }) });
+  });
+  if (cook.ingOrigin != null && !used.has(cook.ingOrigin)) cook.ingOrigin = null;
+  const bodyHTML = chips.map(item => {
+    const on = (item.key == null ? cook.ingOrigin == null : cook.ingOrigin === item.key) ? " is-on" : "";
+    return `<button type="button" class="cook-mod-filter-chip${on}" data-ing-origin="${esc(item.token)}">${esc(item.label)}</button>`;
+  }).join("");
+  [
+    ["cook-mod-filter", "cook-mod-filter-toggle", "cook-mod-filter-body"],
+    ["pick-mod-filter", "pick-mod-filter-toggle", "pick-mod-filter-body"]
+  ].forEach(([wrapId, toggleId, bodyId]) => {
+    const wrap = Foodfarm.$(wrapId);
+    const toggle = Foodfarm.$(toggleId);
+    const body = Foodfarm.$(bodyId);
+    if (wrap) wrap.classList.toggle("is-collapsed", !cook.modFilterOpen);
+    if (toggle) toggle.setAttribute("aria-expanded", cook.modFilterOpen ? "true" : "false");
+    if (body) {
+      body.hidden = !cook.modFilterOpen;
+      body.innerHTML = bodyHTML;
+    }
+  });
+}
+
 function renderIngList() {
   const host = Foodfarm.$("cook-ing-list");
+  renderModFilter();
   if (!host || NARROW.matches) return;
   const q = cook.ingSearch.trim().toLowerCase();
-  const list = cook.foods.filter(f => {
-    if (!q) return true;
-    return `${f.name || ""} ${f.id || ""}`.toLowerCase().includes(q);
-  });
+  const list = cook.foods.filter(f => foodMatchesPicker(f, q));
   const full = firstEmptySlot() < 0;
   host.innerHTML = list.length
     ? ingGroupsHTML(list, q, item => {
@@ -619,6 +765,10 @@ function renderIngList() {
 /* ---------- 度 / 结果 ---------- */
 
 function degreesHTML(agg) {
+  const warn = potionSlotWarn();
+  if (isPotionPot()) {
+    return warn ? `<span class="cook-potion-warn">${esc(warn)}</span>` : "";
+  }
   const keys = Object.keys(agg.degrees || {});
   if (!keys.length) return `<span class="muted">暂无烹饪度</span>`;
   return keys.map(key => {
@@ -691,13 +841,15 @@ function mobileResultHTML(state) {
   const filled = cook.slots.filter(Boolean);
   if (filled.length >= 4) return filledResultHTML(state);
 
+  syncPotGroups();
   let list = CookCalc.previewPossible(filled, cook.dishes, cook.pot).dishes || [];
   const count = filled.length;
+  const noun = isPotionPot() ? "药剂" : "料理";
   const head = count
-    ? `<div class="cook-preview-label">已放 ${count} / 4 · 可能产生 ${list.length} 道</div>`
-    : `<div class="cook-preview-label">可能产生的料理（点名称查看）</div>`;
+    ? `<div class="cook-preview-label">已放 ${count} / 4 · 可能产生 ${list.length} ${isPotionPot() ? "剂" : "道"}</div>`
+    : `<div class="cook-preview-label">可能产生的${noun}（点名称查看）</div>`;
   if (!list.length) {
-    return head + `<div class="cook-result-empty">暂无可能料理</div>`;
+    return head + `<div class="cook-result-empty">暂无可能${noun}</div>`;
   }
   return (
     head +
@@ -708,6 +860,7 @@ function mobileResultHTML(state) {
 }
 
 function renderCookState() {
+  syncPotGroups();
   const filled = cook.slots.filter(Boolean);
   const state = filled.length
     ? (filled.length >= 4
@@ -715,10 +868,13 @@ function renderCookState() {
       : { aggregate: CookCalc.aggregate(filled), wetGoop: false, result: null, candidates: [], ok: false })
     : null;
 
-  const deg = state ? degreesHTML(state.aggregate) : `<span class="muted">暂无烹饪度</span>`;
+  const deg = isPotionPot()
+    ? degreesHTML(state && state.aggregate)
+    : (state ? degreesHTML(state.aggregate) : `<span class="muted">暂无烹饪度</span>`);
   ["cook-degrees", "cook-degrees-m"].forEach(id => {
     const el = Foodfarm.$(id);
     if (!el) return;
+    el.hidden = isPotionPot() && !deg;
     el.innerHTML = deg;
     Foodfarm.bindContentTags(el);
   });
@@ -745,34 +901,361 @@ function openPossibleModal() {
   cook.possibleSearch = "";
   const search = Foodfarm.$("possible-search");
   if (search) search.value = "";
+  const title = Foodfarm.$("possible-modal-title");
+  if (title) title.textContent = isPotionPot() ? "可能产生的药剂" : "可能产生的食物";
   renderPossibleList();
   openModal("possible-modal");
 }
 
-function renderPossibleList() {
-  const host = Foodfarm.$("possible-list");
-  if (!host) return;
-  const filled = cook.slots.filter(Boolean);
-  let list = CookCalc.previewPossible(filled, cook.dishes, cook.pot).dishes;
-  list = CookCalc.filterWanted(list, [...cook.calcWant], {
+function possibleItemHTML(dish) {
+  return (
+    `<button type="button" class="cook-possible-item" data-dish-id="${esc(dishKey(dish))}">` +
+    `<span class="cook-possible-name">${esc(dish.name || dish.id)}</span>` +
+    `<span class="cook-possible-pri">优先级 ${esc(plainMetric(dish.priority) || "0")}</span>` +
+    `</button>`
+  );
+}
+
+/** 按模组配置顺序分组，组内保持预览给出的优先级顺序 */
+function groupPossibleByOrigin(list) {
+  const buckets = new Map();
+  (Array.isArray(list) ? list : []).forEach(dish => {
+    const key = Foodfarm.originKeyOf(dish);
+    if (!buckets.has(key)) buckets.set(key, []);
+    buckets.get(key).push(dish);
+  });
+  const ordered = [];
+  const seen = new Set();
+  Foodfarm.modList().forEach(mod => {
+    const key = mod && mod.tag != null ? String(mod.tag) : "";
+    if (!buckets.has(key)) return;
+    seen.add(key);
+    ordered.push({
+      key,
+      label: Foodfarm.originLabel({ origin: key }),
+      items: buckets.get(key).slice().sort((a, b) => CookCalc.priorityOf(b) - CookCalc.priorityOf(a))
+    });
+  });
+  [...buckets.keys()]
+    .filter(key => !seen.has(key))
+    .sort((a, b) => a.localeCompare(b, "zh"))
+    .forEach(key => {
+      ordered.push({
+        key,
+        label: Foodfarm.originLabel({ origin: key }),
+        items: buckets.get(key).slice().sort((a, b) => CookCalc.priorityOf(b) - CookCalc.priorityOf(a))
+      });
+    });
+  return ordered;
+}
+
+function possibleSectionHTML(group, enter) {
+  const collapsed = Foodfarm.isOriginCollapsed(group.key);
+  const key = esc(group.key == null ? "" : String(group.key));
+  const title = esc(group.label || "未分类");
+  const count = Array.isArray(group.items) ? group.items.length : 0;
+  return (
+    `<section class="origin-section${enter ? " is-enter" : ""}${collapsed ? " is-collapsed" : ""}" data-origin="${key}">` +
+    `<button type="button" class="origin-section-toggle" data-origin-toggle="${key}" aria-expanded="${collapsed ? "false" : "true"}">` +
+    `<span class="origin-section-arrow" aria-hidden="true">${collapsed ? "▸" : "▾"}</span>` +
+    `<span class="origin-section-title">${title}</span>` +
+    `<span class="origin-section-count">${count}</span>` +
+    `</button>` +
+    `<div class="origin-section-body"${collapsed ? " hidden" : ""}>` +
+    `<div class="cook-possible-group">${(group.items || []).map(possibleItemHTML).join("")}</div>` +
+    `</div>` +
+    `</section>`
+  );
+}
+
+function possibleSectionsHTML(groups) {
+  return `<div class="origin-sections">` + groups.map(group => {
+    const key = group.key == null ? "" : String(group.key);
+    const enter = !cook.possibleEntered.has(key);
+    if (enter) cook.possibleEntered.add(key);
+    return possibleSectionHTML(group, enter);
+  }).join("") + `</div>`;
+}
+
+function possibleQuery() {
+  return String(cook.possibleSearch || "").trim().toLowerCase();
+}
+
+function filterPossibleView(list) {
+  let next = CookCalc.filterWanted(list, [...cook.calcWant], {
     healMin: cook.healMin,
     sanityMin: cook.sanityMin
   });
-  const q = cook.possibleSearch.trim().toLowerCase();
-  if (q) list = list.filter(d => `${d.name || ""} ${d.id || ""}`.toLowerCase().includes(q));
-  if (!list.length) {
-    host.innerHTML = `<p class="muted">没有符合条件的料理</p>`;
+  const q = possibleQuery();
+  if (q) next = next.filter(d => `${d.name || ""} ${d.id || ""}`.toLowerCase().includes(q));
+  return next.slice().sort((a, b) => CookCalc.priorityOf(b) - CookCalc.priorityOf(a));
+}
+
+function possibleSearchingHTML() {
+  return `<p class="cook-possible-searching muted">正在搜索</p>`;
+}
+
+function yieldPossiblePaint() {
+  return new Promise(resolve => {
+    if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => resolve());
+    else setTimeout(resolve, 0);
+  });
+}
+
+function yieldPossibleIfSlow(startedAt) {
+  if (performance.now() - startedAt < 8) return Promise.resolve();
+  if (globalThis.scheduler && typeof scheduler.yield === "function") return scheduler.yield();
+  return new Promise(resolve => setTimeout(resolve, 0));
+}
+
+function stopPossibleMatch() {
+  cook.possibleSeq += 1;
+  cook.possibleLoading = false;
+}
+
+function possibleOriginKeys(dishes) {
+  const seen = new Set();
+  const keys = [];
+  Foodfarm.modList().forEach(mod => {
+    const key = mod && mod.tag != null ? String(mod.tag) : "";
+    if (seen.has(key)) return;
+    seen.add(key);
+    keys.push(key);
+  });
+  (Array.isArray(dishes) ? dishes : []).forEach(dish => {
+    const key = Foodfarm.originKeyOf(dish);
+    if (seen.has(key)) return;
+    seen.add(key);
+    keys.push(key);
+  });
+  return keys;
+}
+
+function possibleHasViewFilter() {
+  return !!(possibleQuery() || cook.calcWant.size);
+}
+
+function possibleReadyGroups() {
+  const groups = [];
+  (cook.possibleReady || []).forEach(batch => {
+    const items = filterPossibleView(batch.items);
+    if (!items.length) return;
+    groups.push({
+      key: batch.key,
+      label: batch.label,
+      items
+    });
+  });
+  return groups;
+}
+
+function paintPossibleReady(host, searching) {
+  if (!host) return;
+  const top = host.scrollTop;
+  const groups = possibleReadyGroups();
+  if (!groups.length) {
+    if (searching) host.innerHTML = possibleSearchingHTML();
+    else if (cook.possibleLoading) host.innerHTML = `<p class="muted">正在匹配</p>`;
+    else {
+      host.innerHTML = `<p class="muted">${possibleQuery() || cook.calcWant.size ? "没有符合条件的料理" : "当前没有可做的料理"}</p>`;
+    }
+    host.scrollTop = top;
     return;
   }
-  host.innerHTML = list.map(d =>
-    `<button type="button" class="cook-possible-item" data-dish-id="${esc(dishKey(d))}">` +
-    `<span class="cook-possible-name">${esc(d.name || d.id)}</span>` +
-    `<span class="cook-possible-pri">优先级 ${esc(plainMetric(d.priority) || "0")}</span>` +
-    `</button>`
-  ).join("");
+  host.innerHTML = possibleSectionsHTML(groups) + (searching ? possibleSearchingHTML() : "");
+  Foodfarm.bindOriginSections(host);
+  host.scrollTop = top;
+}
+
+/** 加载中无搜索/筛选时，只追加新分栏和新条目，避免整表反复重绘 */
+function paintPossibleGrowing(host, searching) {
+  if (!host) return;
+  if (possibleHasViewFilter()) {
+    paintPossibleReady(host, searching);
+    return;
+  }
+  const groups = possibleReadyGroups();
+  if (!groups.length) {
+    paintPossibleReady(host, searching);
+    return;
+  }
+  const top = host.scrollTop;
+  let wrap = host.querySelector(":scope > .origin-sections");
+  if (!wrap) {
+    host.innerHTML = `<div class="origin-sections"></div>`;
+    wrap = host.querySelector(":scope > .origin-sections");
+    Foodfarm.bindOriginSections(host);
+  }
+  groups.forEach(group => {
+    const key = group.key == null ? "" : String(group.key);
+    const safeKey = typeof CSS !== "undefined" && CSS.escape ? CSS.escape(key) : key.replace(/"/g, "");
+    let section = wrap.querySelector(`.origin-section[data-origin="${safeKey}"]`);
+    if (!section) {
+      const enter = !cook.possibleEntered.has(key);
+      if (enter) cook.possibleEntered.add(key);
+      wrap.insertAdjacentHTML("beforeend", possibleSectionHTML({
+        key: group.key,
+        label: group.label,
+        items: []
+      }, enter));
+      section = wrap.querySelector(`.origin-section[data-origin="${safeKey}"]`);
+    }
+    if (!section) return;
+    const body = section.querySelector(".cook-possible-group");
+    const countEl = section.querySelector(".origin-section-count");
+    const have = body ? body.querySelectorAll(".cook-possible-item").length : 0;
+    if (body && group.items.length > have) {
+      body.insertAdjacentHTML("beforeend", group.items.slice(have).map(possibleItemHTML).join(""));
+    }
+    if (countEl) countEl.textContent = String(group.items.length);
+  });
+  const foot = host.querySelector(":scope > .cook-possible-searching");
+  if (searching && !foot) host.insertAdjacentHTML("beforeend", possibleSearchingHTML());
+  if (!searching && foot) foot.remove();
+  host.scrollTop = top;
+}
+
+const POSSIBLE_CHUNK = 32;
+const POSSIBLE_FRAME_MS = 12;
+
+async function revealPossibleBatch(host, seq, batch, merged, agg, needCull, ranked, moreAfter) {
+  const loose = Array.isArray(batch && batch.loose) ? batch.loose : [];
+  if (!loose.length) return true;
+  const ready = {
+    key: batch.key,
+    label: batch.label,
+    items: []
+  };
+  cook.possibleReady.push(ready);
+  let frameStart = performance.now();
+  let painted = false;
+  for (let i = 0; i < loose.length; ) {
+    if (seq !== cook.possibleSeq) return false;
+    const end = Math.min(loose.length, i + POSSIBLE_CHUNK);
+    const slice = loose.slice(i, end);
+    const kept = needCull ? CookCalc.cullDominated(slice, agg, merged, ranked) : slice;
+    if (kept.length) ready.items.push(...kept);
+    i = end;
+    const done = i >= loose.length;
+    if (!ready.items.length && !done) continue;
+    const overtime = performance.now() - frameStart >= POSSIBLE_FRAME_MS;
+    if (!painted || done || overtime) {
+      paintPossibleGrowing(host, !!possibleQuery() && (!done || moreAfter));
+      if (!painted && !done) {
+        painted = true;
+        await yieldPossiblePaint();
+        frameStart = performance.now();
+        continue;
+      }
+      painted = true;
+      if (!done) {
+        await yieldPossiblePaint();
+        frameStart = performance.now();
+      }
+    }
+  }
+  if (!ready.items.length) {
+    cook.possibleReady = cook.possibleReady.filter(item => item !== ready);
+  } else if (!painted) {
+    paintPossibleGrowing(host, !!possibleQuery() && moreAfter);
+  }
+  if (seq !== cook.possibleSeq) return false;
+  if (moreAfter) await yieldPossiblePaint();
+  return seq === cook.possibleSeq;
+}
+
+/**
+ * 先按原版→模组处理；每个来源内部再按批比对和显示。
+ * 未满锅时覆盖比对仍对照完整名单，避免先画出随后会被拿掉的料理。
+ */
+async function renderPossibleList() {
+  const host = Foodfarm.$("possible-list");
+  if (!host) return;
+  const seq = ++cook.possibleSeq;
+  const startedAt = performance.now();
+  const filled = cook.slots.filter(Boolean);
+  const dishes = cook.dishes;
+  const pot = cook.pot;
+  cook.possibleLoading = true;
+  cook.possibleReady = [];
+  cook.possibleEntered = new Set();
+  syncPotGroups();
+  paintPossibleReady(host, !!possibleQuery());
+
+  const keys = possibleOriginKeys(dishes);
+  const agg = CookCalc.aggregate(filled);
+
+  if (!filled.length || filled.length >= 4) {
+    const matching = filled.length >= 4
+      ? (CookCalc.previewPossible(filled, dishes, pot).dishes || [])
+      : null;
+    for (let i = 0; i < keys.length; i++) {
+      if (seq !== cook.possibleSeq) return;
+      const key = keys[i];
+      const subset = dishes.filter(dish => Foodfarm.originKeyOf(dish) === key);
+      let loose = [];
+      if (matching) loose = matching.filter(dish => Foodfarm.originKeyOf(dish) === key);
+      else if (subset.length) loose = CookCalc.previewPossible(filled, subset, pot).dishes || [];
+      const moreAfter = keys.slice(i + 1).some(nextKey => dishes.some(dish => Foodfarm.originKeyOf(dish) === nextKey));
+      const ok = await revealPossibleBatch(host, seq, {
+        key,
+        label: Foodfarm.originLabel({ origin: key }),
+        loose
+      }, loose, agg, false, null, moreAfter);
+      if (!ok) return;
+      await yieldPossibleIfSlow(startedAt);
+    }
+  } else {
+    const looseBatches = [];
+    for (let i = 0; i < keys.length; i++) {
+      if (seq !== cook.possibleSeq) return;
+      const key = keys[i];
+      const subset = dishes.filter(dish => Foodfarm.originKeyOf(dish) === key);
+      let loose = [];
+      if (subset.length) {
+        loose = CookCalc.previewPossible(filled, subset, pot, { skipDominate: true }).dishes || [];
+      }
+      looseBatches.push({
+        key,
+        label: Foodfarm.originLabel({ origin: key }),
+        loose
+      });
+      await yieldPossibleIfSlow(startedAt);
+    }
+    if (seq !== cook.possibleSeq) return;
+
+    const merged = [];
+    looseBatches.forEach(batch => merged.push(...batch.loose));
+    const ranked = merged.slice().sort((a, b) => CookCalc.priorityOf(b) - CookCalc.priorityOf(a));
+    for (let i = 0; i < looseBatches.length; i++) {
+      if (seq !== cook.possibleSeq) return;
+      const moreAfter = looseBatches.slice(i + 1).some(batch => batch.loose.length);
+      const ok = await revealPossibleBatch(
+        host,
+        seq,
+        looseBatches[i],
+        merged,
+        agg,
+        true,
+        ranked,
+        moreAfter
+      );
+      if (!ok) return;
+    }
+  }
+  if (seq !== cook.possibleSeq) return;
+  cook.possibleLoading = false;
+  paintPossibleReady(host, false);
+}
+
+function refreshPossibleSearch() {
+  const host = Foodfarm.$("possible-list");
+  if (!host) return;
+  paintPossibleReady(host, cook.possibleLoading);
 }
 
 function applyDishSample(dish) {
+  stopPossibleMatch();
   const fill = CookCalc.supplementFill(dish, cook.slots, cook.foods);
   const next = [null, null, null, null];
   (fill.slots || []).forEach((item, i) => {
@@ -801,7 +1284,9 @@ function openPickModal(index) {
   const search = Foodfarm.$("pick-search");
   if (search) search.value = "";
   const title = Foodfarm.$("pick-modal-title");
-  if (title) title.textContent = `选择食材（格 ${index + 1}）`;
+  if (title) title.textContent = isPotionPot()
+    ? `选择原料（格 ${index + 1}）`
+    : `选择食材（格 ${index + 1}）`;
   renderPickList();
   openModal("pick-modal");
 }
@@ -810,10 +1295,8 @@ function renderPickList() {
   const host = Foodfarm.$("pick-list");
   if (!host) return;
   const q = cook.pickSearch.trim().toLowerCase();
-  const list = cook.foods.filter(f => {
-    if (!q) return true;
-    return `${f.name || ""} ${f.id || ""}`.toLowerCase().includes(q);
-  });
+  renderModFilter();
+  const list = cook.foods.filter(f => foodMatchesPicker(f, q));
   host.innerHTML = list.length
     ? `<button type="button" class="cook-possible-item is-clear" data-clear-slot="1">清空此格</button>` +
       ingGroupsHTML(list, q, item => {
@@ -849,33 +1332,344 @@ function closeModal(id) {
 
 /* ---------- 绑定 ---------- */
 
-function paintPotSwitch() {
-  document.querySelectorAll("[data-pot]").forEach(btn => {
-    const on = btn.getAttribute("data-pot") === cook.pot;
-    btn.classList.toggle("is-on", on);
-    btn.setAttribute("aria-pressed", on ? "true" : "false");
+function attrEsc(text) {
+  return String(text == null ? "" : text)
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;");
+}
+
+function potHoverHTML(name, hover) {
+  const label = esc(name);
+  const text = hover == null ? "" : String(hover).trim();
+  if (!text) return label;
+  // hover 里可以写标签，属性值只转义引号，不把 <something> 拆掉
+  return `<notice text="${attrEsc(text)}">${label}</notice>`;
+}
+
+function enabledPots() {
+  return typeof Foodfarm.enabledModPots === "function" ? Foodfarm.enabledModPots() : [];
+}
+
+function syncPotGroups() {
+  if (!window.CookCalc || typeof CookCalc.setPotGroups !== "function") return;
+  const map = { normal: "pot", pot: "pot", warly: "warly" };
+  enabledPots().forEach(pot => {
+    if (pot && pot.id) map[pot.id] = pot.group || "pot";
   });
+  CookCalc.setPotGroups(map);
+}
+
+function findEnabledPot(id) {
+  const key = String(id || "").trim();
+  if (!key) return null;
+  return enabledPots().find(p => p.id === key) || null;
+}
+
+function isSelectablePot(id) {
+  const key = String(id || "").trim();
+  if (key === "normal" || key === "warly") return true;
+  const pot = findEnabledPot(key);
+  return !!(pot && pot.able !== false);
+}
+
+function closePotDropMenus() {
+  document.querySelectorAll(".pot-mod-drop, .pot-cook-drop").forEach(drop => {
+    const btn = drop.querySelector(".pot-mod-drop-btn, .pot-cook-drop-btn");
+    const menu = drop.querySelector(".pot-mod-drop-menu, .pot-cook-drop-menu");
+    if (menu) menu.hidden = true;
+    if (btn) btn.setAttribute("aria-expanded", "false");
+  });
+}
+
+function renderModPotDrops() {
+  const pots = enabledPots();
+  document.querySelectorAll(".pot-mod-drop").forEach(drop => {
+    const btn = drop.querySelector(".pot-mod-drop-btn");
+    const menu = drop.querySelector(".pot-mod-drop-menu");
+    if (!pots.length) {
+      drop.hidden = true;
+      if (menu) {
+        menu.hidden = true;
+        menu.innerHTML = "";
+      }
+      return;
+    }
+    drop.hidden = false;
+    const current = findEnabledPot(cook.pot);
+    if (btn) {
+      btn.innerHTML = current
+        ? potHoverHTML(current.name, current.hover)
+        : "模组锅 <span class=\"pot-mod-caret\" aria-hidden=\"true\">▾</span>";
+      if (current) {
+        btn.insertAdjacentHTML("beforeend", " <span class=\"pot-mod-caret\" aria-hidden=\"true\">▾</span>");
+      }
+    }
+    if (!menu) return;
+    menu.innerHTML = pots.map(pot => {
+      const able = pot.able !== false;
+      const on = able && pot.id === cook.pot;
+      const label = potHoverHTML(pot.name, pot.hover);
+      if (!able) {
+        return (
+          `<div class="pot-mod-drop-item is-disabled" aria-disabled="true" data-pot-disabled="${esc(pot.id)}">` +
+          label +
+          `</div>`
+        );
+      }
+      return (
+        `<button type="button" class="pot-mod-drop-item${on ? " is-on" : ""}" data-pot="${esc(pot.id)}">` +
+        label +
+        `</button>`
+      );
+    }).join("");
+  });
+}
+
+function potionPotName() {
+  const pot = findEnabledPot(cook.pot);
+  return (pot && pot.name) || "蘑菇蜗牛埚";
+}
+
+function syncCookCopy() {
+  const potion = isPotionPot();
+  const name = potion ? potionPotName() : "烹饪锅";
+  const picker = Foodfarm.$("cook-picker-title");
+  const mobileTitle = Foodfarm.$("cook-mobile-title");
+  const panelTitle = Foodfarm.$("cook-pot-panel-title");
+  const handle = Foodfarm.$("cook-calc-handle");
+  if (picker) picker.textContent = potion ? `${name}选择栏` : "烹饪锅选择栏";
+  if (mobileTitle) mobileTitle.textContent = name;
+  if (panelTitle) panelTitle.textContent = name;
+  if (handle) handle.textContent = name;
+  const possibleText = potion ? "可能产生的药剂" : "可能产生的食物";
+  ["cook-possible-btn", "cook-possible-btn-m"].forEach(id => {
+    const btn = Foodfarm.$(id);
+    if (btn) btn.textContent = possibleText;
+  });
+  const possibleTitle = Foodfarm.$("possible-modal-title");
+  if (possibleTitle) possibleTitle.textContent = possibleText;
+}
+
+function paintPotSwitch() {
+  const potion = isPotionPot();
+  document.querySelectorAll(".pot-switch").forEach(group => {
+    group.querySelectorAll(":scope > .pot-switch-btn").forEach(btn => {
+      btn.hidden = potion;
+      const on = !potion && btn.getAttribute("data-pot") === cook.pot;
+      btn.classList.toggle("is-on", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    const cookDrop = group.querySelector(".pot-cook-drop");
+    if (cookDrop) cookDrop.hidden = !potion;
+  });
+  const modOn = !!findEnabledPot(cook.pot);
+  document.querySelectorAll(".pot-mod-drop-btn").forEach(btn => {
+    btn.classList.toggle("is-on", modOn);
+    btn.setAttribute("aria-pressed", modOn ? "true" : "false");
+  });
+  renderModPotDrops();
+  syncCookCopy();
+}
+
+function applyPot(next) {
+  cook.pot = next;
+  cook.resultFocusId = "";
+  cook.exampleCache.clear();
+  refreshPotFoods();
+  paintPotSwitch();
+  renderSlots();
+  renderIngList();
+  renderCookState();
+}
+
+function transitionBox() {
+  const drawer = document.querySelector("#cook-calc-drawer .side-drawer-panel");
+  const pot = Foodfarm.$("cook-pot-panel");
+  const rects = [];
+  if (NARROW.matches) {
+    if (drawer) rects.push(drawer.getBoundingClientRect());
+  } else {
+    if (drawer && drawerOpen("cook-calc-drawer")) rects.push(drawer.getBoundingClientRect());
+    if (pot && !pot.hidden) rects.push(pot.getBoundingClientRect());
+  }
+  if (!rects.length) return null;
+  const left = Math.min(...rects.map(r => r.left));
+  const top = Math.min(...rects.map(r => r.top));
+  const right = Math.max(...rects.map(r => r.right));
+  const bottom = Math.max(...rects.map(r => r.bottom));
+  return { left, top, width: Math.max(1, right - left), height: Math.max(1, bottom - top) };
+}
+
+function drawPotionCover(ctx, w, h, cover, t) {
+  const level = h * (1 - cover);
+  ctx.clearRect(0, 0, w, h);
+  const g = ctx.createLinearGradient(0, level, 0, h);
+  g.addColorStop(0, "rgba(168, 92, 255, .55)");
+  g.addColorStop(0.35, "rgba(112, 36, 196, .78)");
+  g.addColorStop(1, "rgba(48, 12, 92, .92)");
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.moveTo(0, h);
+  ctx.lineTo(0, level);
+  for (let x = 0; x <= w; x += 8) {
+    const y = level + Math.sin(x * 0.035 + t * 8) * 7 + Math.sin(x * 0.08 + t * 5) * 3;
+    ctx.lineTo(x, y);
+  }
+  ctx.lineTo(w, h);
+  ctx.closePath();
+  ctx.fill();
+  const count = Math.round(10 + cover * 18);
+  for (let i = 0; i < count; i++) {
+    const bx = ((i * 97 + t * 40) % (w + 20)) - 10;
+    const by = level + ((i * 53 + t * 90) % Math.max(20, h - level + 20));
+    const r = 4 + (i % 5) * 2;
+    const bubble = ctx.createRadialGradient(bx - r * 0.3, by - r * 0.3, r * 0.1, bx, by, r);
+    bubble.addColorStop(0, "rgba(240,210,255,.9)");
+    bubble.addColorStop(0.45, "rgba(186,110,255,.7)");
+    bubble.addColorStop(1, "rgba(70,16,130,0)");
+    ctx.fillStyle = bubble;
+    ctx.beginPath();
+    ctx.arc(bx, by, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+function drawFireCover(ctx, w, h, cover, t) {
+  const level = h * (1 - cover);
+  ctx.clearRect(0, 0, w, h);
+  const g = ctx.createLinearGradient(0, level, 0, h);
+  g.addColorStop(0, "rgba(255, 196, 72, .45)");
+  g.addColorStop(0.4, "rgba(255, 96, 16, .78)");
+  g.addColorStop(1, "rgba(120, 18, 0, .92)");
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.moveTo(0, h);
+  ctx.lineTo(0, level + 10);
+  for (let x = 0; x <= w; x += 10) {
+    const flame = 10 + Math.sin(x * 0.05 + t * 14) * 12 + Math.sin(x * 0.13 + t * 9) * 6;
+    ctx.lineTo(x, level - flame * cover);
+  }
+  ctx.lineTo(w, h);
+  ctx.closePath();
+  ctx.fill();
+  ctx.globalCompositeOperation = "lighter";
+  const count = Math.round(16 + cover * 22);
+  for (let i = 0; i < count; i++) {
+    const fx = ((i * 73 + t * 30) % (w + 16)) - 8;
+    const fy = level - 8 + ((i * 41 + t * 120) % Math.max(24, h - level + 30));
+    const r = 5 + (i % 6) * 2;
+    const fire = ctx.createRadialGradient(fx, fy + r * 0.2, r * 0.1, fx, fy, r);
+    fire.addColorStop(0, "rgba(255,255,220,.9)");
+    fire.addColorStop(0.35, "rgba(255,190,60,.75)");
+    fire.addColorStop(1, "rgba(180,20,0,0)");
+    ctx.fillStyle = fire;
+    ctx.beginPath();
+    ctx.arc(fx, fy, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalCompositeOperation = "source-over";
+}
+
+function runCookTransition(kind, apply) {
+  if (REDUCE_MOTION.matches) {
+    apply();
+    return;
+  }
+  const canvas = Foodfarm.$("cook-fx-canvas");
+  const box = transitionBox();
+  if (!canvas || !box || box.width < 8 || box.height < 8) {
+    apply();
+    return;
+  }
+  cook.transitioning = true;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  canvas.hidden = false;
+  canvas.style.left = box.left + "px";
+  canvas.style.top = box.top + "px";
+  canvas.style.width = box.width + "px";
+  canvas.style.height = box.height + "px";
+  canvas.width = Math.round(box.width * dpr);
+  canvas.height = Math.round(box.height * dpr);
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const duration = 1100;
+  const started = performance.now();
+  let applied = false;
+  const tick = now => {
+    const t = Math.min(1, (now - started) / duration);
+    let cover;
+    if (t < 0.48) cover = t / 0.48;
+    else if (t < 0.58) cover = 1;
+    else cover = 1 - (t - 0.58) / 0.42;
+    if (!applied && cover >= 0.98) {
+      applied = true;
+      apply();
+    }
+    if (kind === "potion") drawPotionCover(ctx, box.width, box.height, cover, t);
+    else drawFireCover(ctx, box.width, box.height, cover, t);
+    if (t < 1) requestAnimationFrame(tick);
+    else {
+      if (!applied) apply();
+      canvas.hidden = true;
+      cook.transitioning = false;
+    }
+  };
+  requestAnimationFrame(tick);
 }
 
 /** 切换锅类型：普通锅不出现大厨特色菜，当前锅里的结果要重算 */
 function setPot(pot) {
-  const next = CookCalc.POT[pot] ? pot : "normal";
-  if (next === cook.pot) return;
-  cook.pot = next;
-  cook.resultFocusId = "";
-  // 举例要按新锅类型重算：普通锅不该出现大厨菜的示例
-  cook.exampleCache.clear();
-  paintPotSwitch();
-  renderCookState();
+  if (cook.transitioning) return;
+  const next = isSelectablePot(pot) ? String(pot) : "normal";
+  closePotDropMenus();
+  if (next === cook.pot) {
+    paintPotSwitch();
+    return;
+  }
+  const fromPotion = isPotionPot();
+  const toPotion = isPotionPot(next);
+  if (fromPotion !== toPotion) {
+    runCookTransition(toPotion ? "potion" : "fire", () => applyPot(next));
+    return;
+  }
+  applyPot(next);
+}
+
+function ensurePotStillValid() {
+  if (cook.pot === "normal" || cook.pot === "warly") return;
+  if (!isSelectablePot(cook.pot)) cook.pot = "normal";
 }
 
 function bindPotSwitch() {
   document.addEventListener("click", e => {
+    const dropBtn = e.target.closest(".pot-mod-drop-btn, .pot-cook-drop-btn");
+    if (dropBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      const drop = dropBtn.closest(".pot-mod-drop, .pot-cook-drop");
+      const menu = drop && drop.querySelector(".pot-mod-drop-menu, .pot-cook-drop-menu");
+      const willOpen = menu && menu.hidden;
+      closePotDropMenus();
+      if (menu && willOpen) {
+        menu.hidden = false;
+        dropBtn.setAttribute("aria-expanded", "true");
+      }
+      return;
+    }
+    const disabled = e.target.closest(".pot-mod-drop-item.is-disabled");
+    if (disabled) {
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
     const btn = e.target.closest("[data-pot]");
-    if (!btn) return;
-    e.preventDefault();
-    e.stopPropagation();
-    setPot(btn.getAttribute("data-pot"));
+    if (btn) {
+      e.preventDefault();
+      e.stopPropagation();
+      setPot(btn.getAttribute("data-pot"));
+      return;
+    }
+    if (!e.target.closest(".pot-mod-drop, .pot-cook-drop")) closePotDropMenus();
   });
   paintPotSwitch();
 }
@@ -934,6 +1728,24 @@ function bindUI() {
       const i = Number(slot.dataset.slot);
       if (NARROW.matches) openPickModal(i);
       else if (cook.slots[i]) setSlot(i, null);
+      return;
+    }
+
+    const filterToggle = e.target.closest(".cook-mod-filter-toggle");
+    if (filterToggle) {
+      e.preventDefault();
+      cook.modFilterOpen = !cook.modFilterOpen;
+      renderModFilter();
+      return;
+    }
+
+    const originChip = e.target.closest("[data-ing-origin]");
+    if (originChip) {
+      e.preventDefault();
+      const token = originChip.getAttribute("data-ing-origin");
+      cook.ingOrigin = token === "__all__" ? null : (token || "");
+      renderIngList();
+      renderPickList();
       return;
     }
 
@@ -1007,7 +1819,8 @@ function bindUI() {
   if (possibleSearch) {
     possibleSearch.addEventListener("input", () => {
       cook.possibleSearch = possibleSearch.value || "";
-      renderPossibleList();
+      if (cook.possibleLoading) refreshPossibleSearch();
+      else paintPossibleReady(Foodfarm.$("possible-list"), false);
     });
   }
 
@@ -1030,6 +1843,10 @@ function bindUI() {
 
 function renderAll() {
   rebuild();
+  ensurePotStillValid();
+  syncPotGroups();
+  refreshPotFoods();
+  paintPotSwitch();
   renderWantChecks();
   renderGrid();
   syncLayout();

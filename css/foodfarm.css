@@ -760,6 +760,14 @@ body {
   font-size: clamp(9px, 2.8cqi, 12px);
   white-space: nowrap;
 }
+.food-card .food-card-stats .stat-value b.is-pending,
+.food-modal-stats .stat-value b.is-pending {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0;
+  white-space: normal;
+  line-height: 1.15;
+}
 /* 三维缺值（null）显示 -·-：卡片里字号小，占位要给足字距，避免和数字挤在一起 */
 .food-card .food-card-stats state.is-empty > .stat-value {
   letter-spacing: .5px;
@@ -1448,6 +1456,153 @@ body.food-modal-open { overflow: hidden; }
   background: rgba(96, 62, 20, .95);
   color: #ffe7a0;
 }
+.pot-mod-drop {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  border-left: 1px solid rgba(201, 162, 39, .35);
+}
+.pot-mod-drop[hidden] { display: none; }
+.pot-switch-wide .pot-mod-drop { flex: 1 1 0; }
+.pot-mod-drop-btn {
+  padding: 5px 12px;
+  border: 0;
+  background: transparent;
+  color: #a89068;
+  font: inherit;
+  font-size: 13px;
+  letter-spacing: .06em;
+  white-space: nowrap;
+  cursor: pointer;
+  width: 100%;
+}
+.pot-mod-drop-btn:hover { background: rgba(42, 30, 16, .85); color: #e6d3a4; }
+.pot-mod-drop-btn.is-on {
+  background: rgba(62, 44, 22, .95);
+  color: #f0d060;
+  font-weight: 700;
+}
+.pot-mod-caret { font-size: 11px; opacity: .85; }
+.pot-mod-drop-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 40;
+  min-width: 140px;
+  max-width: min(240px, 70vw);
+  padding: 4px;
+  background: rgba(14, 10, 7, .98);
+  border: 1px solid rgba(201, 162, 39, .55);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .45);
+}
+.pot-mod-drop-item {
+  display: block;
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  background: transparent;
+  color: #e6d3a4;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.pot-mod-drop-item:hover,
+.pot-mod-drop-item.is-on {
+  background: rgba(42, 30, 16, .95);
+  color: #f0d060;
+}
+.pot-mod-drop-item.is-disabled {
+  color: #8a7860;
+  cursor: help;
+}
+.pot-mod-drop-item.is-disabled:hover {
+  background: rgba(42, 30, 16, .7);
+  color: #c4b496;
+}
+.pot-cook-drop {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  border-left: 1px solid rgba(201, 162, 39, .35);
+}
+.pot-cook-drop[hidden] { display: none; }
+.pot-switch-btn[hidden] { display: none; }
+.pot-cook-drop-btn {
+  padding: 5px 12px;
+  border: 0;
+  background: transparent;
+  color: #a89068;
+  font: inherit;
+  font-size: 13px;
+  letter-spacing: .06em;
+  white-space: nowrap;
+  cursor: pointer;
+  width: 100%;
+}
+.pot-cook-drop-btn:hover { background: rgba(42, 30, 16, .85); color: #e6d3a4; }
+.pot-cook-drop-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 40;
+  min-width: 140px;
+  padding: 4px;
+  background: rgba(14, 10, 7, .98);
+  border: 1px solid rgba(201, 162, 39, .55);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .45);
+}
+.cook-mod-filter {
+  flex: 0 0 auto;
+  margin: 0 14px 8px;
+}
+.cook-mod-filter-toggle {
+  display: block;
+  width: 100%;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: #c9a227;
+  font: inherit;
+  font-size: 12px;
+  letter-spacing: .08em;
+  text-align: left;
+  cursor: pointer;
+}
+.cook-mod-filter-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 4px 0 2px;
+}
+.cook-mod-filter-body[hidden] { display: none; }
+.cook-mod-filter-chip {
+  padding: 3px 8px;
+  border: 1px solid rgba(201, 162, 39, .4);
+  background: rgba(28, 20, 12, .85);
+  color: #cbb892;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.cook-mod-filter-chip.is-on {
+  border-color: #c9a227;
+  color: #f0d060;
+  background: rgba(62, 44, 22, .95);
+}
+#pick-mod-filter { margin: 0 0 10px; }
+.cook-potion-warn {
+  display: block;
+  color: #e0b070;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.cook-fx-canvas {
+  position: fixed;
+  z-index: 42;
+  pointer-events: none;
+}
+.cook-fx-canvas[hidden] { display: none; }
 .cook-pot-panel-body {
   flex: 1 1 auto;
   min-height: 0;
@@ -1745,7 +1900,8 @@ body.food-modal-open { overflow: hidden; }
   line-height: 1.5;
 }
 .dish-effect,
-.food-effect {
+.food-effect,
+.food-source {
   margin: 6px 0;
   line-height: 1.6;
 }
@@ -1809,6 +1965,33 @@ body.food-modal-open { overflow: hidden; }
   gap: 6px;
   max-height: min(55vh, 420px);
   overflow: auto;
+}
+.cook-possible-list .origin-sections { gap: 8px; }
+.cook-possible-list .origin-section-toggle { margin-bottom: 6px; }
+.cook-possible-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cook-possible-list .origin-section.is-enter {
+  transform-origin: left center;
+  animation: cook-possible-stretch-in .28s ease-out;
+}
+.cook-possible-searching {
+  margin: 8px 2px 2px;
+}
+@keyframes cook-possible-stretch-in {
+  from {
+    opacity: 0;
+    transform: scaleX(0.18);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cook-possible-list .origin-section.is-enter { animation: none; }
 }
 .cook-possible-item {
   display: flex;

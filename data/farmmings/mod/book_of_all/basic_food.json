@@ -3,6 +3,7 @@
     {
       "id": "fantasy_peach",
       "name": "幻想小桃",
+      "exclusive": "mushroom_snail_pot",
       "source": "fantasy_peach_seeds",
       "hide": false,
       "foodtype": "veggie",
@@ -38,13 +39,14 @@
           "autumn",
           "winter"
         ],
+        "water": "【待确定】",
         "fertilizer": {
           "formula": 8,
           "compost": -4,
           "manure": -4
         },
         "cooked": {
-          "id": "seeds_cooked",
+          "id": "fantasy_peach_seeds_cooked",
           "name": "烤幻想小桃种子",
           "foodtype": "seeds",
           "health": 2,
@@ -53,6 +55,461 @@
           "spoilDays": 40
         }
       }
+    },
+    {
+      "id": "fantasy_potato",
+      "name": "幻想土豆",
+      "exclusive": "mushroom_snail_pot",
+      "source": "fantasy_potato_seeds",
+      "hide": false,
+      "foodtype": "veggie",
+      "health": 3,
+      "hunger": 13.5,
+      "sanity": 5,
+      "spoilDays": 10,
+      "degrees": {
+        "veg": 1
+      },
+      "cooked": {
+        "id": "fantasy_potato_cooked",
+        "name": "烤熟的幻想土豆",
+        "foodtype": "veggie",
+        "health": 10,
+        "hunger": 25,
+        "sanity": 0,
+        "spoilDays": 10,
+        "degrees": {
+          "veg": 1
+        }
+      },
+      "seed": {
+        "id": "fantasy_potato_seeds",
+        "name": "幻想土豆种子",
+        "foodtype": "seeds",
+        "source": "将薰衣草猫猫寄养在玩家建造的薰衣草花房中。猫猫拾取木头、草、石头、种子等指定地面物品后，会按物品数量逐个随机转换，每次有 15% 概率产出幻想土豆种子",
+        "health": 1,
+        "hunger": 10,
+        "sanity": 0,
+        "spoilDays": 40,
+        "hate_season": [
+          "summer"
+        ],
+        "water": "【待确定】",
+        "fertilizer": {
+          "formula": -4,
+          "compost": 2,
+          "manure": 2
+        },
+        "cooked": {
+          "id": "fantasy_potato_seeds_cooked",
+          "name": "烤幻想土豆种子",
+          "foodtype": "seeds",
+          "health": 2,
+          "hunger": 15,
+          "sanity": 0,
+          "spoilDays": 40
+        }
+      }
+    },
+    {
+      "id": "fantasy_apple",
+      "name": "幻想苹果",
+      "exclusive": "mushroom_snail_pot",
+      "source": "fantasy_apple_seeds",
+      "hide": false,
+      "foodtype": "veggie",
+      "health": 3,
+      "hunger": 9.4,
+      "sanity": 0,
+      "spoilDays": 8,
+      "degrees": {
+        "fruit": 1
+      },
+      "cooked": {
+        "id": "fantasy_apple_cooked",
+        "name": "烤熟的幻想苹果",
+        "foodtype": "veggie",
+        "health": 20,
+        "hunger": 12.5,
+        "sanity": 0,
+        "spoilDays": 8,
+        "degrees": {
+          "fruit": 1
+        }
+      },
+      "seed": {
+        "id": "fantasy_apple_seeds",
+        "name": "幻想苹果种子",
+        "foodtype": "seeds",
+        "source": "将薰衣草猫猫寄养在玩家建造的薰衣草花房中。猫猫拾取木头、草、石头、种子等指定地面物品后，会按物品数量逐个随机转换，每次有 15% 概率产出幻想苹果种子",
+        "health": 1,
+        "hunger": 10,
+        "sanity": 0,
+        "spoilDays": 40,
+        "hate_season": [
+          "summer"
+        ],
+        "water": "【待确定】",
+        "fertilizer": {
+          "formula": -4,
+          "compost": 2,
+          "manure": 2
+        },
+        "cooked": {
+          "id": "fantasy_apple_seeds_cooked",
+          "name": "烤幻想苹果种子",
+          "foodtype": "seeds",
+          "health": 2,
+          "hunger": 15,
+          "sanity": 0,
+          "spoilDays": 40
+        }
+      }
+    },
+    {
+      "id": "napa_cabage",
+      "name": "白菜",
+      "foodtype": "veggie",
+      "health": 20,
+      "hunger": 15,
+      "sanity": 10,
+      "spoilDays": 10,
+      "degrees": {
+        "veg": 1
+      },
+      "cooked": {
+        "id": "napa_cabage_cooked",
+        "name": "烤熟的白菜",
+        "foodtype": "veggie",
+        "health": 20,
+        "hunger": 15,
+        "sanity": 10,
+        "spoilDays": 10,
+        "degrees": {
+          "veg": 1
+        }
+      },
+      "seed": {
+        "id": "napa_cabage_seeds",
+        "name": "修狗种子",
+        "foodtype": "seeds",
+        "source": "在悉茗茗的妙想栏中花888幻想晶石购买修狗种子",
+        "health": 0,
+        "hunger": 10,
+        "sanity": 0,
+        "spoilDays": 40,
+        "hate_season": [
+          "【待确定】"
+        ],
+        "water": "【待确定】",
+        "fertilizer": {
+          "formula": "【待确定】",
+          "compost": "【待确定】",
+          "manure": "【待确定】"
+        },
+        "cooked": {
+          "id": "napa_cabage_seeds_cooked",
+          "name": "烤白菜种子",
+          "foodtype": "seeds",
+          "health": 0,
+          "hunger": 10,
+          "sanity": 0,
+          "spoilDays": 40
+        }
+      }
+    },
+    {
+      "id": "green_apple",
+      "name": "青苹果",
+      "foodtype": "veggie",
+      "health": -5,
+      "hunger": 12,
+      "sanity": -2,
+      "spoilDays": "【待确认】",
+      "degrees": {
+        "fruit": 1
+      }
+    },
+    {
+      "id": "death_bell_water",
+      "name": "死亡的风铃水母",
+      "source": "击杀风铃水母掉落",
+      "hide": false,
+      "foodtype": "meat",
+      "health": 30,
+      "hunger": 37.5,
+      "sanity": 0,
+      "spoilDays": 3,
+      "degrees": {
+        "meat": 1
+      },
+      "dried": {
+        "id": "death_bell_water_dried",
+        "name": "风干的风铃水母",
+        "foodtype": "meat",
+        "health": 40,
+        "hunger": 75,
+        "sanity": -10,
+        "spoilDays": "永久"
+      }
+    },
+    {
+      "id": "pear_flower_petal",
+      "name": "梨花瓣",
+      "exclusive": "mushroom_snail_pot",
+      "hide": false,
+      "foodtype": "veggie",
+      "health": 5,
+      "hunger": 12.5,
+      "sanity": 5,
+      "spoilDays": 5,
+      "degrees": {
+        "decoration": 1
+      }
+    },
+    {
+      "id": "cherry_flower_petal",
+      "name": "樱花瓣",
+      "exclusive": "mushroom_snail_pot",
+      "hide": false,
+      "foodtype": "veggie",
+      "health": 3,
+      "hunger": 10.5,
+      "sanity": 10,
+      "spoilDays": 5,
+      "degrees": {
+        "decoration": 1
+      }
+    },
+    {
+      "id": "coconut_flesh",
+      "name": "椰子肉",
+      "hide": false,
+      "foodtype": "veggie",
+      "health": 5,
+      "hunger": 25,
+      "sanity": 0,
+      "spoilDays": 6,
+      "degrees": {
+        "fruit": 1
+      }
+    },
+    {
+      "id": "little_fairy_meat",
+      "name": "小仙肉",
+      "hide": false,
+      "foodtype": "veggie",
+      "health": 5,
+      "hunger": 18.8,
+      "sanity": 15,
+      "spoilDays": 10,
+      "degrees": {
+        "veg": 1
+      },
+      "seed": {
+        "id": "little_fairy_meat_seeds",
+        "name": "小仙肉种子",
+        "plantOnly": true,
+        "health": null,
+        "hunger": null,
+        "sanity": null,
+        "spoilDays": null
+      }
+    },
+    {
+      "id": "fresh_meat",
+      "name": "新鲜的肉",
+      "foodtype": "meat",
+      "source": "击杀万物书模组生物掉落",
+      "health": 1,
+      "hunger": 25,
+      "sanity": 10,
+      "spoilDays": 6,
+      "degrees": {
+        "meat": 1
+      },
+      "cooked": {
+        "id": "fresh_meat_cooked",
+        "name": "烤熟的肉",
+        "foodtype": "meat",
+        "health": 3,
+        "hunger": 35,
+        "sanity": 0,
+        "spoilDays": 10,
+        "degrees": {
+          "meat": 1
+        }
+      }
+    },
+    {
+      "id": "hero_rose",
+      "name": "勇者玫瑰",
+      "exclusive": "mushroom_snail_pot",
+      "foodtype": "veggie",
+      "health": 8,
+      "hunger": 10.5,
+      "sanity": 5,
+      "spoilDays": 3,
+      "degrees": {
+        "decoration": 1
+      }
+    },
+    {
+      "id": "fiery_berry",
+      "name": "绯露莓",
+      "exclusive": "mushroom_snail_pot",
+      "health": 8,
+      "hunger": 18.8,
+      "sanity": 8,
+      "spoilDays": 3,
+      "degrees": {
+        "fruit": 1
+      }
+    },
+    {
+      "id": "lavender_flower_head",
+      "name": "薰衣草花穗",
+      "exclusive": "mushroom_snail_pot",
+      "health": 2,
+      "hunger": 6,
+      "sanity": 15,
+      "spoilDays": 6
+    },
+    {
+      "id": "knowledge_whitening_flower",
+      "name": "识之昙花",
+      "exclusive": "mushroom_snail_pot",
+      "health": 5,
+      "hunger": 5,
+      "sanity": 15,
+      "spoilDays": 6,
+      "degrees": {
+        "decoration": 1
+      }
+    },
+    {
+      "id": "whitening_flower_butterfly_wing",
+      "name": "昙花蝴蝶翅膀",
+      "exclusive": "mushroom_snail_pot",
+      "health": 10,
+      "hunger": 10,
+      "sanity": 5,
+      "spoilDays": 6,
+      "degrees": {
+        "decoration": 2
+      }
+    },
+    {
+      "id": "coral_sea_snail",
+      "name": "礁石海螺",
+      "foodtype": "meat",
+      "health": 2,
+      "hunger": 8,
+      "sanity": 2,
+      "spoilDays": 8,
+      "degrees": {
+        "fish": 0.5
+      }
+    },
+    {
+      "id": "glow_moss",
+      "name": "荧光苔藓",
+      "exclusive": "mushroom_snail_pot",
+      "hide": true,
+      "foodtype": "",
+      "health": null,
+      "hunger": null,
+      "sanity": null
+    },
+    {
+      "id": "memory_crystal",
+      "name": "记忆水晶",
+      "exclusive": "mushroom_snail_pot",
+      "hide": true,
+      "foodtype": "",
+      "health": null,
+      "hunger": null,
+      "sanity": null
+    },
+    {
+      "id": "crystal_bubble",
+      "name": "水晶气泡",
+      "exclusive": "mushroom_snail_pot",
+      "hide": true,
+      "foodtype": "",
+      "health": null,
+      "hunger": null,
+      "sanity": null
+    },
+    {
+      "id": "wish_coin",
+      "name": "祈愿牌",
+      "exclusive": "mushroom_snail_pot",
+      "hide": true,
+      "foodtype": "",
+      "health": null,
+      "hunger": null,
+      "sanity": null
+    },
+    {
+      "id": "star_fragment",
+      "name": "星之碎屑",
+      "exclusive": "mushroom_snail_pot",
+      "hide": true,
+      "foodtype": "",
+      "health": null,
+      "hunger": null,
+      "sanity": null
+    },
+    {
+      "id": "wolf_heart",
+      "name": "狼心",
+      "exclusive": "mushroom_snail_pot",
+      "hide": true,
+      "foodtype": "",
+      "health": null,
+      "hunger": null,
+      "sanity": null
+    },
+    {
+      "id": "osmanthus_wine",
+      "name": "桂花酒",
+      "exclusive": "mushroom_snail_pot",
+      "hide": true,
+      "foodtype": "",
+      "health": null,
+      "hunger": null,
+      "sanity": null
+    },
+    {
+      "id": "clover_feather",
+      "name": "四叶草鹤羽毛",
+      "exclusive": "mushroom_snail_pot",
+      "hide": true,
+      "foodtype": "",
+      "health": null,
+      "hunger": null,
+      "sanity": null
+    },
+    {
+      "id": "bird_feather",
+      "name": "翠羽鸟羽毛",
+      "exclusive": "mushroom_snail_pot",
+      "hide": true,
+      "foodtype": "",
+      "health": null,
+      "hunger": null,
+      "sanity": null
+    },
+    {
+      "id": "glow_mushroom",
+      "name": "发光蘑菇",
+      "exclusive": "mushroom_snail_pot",
+      "hide": true,
+      "foodtype": "",
+      "health": null,
+      "hunger": null,
+      "sanity": null
     }
   ]
 }

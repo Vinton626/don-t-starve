@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>料理篇</title>
 <link rel="stylesheet" href="../../css/common-tags.css?v=5">
-<link rel="stylesheet" href="../../css/foodfarm.css?v=49">
+<link rel="stylesheet" href="../../css/foodfarm.css?v=57">
 </head>
 <body class="cook-page">
   <aside class="mod-drawer" id="mod-drawer">
@@ -24,16 +24,31 @@
   <aside class="side-drawer calc-drawer" id="cook-calc-drawer">
     <div class="side-drawer-panel cook-calc-panel">
       <div class="cook-calc-desktop" id="cook-calc-desktop">
-        <div class="cook-picker-title">烹饪锅选择栏</div>
+        <div class="cook-picker-title" id="cook-picker-title">烹饪锅选择栏</div>
         <input type="search" class="side-search" id="cook-ing-search" placeholder="搜索基础食物" autocomplete="off">
+        <div class="cook-mod-filter" id="cook-mod-filter">
+          <button type="button" class="cook-mod-filter-toggle" id="cook-mod-filter-toggle" aria-expanded="true">模组筛选</button>
+          <div class="cook-mod-filter-body" id="cook-mod-filter-body"></div>
+        </div>
         <div class="cook-ing-list" id="cook-ing-list"></div>
       </div>
 
       <div class="cook-calc-mobile" id="cook-calc-mobile" hidden>
-        <div class="cook-mobile-title">烹饪锅</div>
+        <div class="cook-mobile-title" id="cook-mobile-title">烹饪锅</div>
         <div class="pot-switch pot-switch-wide" role="group" aria-label="锅类型">
           <button type="button" class="pot-switch-btn is-on" data-pot="normal" aria-pressed="true">普通锅</button>
           <button type="button" class="pot-switch-btn" data-pot="warly" aria-pressed="false">便携烹饪锅</button>
+          <div class="pot-cook-drop" hidden>
+            <button type="button" class="pot-cook-drop-btn" aria-haspopup="listbox" aria-expanded="false">烹饪锅 <span class="pot-mod-caret" aria-hidden="true">▾</span></button>
+            <div class="pot-cook-drop-menu" hidden role="listbox">
+              <button type="button" class="pot-mod-drop-item" data-pot="normal">普通锅</button>
+              <button type="button" class="pot-mod-drop-item" data-pot="warly">便携烹饪锅</button>
+            </div>
+          </div>
+          <div class="pot-mod-drop" hidden>
+            <button type="button" class="pot-mod-drop-btn" aria-haspopup="listbox" aria-expanded="false" aria-pressed="false">模组锅 <span class="pot-mod-caret" aria-hidden="true">▾</span></button>
+            <div class="pot-mod-drop-menu tag-text" hidden role="listbox"></div>
+          </div>
         </div>
         <div class="cook-result tag-text" id="cook-result-m">
           <div class="cook-result-empty">可能产生的料理将显示在这里</div>
@@ -53,10 +68,21 @@
 
   <section class="cook-pot-panel" id="cook-pot-panel" hidden>
     <div class="cook-pot-panel-head">
-      <div class="cook-pot-panel-title">烹饪锅</div>
+      <div class="cook-pot-panel-title" id="cook-pot-panel-title">烹饪锅</div>
       <div class="pot-switch" role="group" aria-label="锅类型">
         <button type="button" class="pot-switch-btn is-on" data-pot="normal" aria-pressed="true">普通锅</button>
         <button type="button" class="pot-switch-btn" data-pot="warly" aria-pressed="false">便携烹饪锅</button>
+        <div class="pot-cook-drop" hidden>
+          <button type="button" class="pot-cook-drop-btn" aria-haspopup="listbox" aria-expanded="false">烹饪锅 <span class="pot-mod-caret" aria-hidden="true">▾</span></button>
+          <div class="pot-cook-drop-menu" hidden role="listbox">
+            <button type="button" class="pot-mod-drop-item" data-pot="normal">普通锅</button>
+            <button type="button" class="pot-mod-drop-item" data-pot="warly">便携烹饪锅</button>
+          </div>
+        </div>
+        <div class="pot-mod-drop" hidden>
+          <button type="button" class="pot-mod-drop-btn" aria-haspopup="listbox" aria-expanded="false" aria-pressed="false">模组锅 <span class="pot-mod-caret" aria-hidden="true">▾</span></button>
+          <div class="pot-mod-drop-menu tag-text" hidden role="listbox"></div>
+        </div>
       </div>
     </div>
     <div class="cook-pot-panel-body">
@@ -137,6 +163,10 @@
         <button type="button" class="food-modal-close" data-close="pick-modal" aria-label="关闭">×</button>
       </div>
       <input type="search" class="side-search" id="pick-search" placeholder="搜索基础食物" autocomplete="off">
+      <div class="cook-mod-filter" id="pick-mod-filter">
+        <button type="button" class="cook-mod-filter-toggle" id="pick-mod-filter-toggle" aria-expanded="true">模组筛选</button>
+        <div class="cook-mod-filter-body" id="pick-mod-filter-body"></div>
+      </div>
       <div class="cook-possible-list" id="pick-list"></div>
     </div>
   </div>
@@ -149,11 +179,12 @@
     </div>
   </aside>
 
+  <canvas id="cook-fx-canvas" class="cook-fx-canvas" hidden aria-hidden="true"></canvas>
   <div id="notice-tip" class="notice-tip tag-text" hidden></div>
   <script>window.APP_ROOT = "../../";</script>
   <script src="../../js/common/tags.js?v=26"></script>
-  <script src="../../js/foodfarm/common.js?v=40"></script>
-  <script src="../../js/foodfarm/cook-calc.js?v=19"></script>
-  <script src="../../js/foodfarm/cook.js?v=29"></script>
+  <script src="../../js/foodfarm/common.js?v=45"></script>
+  <script src="../../js/foodfarm/cook-calc.js?v=26"></script>
+  <script src="../../js/foodfarm/cook.js?v=44"></script>
 </body>
 </html>

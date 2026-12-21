@@ -10,19 +10,26 @@
       "name": "荔只只物语",
       "tag": "litchichi_tale",
       "basic": "data/farmmings/mod/litchichi_tale/basic_food.json",
-      "advanced": "data/farmmings/mod/litchichi_tale/advanced_food.json"
+      "advanced": "data/farmmings/mod/litchichi_tale/advanced_food.json",
+      "pots": [
+        { "id": "catty_pot", "name": "猫猫锅", "hover": "荔只只模组专属锅，配方与普通烹饪锅完全一致，但是可以随身携带并部署烹饪", "able": false }
+      ]
     },
     {
       "name": "樱花林",
       "tag": "cherry_forest",
       "basic": "data/farmmings/mod/cherry_forest/basic_food.json",
-      "advanced": "data/farmmings/mod/cherry_forest/advanced_food.json"
+      "advanced": "data/farmmings/mod/cherry_forest/advanced_food.json",
+      "pots": []
     },
     {
-      "name": "万物之书",
+      "name": "万物书",
       "tag": "book_of_all",
       "basic": "data/farmmings/mod/book_of_all/basic_food.json",
-      "advanced": "data/farmmings/mod/book_of_all/advanced_food.json"
+      "advanced": "data/farmmings/mod/book_of_all/advanced_food.json",
+      "pots": [
+        { "id": "mushroom_snail_pot", "name": "蘑菇蜗牛埚", "hover": "万物书模组专属炼药台，完全独立配方", "able": true, "group": "mushroom_snail_pot" }
+      ]
     }
   ]
 }

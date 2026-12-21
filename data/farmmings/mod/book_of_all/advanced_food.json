@@ -1,7 +1,624 @@
 {
   "items": [
     {
-        
+      "id": "yaoyao_milk_cake",
+      "name": "瑶瑶奶悉蛋糕",
+      "foodtype": "goodies",
+      "health": 52,
+      "hunger": 52,
+      "sanity": 52,
+      "spoilDays": 52,
+      "cookSeconds": 52,
+      "priority": 52,
+      "requires": [],
+      "must": [
+        {
+          "name": "识之昙花",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "name": "昙花蝴蝶翅膀",
+          "op": "=",
+          "value": 2
+        },
+        {
+          "name": "勇者玫瑰",
+          "op": "=",
+          "value": 1
+        }
+      ],
+      "limit": [],
+      "effect": "食用时角色会送出生日祝福"
+    },
+    {
+      "id": "honey_meat_tower",
+      "name": "蜜汁肉肉塔",
+      "foodtype": "goodies",
+      "health": 66,
+      "hunger": 666,
+      "sanity": 66,
+      "spoilDays": 30,
+      "cookSeconds": 10,
+      "priority": 66,
+      "requires": [],
+      "must": [
+        {
+          "name": "<烤>大肉",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "name": "<烤>高脚鸟蛋",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "name": "<烤>土豆",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "name": "<烤>象鼻",
+          "op": "=",
+          "value": 1
+        }
+      ],
+      "limit": [],
+      "effect": "食用后<b>160秒</b>内<hunger>饥饿值</hunger>不会自然下降，再次食用仅刷新持续时间"
+    },
+    {
+      "id": "sakura_croissant_roll",
+      "name": "樱花可颂卷",
+      "foodtype": "goodies",
+      "health": 3,
+      "hunger": 58,
+      "sanity": 3,
+      "spoilDays": 20,
+      "cookSeconds": 15,
+      "priority": 66,
+      "requires": [
+        {
+          "degree": "egg",
+          "op": ">=",
+          "value": 0
+        }
+      ],
+      "must": [
+        {
+          "name": "樱花瓣",
+          "op": "=",
+          "value": 3
+        }
+      ],
+      "limit": [],
+      "effect": "无特殊效果"
+    },
+    {
+      "id": "hugging_little_fairy_roll",
+      "name" :"抱抱小仙卷",
+      "foodtype": "goodies",
+      "health": 20,
+      "hunger": 180,
+      "sanity": 30,
+      "spoilDays": 20,
+      "cookSeconds": 20,
+      "priority": 66,
+      "requires": [],
+      "must": [
+        {
+          "name": "小仙肉",
+          "op": "=",
+          "value": 3
+        },
+        {
+          "name": "绯露莓",
+          "op": "=",
+          "value": 1
+        }
+      ],
+      "limit": [],
+      "effect": "无特殊效果"
+    },
+    {
+      "id": "rose_tea",
+      "name": "玫瑰花语茶",
+      "foodtype": "goodies",
+      "health": 60,
+      "hunger": 5,
+      "sanity": 5,
+      "spoilDays": 20,
+      "cookSeconds": 15,
+      "priority": 66,
+      "requires": [],
+      "must": [
+        {
+          "name": "勇者玫瑰",
+          "op": "=",
+          "value": 3
+        },
+        {
+          "name": "冰",
+          "op": "=",
+          "value": 1
+        }
+      ],
+      "limit": [],
+      "effect": "无特殊效果"
+    },
+    {
+      "id": "apple_snow_mountain_ice_cream",
+      "name": "苹果雪山圣代",
+      "foodtype": "goodies",
+      "health": 5,
+      "hunger": 5,
+      "sanity": 66,
+      "spoilDays": 20,
+      "cookSeconds": 15,
+      "priority": 66,
+      "requires": [],
+      "must": [
+        {
+          "name": "<烤>幻想苹果",
+          "op": "=",
+          "value": 3
+        },
+        {
+          "name": "冰",
+          "op": "=",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "berry_rabbit_ice_cream",
+      "name": "莓果兔兔冻",
+      "foodtype": "goodies",
+      "health": 0,
+      "hunger": 75,
+      "sanity": 75,
+      "spoilDays": 20,
+      "cookSeconds": 30,
+      "priority": 66,
+      "requires": [],
+      "must": [
+        {
+          "name": "绯露莓",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "name": "<烤>幻想小桃",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "name": "蜂蜜",
+          "op": "=",
+          "value": 1
+        }
+      ],
+      "limit": [],
+      "effect": "无特殊效果"
+    },
+    {
+      "id": "garden_story_cake",
+      "name": "花园物语蛋糕",
+      "foodtype": "goodies",
+      "health": 5,
+      "hunger": 80,
+      "sanity": 30,
+      "spoilDays": 20,
+      "cookSeconds": 20,
+      "priority": 66,
+      "requires": [
+        {
+          "degree": "sweetener",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "must": [
+        {
+          "name": "幻想小桃",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "name": "樱花瓣",
+          "op": "=",
+          "value": 2
+        }
+      ],
+      "limit": [],
+      "effect": "无特殊效果"
+    },
+    {
+      "id": "peach_pudding_rabbit",
+      "name": "蜜桃布丁兔",
+      "foodtype": "goodies",
+      "health": 5,
+      "hunger": 5,
+      "sanity": 5,
+      "spoilDays": 20,
+      "cookSeconds": 25,
+      "priority": 66,
+      "requires": [],
+      "must": [
+        {
+          "name": "<烤>幻想小桃",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "name": "<烤>幻想苹果",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "name": "<烤>幻想土豆",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "name": "樱花瓣",
+          "op": "=",
+          "value": 1
+        }
+      ],
+      "limit": [],
+      "effect": "无特殊效果"
+    },
+    {
+      "id": "potato_fantasy_pie",
+      "name": "土豆奇幻派",
+      "foodtype": "goodies",
+      "health": 20,
+      "hunger": 100,
+      "sanity": 20,
+      "spoilDays": 20,
+      "cookSeconds": 20,
+      "priority": 66,
+      "requires": [],
+      "must": [
+        {
+          "name": "<烤>幻想土豆",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "name": "<烤>幻想苹果",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "name": "樱花瓣",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "name": "梨花瓣",
+          "op": "=",
+          "value": 1
+        }
+      ],
+      "limit": [],
+      "effect": "无特殊效果"
+    },
+    {
+      "id": "peach_rabbit_coconut_mousse",
+      "name": "桃兔花椰慕斯",
+      "foodtype": "goodies",
+      "health": 5,
+      "hunger": 80,
+      "sanity": 50,
+      "spoilDays": 20,
+      "cookSeconds": 15,
+      "priority": 66,
+      "requires": [],
+      "must": [
+        {
+          "name": "绯露莓",
+          "op": "=",
+          "value": 2
+        },
+        {
+          "name": "椰子肉",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "name": "<烤>幻想小桃",
+          "op": "=",
+          "value": 1
+        }
+      ],
+      "limit": [],
+      "effect": "无特殊效果"
+    },
+    {
+      "id": "rainbow_rabbit_milk_shake", 
+      "name": "彩虹兔兔奶昔",
+      "foodtype": "goodies",
+      "health": 10,
+      "hunger": 10,
+      "sanity": 100,
+      "spoilDays": 10,
+      "cookSeconds": 20,
+      "priority": 66,
+      "requires": [],
+      "must": [
+        {
+          "name": "<烤>幻想小桃",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "name": "冰",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "name": "樱花瓣",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "name": "梨花瓣",
+          "op": "=",
+          "value": 1
+        }
+      ],
+      "limit": [],
+      "effect": "无特殊效果"
+    },
+    {
+      "id": "flower_forest_roll",
+      "name": "花境森林卷",
+      "foodtype": "goodies",
+      "health": 50,
+      "hunger": 50,
+      "sanity": 50,
+      "spoilDays": 20,
+      "cookSeconds": 10,
+      "priority": 66,
+      "requires": [],
+      "must": [
+        {
+          "name": "<烤>幻想苹果",
+          "op": "=",
+          "value": 2
+        },
+        {
+          "name": "勇者玫瑰",
+          "op": "=",
+          "value": 2
+        }
+      ],
+      "limit": [],
+      "effect": "无特殊效果"
+    },
+    {
+      "id": "flower_rabbit_colorful_cake",
+      "name": "花兔彩绮蛋糕",
+      "foodtype": "goodies",
+      "health": 100,
+      "hunger": 200,
+      "sanity": 20,
+      "spoilDays": 20,
+      "cookSeconds": 60,
+      "priority": 66,
+      "requires": [
+        {
+          "degree": "diary",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "must": [
+        {
+          "name": "<烤>幻想小桃",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "name": "<烤>幻想苹果",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "name": "樱花瓣",
+          "op": "=",
+          "value": 1
+        }
+      ],
+      "limit": [],
+      "effect": "无特殊效果"
+    },
+    {
+      "id": "story_end",
+      "name": "故事结尾",
+      "foodtype": "goodies",
+      "noPot": true,
+      "health": 40,
+      "hunger": 40,
+      "sanity": 40,
+      "spoilDays": 7,
+      "effect": "无特殊效果"
+    },
+    {
+      "id": "courage_oath",
+      "name": "勇气之誓",
+      "exclusive": "mushroom_snail_pot",
+      "source": "将击败<somebody>拾荒疯猪</somebody>掉落的<something>冒险家笔记</something>给予<somebody>翠羽鸟</somebody>可获得；学习<something>森林小窝</something>给予的知识点后酿造",
+      "must": [
+        {
+          "name": "绯露莓",
+          "op": "=",
+          "value": 1,
+          "real": 10
+        },
+        {
+          "name": "勇者玫瑰",
+          "op": "=",
+          "value": 1,
+          "real": 10
+        },
+        {
+          "name": "荧光苔藓",
+          "op": "=",
+          "value": 1,
+          "real": 10
+        },
+        {
+          "name": "幻想土豆",
+          "op": "=",
+          "value": 1,
+          "real": 10
+        }
+      ],
+      "effect": "喝下后<b>1天</b>内拥有<damage>攻击</damage>翻倍与<b>0.5%</b>的吸血能力"
+    },
+    {
+      "id": "knowledge_of_the_veil",
+      "name": "知识之纱",
+      "exclusive": "mushroom_snail_pot",
+      "source": "学习<something>森林小窝</something>给予的知识点后酿造",
+      "must": [
+        {
+          "name": "记忆水晶",
+          "op": "=",
+          "value": 1,
+          "real": 10
+        },
+        {
+          "name": "识之昙花",
+          "op": "=",
+          "value": 1,
+          "real": 6
+        },
+        {
+          "name": "昙花蝴蝶翅膀",
+          "op": "=",
+          "value": 1,
+          "real": 6
+        },
+        {
+          "name": "水晶气泡",
+          "op": "=",
+          "value": 1,
+          "real": 1
+        }
+      ],
+      "effect": "喝下后<b>1天</b>内拥有制作<something>书籍</something>、<something>书架</something>与阅读<something>书籍</something>的能力且阅读<character>薇克巴顿</character>的<something>园艺学简编版</something>或<something>园艺学扩展版</something>都能强制使作物巨大化"
+    },
+    {
+      "id": "wish_letter",
+      "name": "愿望之笺",
+      "exclusive": "mushroom_snail_pot",
+      "source": "将击败<somebody>蚁狮</somebody>掉落的<something>冒险家笔记</something>给予<somebody>翠羽鸟</somebody>可获得；学习<something>森林小窝</something>给予的知识点后酿造",
+      "must": [
+        {
+          "name": "星之碎屑",
+          "op": "=",
+          "value": 1,
+          "real": 20
+        },
+        {
+          "name": "祈愿牌",
+          "op": "=",
+          "value": 1,
+          "real": 20
+        },
+        {
+          "name": "幻想苹果",
+          "op": "=",
+          "value": 1,
+          "real": 10
+        },
+        {
+          "name": "狼心",
+          "op": "=",
+          "value": 1,
+          "real": 2
+        }
+      ],
+      "effect": "喝下后会解锁全科技(仅<character>沃姆伍德</character>冒险家科技的自身扣<health>生命值</health>制作<something>活木</something>配方不解锁)，消耗材料制作某一物品后效果结束并人物死亡。如果所需材料不够，药效<b>3分钟</b>后消失，科技关闭"
+    },
+    {
+      "id": "lucky_words",
+      "name": "幸运之语",
+      "exclusive": "mushroom_snail_pot",
+      "source": "将击败<somebody>恐怖之眼</somebody>掉落的<something>冒险家笔记</something>给予<somebody>翠羽鸟</somebody>可获得；学习<something>森林小窝</something>给予的知识点后酿造",
+      "must": [
+        {
+          "name": "四叶草鹤羽毛",
+          "op": "=",
+          "value": 1,
+          "real": 2
+        },
+        {
+          "name": "桂花酒",
+          "op": "=",
+          "value": 1,
+          "real": 10
+        },
+        {
+          "name": "薰衣草花穗",
+          "op": "=",
+          "value": 1,
+          "real": 10
+        },
+        {
+          "name": "翠羽鸟羽毛",
+          "op": "=",
+          "value": 1,
+          "real": 1
+        }
+      ],
+      "effect": "饮用后随机抽取<b>1个</b>好运buff。具体效果如下：<details><summary>好运相伴buff一览</summary><table><tr><th>buff概率</th><th>buff效果</th><th>持续时间</th></tr><tr><td><b>3.06%</b></td><td>每次<warn>亲自击杀</warn>生物，可无视概率获得该生物的所有掉落物</td><td><b>8分钟<b></td></tr><tr><td><b>3.06%</b></td><td>制作消耗减半</td><td><b>1分钟</b></td></tr><tr><td><b>3.06</b></td><td>击败双倍掉落</td><td><b>8分钟</b></td></tr><tr><td><b>3.06%</b></td><td>每次<damage>攻击</damage>有<b>1%</b>的概率<warn>一击必杀</warn></td><td><b>8分钟</b></td></tr><tr><td>43.88%</td><td>采集收获翻倍</td><td><b>8分钟</b></td></tr><tr><td>43.88%</td><td>食物双倍恢复</td><td><b>8分钟</b></td></tr></table></details>"
+    },
+    {
+      "id": "peach_flower_oath",
+      "name": "桃花之约",
+      "exclusive": "mushroom_snail_pot",
+      "source": "将击败<somebody>麋鹿鹅</somebody>掉落的<something>冒险家笔记</something>给予<somebody>翠羽鸟</somebody>可获得；<warn>无需学习知识点</warn>",
+      "must": [
+        {
+          "name": "幻想小桃",
+          "op": "=",
+          "value": 1,
+          "real": 2
+        },
+        {
+          "name": "樱花瓣",
+          "op": "=",
+          "value": 1,
+          "real": 2
+        },
+        {
+          "name": "梨花瓣",
+          "op": "=",
+          "value": 1,
+          "real": 2
+        },
+        {
+          "name": "发光蘑菇",
+          "op": "=",
+          "value": 1,
+          "real": 2
+        }
+      ],
+      "effect": "喝下后可以缓慢恢复<health>生命值</health>，每秒回复<b>1点</b>，持续<b>60秒</b>；可以给予跟随的生物饮用，跟随生物饮用后立即回复<b>100点</b><health>生命值</health>，并在之后<b>60秒</b>内每秒恢复<b>2点</b><health>生命值</health>"
+    },
+    {
+      "id": "failure_potion",
+      "name": "失败药剂",
+      "exclusive": "mushroom_snail_pot",
+      "fallback": true,
+      "source": "未学习配方或未按已学习药方做出来的失败品",
+      "must": [],
+      "effect": "使用后玩家会腹泻，<b>每3秒</b>扣除<b>1点</b><health>生命值</health>并产生一个<something>粪肥</something>，持续<b>1分钟</b>，如果玩家死亡，药效直接消失"
     }
   ]
 }

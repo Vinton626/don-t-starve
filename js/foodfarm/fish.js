@@ -82,9 +82,9 @@ function fishDetailHTML(fish) {
   // events 可以写 notice / b / something 等标签：走 effectHTML 的白名单转义，不整段 esc
   if (events.length) appear.push(events.map(e => Foodfarm.effectHTML(e)).join("、"));
   return [
-    `<p>来源：${esc(Foodfarm.originLabel(fish))}</p>`,
+    `<p>归属：${esc(Foodfarm.originLabel(fish))}</p>`,
     `<p>类别：${esc(Foodfarm.fishWaterLabel(fish))}</p>`,
-    fish.source ? `<p>产出：${esc(fish.source)}</p>` : "",
+    Foodfarm.sourceDetailHTML(fish),
     areasText ? `<p>区域：${esc(areasText)}</p>` : "",
     drops != null ? `<p>掉落：${Foodfarm.effectHTML(drops)}</p>` : "",
     appear.length ? `<p>出现：${appear.join("；")}</p>` : "",

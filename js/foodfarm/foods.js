@@ -416,13 +416,14 @@ function openFoodModal(food, form) {
     const drops = Foodfarm.dropsDisplay(view);
     const typeHtml = Foodfarm.foodTypeHTML(view);
     meta.innerHTML =
-      `<span class="meta-short">来源：${Foodfarm.escapeHTML(Foodfarm.originLabel(view))}</span>` +
+      `<span class="meta-short">归属：${Foodfarm.escapeHTML(Foodfarm.originLabel(view))}</span>` +
       // 没有 foodtype（不可直接食用）时这一步整行不写
       (typeHtml ? `<span class="meta-short">类型：${typeHtml}</span>` : "") +
       `<span class="meta-short">形态：${Foodfarm.escapeHTML(formLabel(mode))}</span>` +
       (Foodfarm.spoilLabel(view.spoilDays)
         ? `<span class="meta-short">保质期：<b>${Foodfarm.escapeHTML(Foodfarm.spoilLabel(view.spoilDays))}</b></span>`
         : "") +
+      Foodfarm.sourceDetailHTML(view, true) +
       (fx ? `<div class="meta-long tag-text food-effect">效果：${fx}</div>` : "") +
       (drops != null ? `<span class="meta-long">掉落：${Foodfarm.effectHTML(drops)}</span>` : "");
   }

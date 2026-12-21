@@ -35,10 +35,25 @@
     return Number.isFinite(n) ? n : 0;
   }
 
+  function isPendingValue(v) {
+    return String(v == null ? "" : v).trim() === "【待确定】";
+  }
+
   function vec(src) {
     const out = {};
     NUTRIENTS.forEach(key => { out[key] = num(src && src[key]); });
     return out;
+  }
+
+  function pendingNutrients(src) {
+    const out = {};
+    let any = false;
+    NUTRIENTS.forEach(key => {
+      const pending = isPendingValue(src && src[key]);
+      out[key] = pending;
+      if (pending) any = true;
+    });
+    return { map: out, any };
   }
 
   /** plantEntries() 的条目 → 计算用作物；没有肥料数据返回 null */
@@ -50,13 +65,25 @@
     // 新格式：{ formula, compost, manure }，负=消耗、正=产出
     // 旧格式兼容：{ consume, produce }
     let delta;
+    let fertPending;
     if (fert.consume != null || fert.produce != null) {
+      const consumePending = pendingNutrients(fert.consume);
+      const producePending = pendingNutrients(fert.produce);
       const consume = vec(fert.consume);
       const produce = vec(fert.produce);
       delta = {};
-      NUTRIENTS.forEach(key => { delta[key] = produce[key] - consume[key]; });
+      fertPending = {};
+      NUTRIENTS.forEach(key => {
+        fertPending[key] = consumePending.map[key] || producePending.map[key];
+        delta[key] = fertPending[key] ? 0 : produce[key] - consume[key];
+      });
     } else {
+      const pending = pendingNutrients(fert);
+      fertPending = pending.map;
       delta = vec(fert);
+      NUTRIENTS.forEach(key => {
+        if (fertPending[key]) delta[key] = 0;
+      });
     }
     const consume = {};
     const produce = {};
@@ -65,13 +92,17 @@
       produce[key] = delta[key] > 0 ? delta[key] : 0;
     });
     const waterRaw = seed.water;
-    const water = waterRaw == null || waterRaw === "" ? null : num(waterRaw);
+    const waterPending = isPendingValue(waterRaw);
+    const water = waterRaw == null || waterRaw === "" || waterPending ? null : num(waterRaw);
     return {
       id: String(food.id || seed.id || food.name || ""),
       name: String(food.name || food.id || ""),
       consume,
       produce,
       delta,
+      fertPending,
+      fertUnknown: NUTRIENTS.some(key => fertPending[key]),
+      waterPending,
       /** 耗水/阶段；仅展示，不参与配比 */
       water: water == null || !Number.isFinite(water) ? null : water
     };
@@ -601,6 +632,7 @@
     FAMILY,
     nutrientName,
     nutrientFloors,
+    isPendingValue,
     cropFromEntry,
     groupByDelta,
     solve,

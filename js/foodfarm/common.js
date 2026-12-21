@@ -90,12 +90,20 @@ function escapeHTML(text) {
     .replace(/"/g, "&quot;");
 }
 
-/** spoilDays：数字是天数；字符串「永久」表示不会腐烂。空值不展示。 */
+/** 写不上的字段固定占位，页面原样显示，不追加「天」「%」等单位 */
+const PENDING_VALUE = "【待确定】";
+
+function isPendingValue(value) {
+  return String(value == null ? "" : value).trim() === PENDING_VALUE;
+}
+
+/** spoilDays：数字是天数；「永久」不腐烂；【待确定】原样显示。空值不展示。 */
 function spoilLabel(value) {
   if (value == null || value === "") return "";
   const text = String(value).trim();
   if (!text) return "";
-  if (text === "永久") return "永久";
+  if (text === "永久" || isPendingValue(text)) return text;
+  if (!Number.isFinite(Number(text))) return text;
   return text + " 天";
 }
 
@@ -469,6 +477,55 @@ function modKey(mod) {
   return mod && mod.tag != null ? String(mod.tag) : "";
 }
 
+/** 锅的生产能力分组：不写 / pot / normal → 普通锅；warly → 便携锅；其它 id → 独立配方组 */
+function normalizePotGroup(raw) {
+  const group = String(raw == null ? "" : raw).trim();
+  if (!group || group === "normal" || group === "pot") return "pot";
+  return group;
+}
+
+/**
+ * 当前已开启模组的烹饪锅清单。
+ * 每项：{ id, name, hover, able, group, origin, originName }
+ * able 缺省 / true 可选；false 只展示 hover，下拉不可点。
+ * group 缺省为普通锅能力。
+ */
+function enabledModPots() {
+  const out = [];
+  const seen = new Set(["normal", "warly"]);
+  modList().forEach(mod => {
+    const tag = modKey(mod);
+    if (!DATA.enabledTags.includes(tag)) return;
+    const list = Array.isArray(mod && mod.pots) ? mod.pots : [];
+    list.forEach(raw => {
+      if (!raw || typeof raw !== "object") return;
+      const id = String(raw.id || "").trim();
+      if (!id || seen.has(id)) return;
+      seen.add(id);
+      const name = String(raw.name || id).trim() || id;
+      const hover = raw.hover == null ? "" : String(raw.hover);
+      const able = raw.able !== false;
+      const group = normalizePotGroup(raw.group);
+      out.push({
+        id,
+        name,
+        hover,
+        able,
+        group,
+        origin: tag,
+        originName: (mod && mod.name) || tag || "原版"
+      });
+    });
+  });
+  return out;
+}
+
+function findModPot(id) {
+  const key = String(id || "").trim();
+  if (!key) return null;
+  return enabledModPots().find(p => p.id === key) || null;
+}
+
 function isVanilla(entry) {
   return !entry || entry.origin == null || String(entry.origin).trim() === "";
 }
@@ -478,6 +535,48 @@ function originLabel(entry) {
   const tag = String(entry.origin || "").trim();
   const hit = modList().find(mod => modKey(mod) === tag);
   return (hit && hit.name) || tag;
+}
+
+/** 按 id 找食物本体、烤/晾形态或内嵌种子 */
+function findCatalogById(id, preferOrigin) {
+  const hit = findFoodById(id, preferOrigin);
+  if (hit) return hit;
+  const key = String(id || "").trim();
+  if (!key) return null;
+  const matches = [];
+  foodItems().forEach(item => {
+    itemIdentityScopes(item).forEach(scope => {
+      if (!scope) return;
+      const sid = scope.id != null ? String(scope.id).trim() : "";
+      const base = scope.baseId != null ? String(scope.baseId).trim() : "";
+      if (sid === key || base === key) matches.push({ item, scope });
+    });
+  });
+  if (!matches.length) return null;
+  if (preferOrigin != null) {
+    const pref = matches.find(row => String(row.item.origin || "") === String(preferOrigin));
+    if (pref) return pref.scope;
+  }
+  const vanilla = matches.find(row => !String(row.item.origin || "").trim());
+  return (vanilla || matches[0]).scope;
+}
+
+/** 条目 source：获取/产出说明。整段是已知 id 时显示对应名字，其余按正文标签渲染。 */
+function sourceHTML(entry) {
+  const raw = entry && entry.source != null ? String(entry.source).trim() : "";
+  if (!raw) return "";
+  if (/^[A-Za-z0-9_]+$/.test(raw)) {
+    const hit = findCatalogById(raw, entry.origin);
+    if (hit) return escapeHTML(hit.name || hit.id || raw);
+  }
+  return effectHTML(raw);
+}
+
+function sourceDetailHTML(entry, asSpan) {
+  const html = sourceHTML(entry);
+  if (!html) return "";
+  if (asSpan) return `<span class="meta-long tag-text food-source">来源：${html}</span>`;
+  return `<p class="tag-text food-source">来源：${html}</p>`;
 }
 
 function originKeyOf(entry) {
@@ -1371,6 +1470,8 @@ window.Foodfarm = {
   $,
   asset,
   escapeHTML,
+  PENDING_VALUE,
+  isPendingValue,
   spoilLabel,
   foodItems,
   cookItems,
@@ -1402,6 +1503,9 @@ window.Foodfarm = {
   fishChanceText,
   fishDropLabel,
   modList,
+  enabledModPots,
+  findModPot,
+  normalizePotGroup,
   plantEntries,
   findFoodById,
   resolveSeed,
@@ -1409,6 +1513,8 @@ window.Foodfarm = {
   isVanilla,
   originLabel,
   originKeyOf,
+  sourceHTML,
+  sourceDetailHTML,
   groupItemsByOrigin,
   originSectionsHTML,
   bindOriginSections,

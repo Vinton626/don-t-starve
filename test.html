@@ -2,38 +2,295 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<title>Page</title>
+<title>药剂 / 火源 转场效果</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #111;
+    font-family: system-ui, sans-serif;
+  }
+
+  .stage {
+    width: min(920px, 94vw);
+    height: 240px;
+    display: flex;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 10px 40px rgba(0,0,0,.6);
+    position: relative;
+    background: #1a1a1a;
+  }
+
+  .side {
+    width: 120px;
+    flex: 0 0 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #222;
+    border-right: 1px solid #333;
+    z-index: 5;
+  }
+
+  button {
+    padding: 12px 16px;
+    font-size: 15px;
+    font-weight: 700;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    color: #fff;
+    background: linear-gradient(135deg, #7b2ff7, #f107a3);
+    box-shadow: 0 4px 16px rgba(123,47,247,.5);
+    transition: transform .15s;
+  }
+  button:active { transform: scale(.95); }
+
+  .viewport {
+    position: relative;
+    flex: 1;
+    overflow: hidden;
+    background: #0b0b0f;
+  }
+
+  .page {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 150px;
+    font-weight: 900;
+    letter-spacing: 12px;
+    opacity: 0;
+    transform: translateY(100%);
+    transition: transform .7s cubic-bezier(.22,1,.36,1), opacity .5s;
+    will-change: transform;
+    pointer-events: none;
+  }
+
+  .page.active {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .page.leaving {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+
+  /* 药剂页面 */
+  .page.potion {
+    background:
+      radial-gradient(circle at 50% 20%, rgba(190,120,255,.35), transparent 60%),
+      linear-gradient(180deg, #1b0b2e, #2d0f4a 60%, #12061f);
+    color: #d9a7ff;
+    text-shadow:
+      0 0 20px #b266ff,
+      0 0 50px #7b2ff7,
+      0 0 90px #4b0082;
+  }
+
+  /* 火源页面 */
+  .page.fire {
+    background:
+      radial-gradient(circle at 50% 100%, rgba(255,180,0,.4), transparent 65%),
+      linear-gradient(180deg, #2b0a00, #4a1200 60%, #1a0500);
+    color: #ffcf7a;
+    text-shadow:
+      0 0 20px #ffb300,
+      0 0 50px #ff6a00,
+      0 0 90px #ff2d00;
+  }
+
+  /* 粒子层 */
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 4;
+  }
+</style>
 </head>
 <body>
-    <p>将作物种子种植在农田地块或沃姆伍德在任意可种植地块上种植得到作物</p>
-    <p>普通种子产生随机的农作物或杂草</p>
-    <p>每种农作物都有<notice text="种子、萌芽、小、中、已长成、巨大、腐烂、腐烂巨大">8个生长阶段</notice>，其中前<b>4个</b>阶段的农作物在生长到下一阶段时，都会依照环境条件产生压力数值，压力值决定了作物长成后采收的产出，具体如下：</p>
-    <table>
-        <tr>
-            <th>阶段</th>
-            <th>压力值</th>
-            <th>产出</th>
-        </tr>
-        <tr>
-            <td>巨大</td>
-            <td><b>0-1</b></td>
-            <td>巨大作物×1</td>
-        </tr>
-        <tr>
-            <td rowspan="3">已长成</td>
-            <td><b>0-6</b></td>
-            <td>对应作物×1、对应种子×2</td>
-        </tr>
-        <tr>
-            <td><b>7-11</b></td>
-            <td>对应作物×1、对应种子×1</td>
-        </tr>
-        <tr>
-            <td><b>≥12</b></td>
-            <td>对应作物×1</td>
-        </tr>
-    </table>
-    <p>当土壤水分不为<b>0</b>时，农作物不会发生自燃</p>
-    <p>当半径<b>1.5</b>个地皮范围内有<b>15</b>个及以上的成熟农作物且玩家在其<b>3.75</b>个地皮范围内时，会产生果蝇王</p>
+
+<div class="stage">
+  <div class="side">
+    <button id="toggleBtn">切换</button>
+  </div>
+  <div class="viewport" id="viewport">
+    <div class="page potion active" id="pagePotion">药剂</div>
+    <div class="page fire" id="pageFire">火源</div>
+    <canvas id="fxCanvas"></canvas>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('fxCanvas');
+const ctx = canvas.getContext('2d');
+const viewport = document.getElementById('viewport');
+const pagePotion = document.getElementById('pagePotion');
+const pageFire = document.getElementById('pageFire');
+const toggleBtn = document.getElementById('toggleBtn');
+
+let W = 0, H = 0;
+function resize() {
+  const r = viewport.getBoundingClientRect();
+  W = canvas.width = r.width;
+  H = canvas.height = r.height;
+}
+resize();
+window.addEventListener('resize', resize);
+
+let current = 'potion'; // potion | fire
+let particles = [];
+let mode = 'potion';
+let transitionBoost = 0;
+
+function rand(a, b) { return a + Math.random() * (b - a); }
+
+function spawnPotionBubble() {
+  const r = rand(6, 26);
+  particles.push({
+    type: 'potion',
+    x: rand(0, W),
+    y: H + r,
+    vx: rand(-0.3, 0.3),
+    vy: rand(-1.2, -2.8) - transitionBoost * 2,
+    r,
+    life: 1,
+    decay: rand(0.004, 0.009),
+    wobble: rand(0, Math.PI * 2),
+    wobbleSpeed: rand(0.01, 0.04)
+  });
+}
+
+function spawnFireParticle() {
+  const r = rand(4, 16);
+  particles.push({
+    type: 'fire',
+    x: rand(0, W),
+    y: H + rand(0, 20),
+    vx: rand(-0.6, 0.6),
+    vy: rand(-1.6, -4.2) - transitionBoost * 3,
+    r,
+    life: 1,
+    decay: rand(0.012, 0.03),
+    wobble: rand(0, Math.PI * 2),
+    wobbleSpeed: rand(0.03, 0.08)
+  });
+}
+
+function drawPotion(p) {
+  const g = ctx.createRadialGradient(p.x - p.r * 0.3, p.y - p.r * 0.3, p.r * 0.1, p.x, p.y, p.r);
+  g.addColorStop(0, `rgba(240,210,255,${0.95 * p.life})`);
+  g.addColorStop(0.35, `rgba(190,110,255,${0.85 * p.life})`);
+  g.addColorStop(0.75, `rgba(120,40,220,${0.55 * p.life})`);
+  g.addColorStop(1, `rgba(60,10,120,0)`);
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = `rgba(230,190,255,${0.55 * p.life})`;
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.arc(p.x, p.y, p.r * 0.85, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.fillStyle = `rgba(255,255,255,${0.5 * p.life})`;
+  ctx.beginPath();
+  ctx.arc(p.x - p.r * 0.35, p.y - p.r * 0.35, p.r * 0.18, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawFire(p) {
+  const g = ctx.createRadialGradient(p.x, p.y + p.r * 0.3, p.r * 0.1, p.x, p.y, p.r);
+  g.addColorStop(0, `rgba(255,255,220,${0.95 * p.life})`);
+  g.addColorStop(0.3, `rgba(255,210,80,${0.85 * p.life})`);
+  g.addColorStop(0.65, `rgba(255,110,0,${0.55 * p.life})`);
+  g.addColorStop(1, `rgba(180,20,0,0)`);
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function loop() {
+  ctx.clearRect(0, 0, W, H);
+
+  // 生成粒子
+  const spawnCount = mode === 'potion' ? 2 : 6;
+  for (let i = 0; i < spawnCount; i++) {
+    if (mode === 'potion') spawnPotionBubble();
+    else spawnFireParticle();
+  }
+
+  ctx.globalCompositeOperation = mode === 'potion' ? 'source-over' : 'lighter';
+
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.wobble += p.wobbleSpeed;
+    p.x += p.vx + Math.sin(p.wobble) * 0.4;
+    p.y += p.vy;
+    p.vy *= 0.995;
+    p.life -= p.decay;
+
+    if (p.life <= 0 || p.y < -p.r * 2) {
+      particles.splice(i, 1);
+      continue;
+    }
+
+    if (p.type === 'potion') drawPotion(p);
+    else drawFire(p);
+  }
+
+  ctx.globalCompositeOperation = 'source-over';
+  if (transitionBoost > 0) transitionBoost *= 0.94;
+  requestAnimationFrame(loop);
+}
+loop();
+
+function switchPage() {
+  transitionBoost = 1;
+
+  if (current === 'potion') {
+    // 毒泡泡 -> 药剂转场：药剂页从下往上进入
+    pagePotion.classList.remove('active');
+    pagePotion.classList.add('leaving');
+    setTimeout(() => {
+      pagePotion.classList.remove('leaving');
+    }, 750);
+
+    pageFire.classList.remove('leaving');
+    pageFire.classList.add('active');
+    mode = 'fire';
+    current = 'fire';
+    toggleBtn.textContent = '切回药剂';
+  } else {
+    // 火焰 -> 火源转场：火源页离开，药剂页从下往上进入
+    pageFire.classList.remove('active');
+    pageFire.classList.add('leaving');
+    setTimeout(() => {
+      pageFire.classList.remove('leaving');
+    }, 750);
+
+    pagePotion.classList.remove('leaving');
+    pagePotion.classList.add('active');
+    mode = 'potion';
+    current = 'potion';
+    toggleBtn.textContent = '切换';
+  }
+}
+
+toggleBtn.addEventListener('click', switchPage);
+</script>
 </body>
 </html>

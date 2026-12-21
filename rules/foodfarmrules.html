@@ -62,7 +62,7 @@
 <p><manure>粪肥</manure> 的颜色是 #d4925a，与 brown 相同。标签 <code>&lt;manure&gt;</code>，数据键 <code>manure</code>。沃姆伍德写法：&lt;brown&gt;粪肥&lt;/brown&gt;。</p>
 <p><compost>堆肥</compost> 的颜色是 #c5c5c5，与 grey 相同。标签 <code>&lt;compost&gt;</code>，数据键 <code>compost</code>。沃姆伍德写法：&lt;grey&gt;堆肥&lt;/grey&gt;。</p>
 <p><formula>催长剂</formula> 的颜色是 #b3e5ff，与 lightblue 相同。标签 <code>&lt;formula&gt;</code>，数据键 <code>formula</code>。沃姆伍德写法：&lt;lightblue&gt;催长剂&lt;/lightblue&gt;。</p>
-<p>种子 <code>fertilizer</code> 直接写每阶段三肥净值，键是 manure / compost / formula：负数=消耗，正数=产出，0 可省略或写 0。例如土豆：<code>{"formula":-4,"compost":2,"manure":2}</code>。</p>
+<p>种子 <code>fertilizer</code> 直接写每阶段三肥净值，键是 manure / compost / formula：负数=消耗，正数=产出，0 可省略或写 0。例如土豆：<code>{"formula":-4,"compost":2,"manure":2}</code>。写不上的项固定写 <code>"【待确定】"</code>，页面原样显示，不参与配比计算。</p>
 
 <h2>三肥圆圈 + 耗水/阶段</h2>
 <p>种植篇卡片与种子弹窗用四维圆圈：前三个是每阶段三肥净值（产出 − 消耗），第四个是耗水/阶段。悬停写「催长剂/阶段」「堆肥/阶段」「粪肥/阶段」。写法同 commonrules 的 <code>state</code>。</p>
@@ -126,9 +126,10 @@
 "only": ["晶樱桃", "石榴"]</code></pre>
 <p>上例表示灵魂帽只能用晶樱桃与石榴，2+2、1+3、3+1 都行，混进任何第三种食材就不成立。注意这里 <code>must</code> 要用 <code>&gt;=</code> 而不是 <code>=</code>：<code>=</code> 表示该食材<strong>正好</strong> N 格，会让「多放一个晶樱桃」失败。不写 <code>only</code> 时其余格子可自由填，这是默认行为。</p>
 <p><code>number</code>：一次烹饪产出的个数。省略或 <code>1</code> 不额外展示；彩虹糖豆等写 <code>"number": 3</code>，详情显示「产出：3 个」。</p>
-<p>料理的 <code>cookSeconds</code>、<code>priority</code> 还没定稿时写 <code>"待补充"</code>。详情只显示「待补充」：烹饪时间后面不加「秒」。判定时这个优先级按 0 和其他料理比较。<code>must</code> 的 <code>op</code> 按原样显示，<code>"="</code> 表示该食材格数必须正好等于 <code>value</code>。<code>must.name</code> 前面可以写 <code>&lt;烤&gt;</code>、<code>&lt;晾&gt;</code>，对应这条食物的 <code>cooked.id</code>、<code>dried.id</code>。生的名字本身也算。只写 <code>&lt;烤&gt;大肉</code> 是生和烤两种；<code>&lt;烤&gt;&lt;晾&gt;大肉</code> 是生、烤、晾三种。两种食材都能用时，把它们放进 <code>or</code>：<code>{"or":[{"name":"黄油","op":"&gt;=","value":1},{"name":"蜂蜜","op":"&gt;=","value":1}]}</code>，满足其中一条即可。若两项都允许烤、但不能全烤（鳄梨酱：仙人掌肉 + 石果），<code>must</code> 只写两条 <code>&lt;烤&gt;…</code>，再加碟级字段 <code>"atLeastOneRaw": ["仙人掌肉","石果"]</code>：名单里至少有一种是生的；这不是再占一格必用，其余两格仍可随便填。锅里有烤或晾的食物，格子右上角可以切换形态，晾在烤左边。沃利专属料理写字符串字段 <code>"exclusive": "warly"</code>。卡片详情提示「大厨特色菜，需要使用便携烹饪锅烹饪，实际烹饪时间会由于锅属性减少20%」；烹饪锅最终结果里出现这道菜时也显示这句。同一配方还匹配到任何其他料理（不论优先级高低）时，在中间再加一句「普通烹饪锅只会做出其他料理」，时间那句仍在文案末尾。</p>
+<p>料理的 <code>cookSeconds</code>、<code>priority</code> 还没定稿时写 <code>"待补充"</code>。详情只显示「待补充」：烹饪时间后面不加「秒」。判定时这个优先级按 0 和其他料理比较。<code>must</code> 的 <code>op</code> 按原样显示，<code>"="</code> 表示该食材格数必须正好等于 <code>value</code>。展示数量时优先用 <code>real</code>，没有 <code>real</code> 才显示 <code>value</code>；匹配、举例和补格仍按 <code>value</code> 计格。保底料理写 <code>"fallback": true</code>，满 4 格且没有其它料理匹配时才产出，不进「可能产生的食物 / 药剂」。<code>must.name</code> 前面可以写 <code>&lt;烤&gt;</code>、<code>&lt;晾&gt;</code>，对应这条食物的 <code>cooked.id</code>、<code>dried.id</code>。生的名字本身也算。只写 <code>&lt;烤&gt;大肉</code> 是生和烤两种；<code>&lt;烤&gt;&lt;晾&gt;大肉</code> 是生、烤、晾三种。两种食材都能用时，把它们放进 <code>or</code>：<code>{"or":[{"name":"黄油","op":"&gt;=","value":1},{"name":"蜂蜜","op":"&gt;=","value":1}]}</code>，满足其中一条即可。若两项都允许烤、但不能全烤（鳄梨酱：仙人掌肉 + 石果），<code>must</code> 只写两条 <code>&lt;烤&gt;…</code>，再加碟级字段 <code>"atLeastOneRaw": ["仙人掌肉","石果"]</code>：名单里至少有一种是生的；这不是再占一格必用，其余两格仍可随便填。锅里有烤或晾的食物，格子右上角可以切换形态，晾在烤左边。不能通过烹饪锅合成、只在图鉴展示的料理写 <code>"noPot": true</code>，锅判定、举例和「可能产生的食物」都会跳过它。沃利专属料理写字符串字段 <code>"exclusive": "warly"</code>。卡片详情提示「大厨特色菜，需要使用便携烹饪锅烹饪，实际烹饪时间会由于锅属性减少20%」；烹饪锅最终结果里出现这道菜时也显示这句。同一配方还匹配到任何其他料理（不论优先级高低）时，在中间再加一句「普通烹饪锅只会做出其他料理」，时间那句仍在文案末尾。</p>
 
 <h2>基础食物字段</h2>
+<p>写不上的数值或季节，固定写 <code>【待确定】</code>。页面原样显示，不追加「天」「秒」「%」。三肥写成【待确定】的植株仍出现在种植图鉴，但不能拿去配比。</p>
 <p><code>fish</code>：鱼类标识。写 <code>true</code>（或字符串 <code>"fish"</code>）时进入钓鱼指南。鱼类仍写在 <code>basic_food.json</code> 里。多数海鱼写 <code>hide: true</code>，普通食物图鉴不显示；池塘/苔藓池塘里的鱼可当普通食物写三维，不写 <code>hide</code> 就会出现在食物图鉴，也可同时出现在钓鱼指南。钓鱼指南不展示生命/饥饿/理智三维，只看区域、掉落、季节/活动与重量。</p>
 <p><code>fishing</code>：钓鱼信息对象，可选。常用键：</p>
 <ul>
@@ -139,7 +140,9 @@
   <li><code>weight</code>：<code>{"min":最轻,"max":最重}</code>。也可直接写 <code>weightMin</code> / <code>weightMax</code>。</li>
   <li><code>note</code>：补充说明，可选。</li>
 </ul>
-<p>由海草产生的鱼：写在条目的 <code>source</code>（例如 <code>"source": "海草"</code>），不要塞进季节/活动。季节/活动只写真正的出现时段；<code>source</code> 表示从哪里产出。条目不必写 <code>origin</code>：归属由 <code>mod_config.json</code> 的路径与 <code>tag</code> 在加载时注入。若多个模组出现相同 <code>id</code> / <code>name</code>，加载后会给<strong>模组</strong>条目自动消歧：id 前加 <code>tag_</code>，名字前加「模组名·」（如 <code>cherry_forest_cherry</code> / <code>樱花林·樱桃</code>）。原版保持原样。模组若与原版<strong>同 id</strong>（如烤种子 <code>seeds_cooked</code>），视为指向原版，不加前缀。同一模组内共用的名字也不改。料理 <code>must</code> 仍可写短名，判定时按该料理所属模组优先对应。</p>
+<p><code>source</code>：来源说明，基础食物、种子、植株、料理、鱼都可以写。植株从种子获得时，植株的 <code>source</code> 写对应种子 <code>id</code>。详情里显示「来源：…」，可用与 <code>effect</code> 相同的正文标签。整段若是已知食物/种子 <code>id</code>（如 <code>carrot_seeds</code>），页面显示对应名字。种植详情里植株来源显示种子，种子自己的获取说明显示为「种子来源」。由海草产生的鱼也写在 <code>source</code>（例如 <code>"source": "海草"</code>），不要塞进季节/活动。季节/活动只写真正的出现时段；<code>source</code> 表示从哪里产出。条目不必写 <code>origin</code>：归属由 <code>mod_config.json</code> 的路径与 <code>tag</code> 在加载时注入。若多个模组出现相同 <code>id</code> / <code>name</code>，加载后会给<strong>模组</strong>条目自动消歧：id 前加 <code>tag_</code>，名字前加「模组名·」（如 <code>cherry_forest_cherry</code> / <code>樱花林·樱桃</code>）。原版保持原样。模组若与原版<strong>同 id</strong>（如烤种子 <code>seeds_cooked</code>），视为指向原版，不加前缀。同一模组内共用的名字也不改。料理 <code>must</code> 仍可写短名，判定时按该料理所属模组优先对应。</p>
+<p>基础食物可写字符串字段 <code>exclusive</code>，表示这是对应独立埚的原料，值与该埚的 <code>group</code> 相同。没写 <code>degrees</code> 的食物仍不能进普通烹饪埚；写了 <code>exclusive</code> 后可以进入 <code>group</code> 相同的独立埚。已经写了 <code>degrees</code> 的药剂原料仍可进普通烹饪埚。</p>
+<p>模组若有单独烹饪锅，在 <code>mod_config.json</code> 该模组下写 <code>pots</code> 数组。每项是带 <code>id</code> 的对象：<code>{"id":"example_pot","name":"示例锅","hover":"说明","able":true,"group":"pot"}</code>。<code>hover</code> 有内容时，下拉项和选中后的按钮用 notice 悬停框显示。<code>able</code> 为 <code>false</code> 时该项不可点（锅和普通锅一样、只多说明），仍可悬停看 hover。省略 <code>able</code> 视为可选。<code>group</code> 标明这口锅的生产能力：不写或 <code>"pot"</code> 按普通烹饪锅；<code>"warly"</code> 按便携烹饪锅（普通料理 + <code>exclusive: "warly"</code>）；写成某个 id（如 <code>"mushroom_snail_pot"</code>）则只出 <code>exclusive</code> 等于该 id 的料理。独立锅的料理在 <code>advanced_food.json</code> 写对应 <code>exclusive</code>。蘑菇蜗牛埚的 <code>group</code> 是 <code>mushroom_snail_pot</code>，只出同名 exclusive 的药剂，失败药剂写 <code>"fallback": true</code>。开启对应模组后，料理页在原版「普通锅 / 便携烹饪锅」右侧出现「模组锅」下拉；关掉模组后下拉消失，若当前选的是该模组锅则回到普通锅。原版两种锅仍用按钮，不写进 <code>pots</code>。选中蘑菇蜗牛埚后，标题改为「蘑菇蜗牛埚」，左侧改为「蘑菇蜗牛埚选择栏」，「可能产生的食物」改为「可能产生的药剂」，不再显示「暂无烹饪度」；右上角「普通锅 / 便携烹饪锅」收入下拉，按钮文字为「烹饪锅」。放入没有对应 <code>exclusive</code> 的物品时提示「该物品非任何药剂原料，会直接制作出失败药剂。请使用万物书相关物品尝试」。切入蜗牛埚时紫色药水从下往上盖住左侧选择栏和右侧操作栏，切回烹饪锅时换成橙红火焰；手机端覆盖整块烹饪操作区。<code>prefers-reduced-motion</code> 时跳过粒子，直接切换。搜索框下有模组筛选，可展开或收回，默认展开，点某个模组后只显示该来源的食物；普通烹饪埚和蜗牛埚选择栏都有，手机选材弹窗同样有。</p>
 <p><code>drops</code>：通用掉落，写在条目顶层。普通食物（如鼹鼠）、鱼类、之后的怪物篇都用同一套。推荐数组；也可以写单个对象。每项可以是字符串，或 <code>{"name":"小肉","chance":1}</code> / <code>{"name":"小鱼块×1","chance":0.7}</code> / <code>{"id":"...","name":"...","chance":0.25}</code>。</p>
 <p><strong>数量直接写在 <code>name</code> 里</strong>（如「小鱼块×1」「大肉×2」），不再写 <code>value</code> / <code>count</code>——这两个字段已不生效，写了也不会再追加 ×N。<code>chance</code> 为 0–1 时按百分比显示，大于 1 时当百分数，字符串原样显示。未写该字段：页面不显示掉落行；显式 <code>"drops": null</code>：显示「无掉落物」。鱼类若只写在 <code>fishing.drops</code> 里也认；新数据优先写顶层 <code>drops</code>。</p>
 <p><strong><code>basic</code> 与重量档位</strong>：鱼这类按体重分档的掉落，在掉落项里写 <code>"basic": {"weight": "min" | "max"}</code>。此时页面会按鱼的重量区间算出具体克数显示在概率后面，例如口水鱼「小鱼块×1（70%，31.15–43.79）」。</p>
@@ -171,13 +174,13 @@
 <h2>种子字段</h2>
 <p><code>seed.foodtype</code>（及 <code>foodtype2</code>…）：种子自身的食用类型，常见 <code>seeds</code>。写法同普通食物。</p>
 <p><code>seed.spoilDays</code>：种子保质期（天）。没有就省略。</p>
-<p><code>seed.hate_season</code>：不喜欢的季节数组，取值 <code>spring</code> / <code>summer</code> / <code>autumn</code> / <code>winter</code>。不在数组里的季节都算合适。没有就写 <code>[]</code>。</p>
-<p><code>seed.water</code>：耗水/阶段，百分比数值（如 <code>0.75</code> = 0.75%）。种植卡片第四维展示时带 <code>%</code>；不参与配比。没有可省略。</p>
+<p><code>seed.hate_season</code>：不喜欢的季节数组，取值 <code>spring</code> / <code>summer</code> / <code>autumn</code> / <code>winter</code>。不在数组里的季节都算合适。没有就写 <code>[]</code>。写不上时写 <code>["【待确定】"]</code>，详情显示「不喜季节：【待确定】」。</p>
+<p><code>seed.water</code>：耗水/阶段，百分比数值（如 <code>0.75</code> = 0.75%）。种植卡片第四维展示时带 <code>%</code>；不参与配比。没有可省略。写不上时写 <code>"【待确定】"</code>，页面显示【待确定】，不加 %。</p>
 <p><code>seed.desc</code>：简短描述，可用正文标签；没有就写空字符串。</p>
 <p><code>seed</code> 可以写成完整对象，也可以写成另一条食物的 id，多种植株共用同一颗种子时用 id。例如必忘我和后面的杂草都写 <code>"seed": "seeds"</code>，种子本体只写一次，并带上它自己的 <code>cooked</code>、<code>degrees</code>。每株不一样的肥、水、季节不要写进种子，写在植株的 <code>grow</code> 里，种植篇会叠到这颗种子上。</p>
 <p>原版作物种子烤熟后都是同一份烤种子：写与 <code>seeds.cooked</code> 相同的对象即可，<code>id</code> 为 <code>seeds_cooked</code>，名字「烤种子」。嵌在植株里的种子也会出现在普通食物图鉴，按名字或 id 搜索。同一种子只出现一张卡片。</p>
 
 <h2>料理详情里的配方举例</h2>
-<p>不枚举全部可行组合（组合数会爆炸）。详情底部「可实现举例」每次随机给出至多两条不同的 4 格配方。必用原料按名字放入；每种度要求在不触犯 limit 的食材里随机挑选，有纯单度食材时优先用纯单度。需求和必用都满足以后，剩下的空格从所有不在 limit 里的纯单度食材中再随机配。凑满后用烹饪判定校验，只有真正会做出这道菜的配方才展示。举例下面有「随机生成其他」，点一次会再随机两条，并避开当前正在显示的配方。烹饪锅里点「可能制作的料理」也是随机补空格：已有食材保留，必用和度要求在符合条件的食材里随机挑；这些都满足后，再随机选一种不在 limit 里、优先锅里还没有的度，把剩下的空格补上。料理数据不必再写 <code>random</code>。</p>
+<p>不枚举全部可行组合（组合数会爆炸）。详情底部「可实现举例」每次随机给出至多两条不同的 4 格配方。必用原料按名字放入；每种度要求在不触犯 limit 的食材里随机挑选，有纯单度食材时优先用纯单度。需求和必用都满足以后，剩下的空格从所有不在 limit 里的纯单度食材中再随机配。凑满后用烹饪判定校验，只有真正会做出这道菜的配方才展示。举例下面有「随机生成其他」，点一次会再随机两条，并避开当前正在显示的配方。烹饪锅里点「可能制作的料理」也是随机补空格：已有食材保留，必用和度要求在符合条件的食材里随机挑；这些都满足后，再随机选一种不在 limit 里、优先锅里还没有的度，把剩下的空格补上。料理数据不必再写 <code>random</code>。「可能产生的食物」按模组分栏，标题可下拉收起，组内仍按优先级排列。列表异步计算：按原版→模组处理，每个来源内部再按批追加显示；未满锅时先合并 limit 预览，覆盖比对仍对照完整名单。新分栏从左侧拉伸入场。搜索可在加载中进行，已有结果下面显示「正在搜索」。点料理入锅后立即打断尚未完成的匹配。</p>
 </body>
 </html>

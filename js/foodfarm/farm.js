@@ -34,10 +34,28 @@ const RATIO_MODES = [
 
 const esc = text => Foodfarm.escapeHTML(text == null ? "" : String(text));
 
+function pendingText() {
+  return (Foodfarm && Foodfarm.PENDING_VALUE) || "【待确定】";
+}
+
+function isPendingValue(value) {
+  return typeof Foodfarm.isPendingValue === "function"
+    ? Foodfarm.isPendingValue(value)
+    : String(value == null ? "" : value).trim() === pendingText();
+}
+
 function signed(n) {
   const v = Number(n) || 0;
   if (v > 0) return "+" + v;
   return String(v);
+}
+
+function pendingValueHTML() {
+  return `<b class="is-pending">${esc(pendingText())}</b>`;
+}
+
+function fertKeyPending(crop, key) {
+  return !!(crop && crop.fertPending && crop.fertPending[key]);
 }
 
 function fertStatesHTML(values) {
@@ -48,15 +66,33 @@ function fertStatesHTML(values) {
   })));
 }
 
+function cropFertStatesHTML(crop) {
+  if (!window.CommonTags || !crop) return "";
+  return CommonTags.statesHTML(FarmCalc.NUTRIENTS.map(key => ({
+    kind: key,
+    valueHTML: fertKeyPending(crop, key)
+      ? pendingValueHTML()
+      : "<b>" + esc(signed(crop.delta && crop.delta[key])) + "</b>"
+  })));
+}
+
 /** 种植卡片/种子详情：三肥净值 + 耗水/阶段（第四维，不进配比） */
 function plantStatesHTML(crop) {
   if (!window.CommonTags || !crop) return "";
   const items = FarmCalc.NUTRIENTS.map(key => ({
     kind: key,
     label: FarmCalc.nutrientName(key) + "/阶段",
-    valueHTML: "<b>" + esc(signed(crop.delta && crop.delta[key])) + "</b>"
+    valueHTML: fertKeyPending(crop, key)
+      ? pendingValueHTML()
+      : "<b>" + esc(signed(crop.delta && crop.delta[key])) + "</b>"
   }));
-  if (crop.water != null) {
+  if (crop.waterPending) {
+    items.push({
+      kind: "water",
+      label: "耗水/阶段",
+      valueHTML: pendingValueHTML()
+    });
+  } else if (crop.water != null) {
     items.push({
       kind: "water",
       label: "耗水/阶段",
@@ -70,19 +106,41 @@ function fertTag(key) {
   return `<${key}>${esc(FarmCalc.nutrientName(key))}</${key}>`;
 }
 
-function hateSeasons(entry) {
+function hateSeasonRaw(entry) {
   const raw = entry && entry.seed && entry.seed.hate_season;
-  return new Set((Array.isArray(raw) ? raw : []).map(String));
+  return Array.isArray(raw) ? raw.map(String) : [];
+}
+
+function hateSeasonsPending(entry) {
+  return hateSeasonRaw(entry).some(isPendingValue);
+}
+
+function hateSeasons(entry) {
+  return new Set(hateSeasonRaw(entry).filter(key => !isPendingValue(key)));
 }
 
 function seasonText(keys) {
   return SEASONS.filter(s => keys.has(s.key)).map(s => s.name).join("、");
 }
 
+function hateSeasonLabel(entry) {
+  if (hateSeasonsPending(entry)) return pendingText();
+  const hate = hateSeasons(entry);
+  return hate.size ? seasonText(hate) : "无";
+}
+
 /**
  * n 株共同适合季节 = 四季减去各株 hate_season 的并集。
  * 没有共同季节时返回空数组。
  */
+function cropsHavePendingSeason(crops) {
+  return (crops || []).some(crop => {
+    if (!crop) return false;
+    const entry = farm.entryById.get(crop.id) || farm.entryById.get(String(crop.id || ""));
+    return hateSeasonsPending(entry);
+  });
+}
+
 function commonFitSeasonKeys(crops) {
   const hate = new Set();
   (crops || []).forEach(crop => {
@@ -95,6 +153,9 @@ function commonFitSeasonKeys(crops) {
 
 function commonFitSeasonHTML(crops) {
   if (!farm.considerSeason) return "";
+  if (cropsHavePendingSeason(crops)) {
+    return `<div class="plan-seasons">共同适合：${esc(pendingText())}</div>`;
+  }
   const keys = commonFitSeasonKeys(crops);
   if (!keys.length) return "";
   return `<div class="plan-seasons">共同适合：${esc(seasonText(new Set(keys)))}</div>`;
@@ -102,11 +163,15 @@ function commonFitSeasonHTML(crops) {
 
 /** 勾选「考虑季节」时：无共同适合季节的方案不展示 */
 function planHasCommonSeason(plan, result) {
-  return commonFitSeasonKeys(cropsFromPlanParts(plan, result)).length > 0;
+  const crops = cropsFromPlanParts(plan, result);
+  if (cropsHavePendingSeason(crops)) return true;
+  return commonFitSeasonKeys(crops).length > 0;
 }
 
 function pairHasCommonSeason(mate) {
-  return commonFitSeasonKeys(cropsFromPair(mate)).length > 0;
+  const crops = cropsFromPair(mate);
+  if (cropsHavePendingSeason(crops)) return true;
+  return commonFitSeasonKeys(crops).length > 0;
 }
 
 function visiblePlanEntries(plans, result) {
@@ -158,10 +223,15 @@ function passesFilter(crop) {
   const entry = farm.entryById.get(crop.id);
   const hate = hateSeasons(entry);
   const f = farm.filter;
+  if ((f.fit.size || f.exclude.size) && hateSeasonsPending(entry)) return false;
   for (const s of f.fit) if (hate.has(s)) return false;
   for (const s of f.exclude) if (!hate.has(s)) return false;
-  for (const k of f.consume) if (!(crop.consume[k] > 0)) return false;
-  for (const k of f.produce) if (!(crop.produce[k] > 0)) return false;
+  for (const k of f.consume) {
+    if (fertKeyPending(crop, k) || !(crop.consume[k] > 0)) return false;
+  }
+  for (const k of f.produce) {
+    if (fertKeyPending(crop, k) || !(crop.produce[k] > 0)) return false;
+  }
   const q = String(farm.gridSearch || "").trim().toLowerCase();
   if (q) {
     const seed = entry && entry.seed;
@@ -262,23 +332,31 @@ function openSeedModal(id) {
   Foodfarm.bindContentTags(fertHost);
   Foodfarm.$("seed-modal-stats").innerHTML = Foodfarm.foodStatesHTML(seed);
 
-  const hate = hateSeasons(entry);
   const usage = FarmCalc.NUTRIENTS.map(k => {
+    if (fertKeyPending(crop, k)) return fertTag(k) + " " + esc(pendingText());
     const parts = [];
     if (crop.consume[k]) parts.push("每阶段消耗 <b>" + esc(crop.consume[k]) + "</b>");
     if (crop.produce[k]) parts.push("每阶段产出 <b>" + esc(crop.produce[k]) + "</b>");
     return parts.length ? fertTag(k) + " " + parts.join("，") : "";
   }).filter(Boolean).join("；");
+  const waterLine = crop.waterPending
+    ? `<p>耗水/阶段：<b>${esc(pendingText())}</b></p>`
+    : (crop.water != null ? `<p>耗水/阶段：<b>${esc(crop.water)}%</b></p>` : "");
   const lines = [
     seed.name ? `<p>种子：${esc(seed.name)}</p>` : "",
-    `<p>来源：${esc(Foodfarm.originLabel(entry.food))}</p>`,
+    `<p>归属：${esc(Foodfarm.originLabel(entry.food))}</p>`,
+    Foodfarm.sourceDetailHTML(entry.food),
+    (() => {
+      const html = Foodfarm.sourceHTML(seed);
+      return html ? `<p class="tag-text food-source">种子来源：${html}</p>` : "";
+    })(),
     Foodfarm.foodTypeText(seed) ? `<p>类型：${Foodfarm.foodTypeHTML(seed)}</p>` : "",
     Foodfarm.spoilLabel(seed.spoilDays)
       ? `<p>保质期：<b>${esc(Foodfarm.spoilLabel(seed.spoilDays))}</b></p>`
       : "",
     usage ? `<p>${usage}</p>` : "",
-    crop.water != null ? `<p>耗水/阶段：<b>${esc(crop.water)}%</b></p>` : "",
-    `<p>不喜季节：${hate.size ? esc(seasonText(hate)) : "无"}</p>`,
+    waterLine,
+    `<p>不喜季节：${esc(hateSeasonLabel(entry))}</p>`,
     seed.desc ? `<p>${seed.desc}</p>` : ""
   ];
   const desc = Foodfarm.$("seed-modal-desc");
@@ -715,24 +793,45 @@ function scheduleCalc() {
   });
 }
 
+function calcReadyCrops() {
+  return farm.crops.filter(crop => crop && !crop.fertUnknown);
+}
+
+function pendingFertPicks() {
+  return farm.picks
+    .map(p => farm.cropById.get(p.id))
+    .filter(crop => crop && crop.fertUnknown);
+}
+
 function computeResult() {
   if (!farm.picks.length) return null;
+  const pending = pendingFertPicks();
+  if (pending.length) {
+    return {
+      mode: farm.ratioMode === "1-1" ? "1-1" : farm.ratioMode,
+      ok: false,
+      pendingFert: true,
+      focus: farm.cropById.get(farm.picks[0].id),
+      message: pending.map(c => c.name).join("、") + " 的肥料净值还是" + pendingText() + "，暂不能配比"
+    };
+  }
   const focus = farm.cropById.get(farm.picks[0].id);
+  const pool = calcReadyCrops();
   const opts = { limit: PLAN_ROWS_LIMIT, allowDeficit: allowDeficitOptions() };
-  if (farm.ratioMode === "1-1") return FarmCalc.solvePair(focus, farm.crops, opts);
+  if (farm.ratioMode === "1-1") return FarmCalc.solvePair(focus, pool, opts);
   if (farm.ratioMode === "3-3-3") {
     return FarmCalc.solveTriple(
       farm.picks.map(p => ({
         crop: farm.cropById.get(p.id),
         count: p.count >= 6 ? 6 : 3
       })),
-      farm.crops,
+      pool,
       opts
     );
   }
   return FarmCalc.solveFill(
     farm.picks.map(p => ({ crop: farm.cropById.get(p.id), count: p.count })),
-    farm.crops,
+    pool,
     opts
   );
 }
@@ -803,9 +902,17 @@ function renderResult() {
     return;
   }
 
+  if (r.pendingFert) {
+    netHost.innerHTML = r.focus ? cropFertStatesHTML(r.focus) : "";
+    body.innerHTML = modeNoteHTML() + `<p class="calc-warn"><warn>${esc(r.message)}</warn></p>`;
+    Foodfarm.bindContentTags(netHost);
+    Foodfarm.bindContentTags(body);
+    return;
+  }
+
   if (r.mode === "1-1") {
     netHost.innerHTML =
-      fertStatesHTML(r.focus && r.focus.delta) +
+      cropFertStatesHTML(r.focus) +
       `<div class="calc-net-note">${esc(r.focus ? r.focus.name : "")} 的 1:1 互补种子</div>`;
     const mates = farm.considerSeason
       ? (r.mates || []).filter(pairHasCommonSeason)
@@ -884,6 +991,7 @@ function renderResult() {
 function memberRowsHTML(crops) {
   return crops.map(crop => {
     const cells = FarmCalc.NUTRIENTS.map(k => {
+      if (fertKeyPending(crop, k)) return `<td><b>${esc(pendingText())}</b></td>`;
       const c = crop.consume[k] ? `-${crop.consume[k]}` : "";
       const p = crop.produce[k] ? `+${crop.produce[k]}` : "";
       return `<td>${c || p ? `<b>${esc([c, p].filter(Boolean).join(" / "))}</b>` : "0"}</td>`;

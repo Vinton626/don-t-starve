@@ -196,9 +196,11 @@
   }
 
   let foodCatalog = [];
+  const mustIdCache = new Map();
 
   function useFoods(foods) {
     foodCatalog = Array.isArray(foods) ? foods : [];
+    mustIdCache.clear();
   }
 
   function parseFormTags(name) {
@@ -231,9 +233,15 @@
    * preferOrigin：料理所属模组；短名优先对同模组（消歧后的 baseName/baseId）食材。
    */
   function mustIdSet(needName, preferOrigin) {
+    const cacheKey = String(preferOrigin == null ? "" : preferOrigin) + "\0" + String(needName || "");
+    if (mustIdCache.has(cacheKey)) return mustIdCache.get(cacheKey);
     const spec = parseFormTags(needName);
     const ids = new Set();
-    if (!spec.base) return { spec, ids };
+    if (!spec.base) {
+      const empty = { spec, ids };
+      mustIdCache.set(cacheKey, empty);
+      return empty;
+    }
     const hits = [];
     foodCatalog.forEach(food => {
       if (!food) return;
@@ -263,7 +271,9 @@
         ids.add(String(food.dried.id).trim());
       }
     });
-    return { spec, ids };
+    const found = { spec, ids };
+    mustIdCache.set(cacheKey, found);
+    return found;
   }
 
   function nameCount(names, needName, preferOrigin) {
@@ -529,23 +539,66 @@
 
   /**
    * 锅类型。
-   * normal（普通烹饪锅）：不出现 exclusive 料理，含大厨特色菜材料时直接落到保底产出（潮湿黏糊）。
-   * warly（便携烹饪锅 / 大厨专用锅）：在普通料理基础上解锁 exclusive: "warly" 的料理。
+   * normal / pot（普通烹饪锅）：只出没有 exclusive 的料理。
+   * warly（便携烹饪锅）：普通料理 + exclusive: "warly"。
+   * 其它 group（如 mushroom_snail_pot）：只出 exclusive 等于该 group 的料理。
    */
   const POT = {
-    normal: { key: "normal", name: "普通烹饪锅", warly: false },
-    warly: { key: "warly", name: "便携烹饪锅", warly: true }
+    normal: { key: "normal", name: "普通烹饪锅", warly: false, group: "pot" },
+    warly: { key: "warly", name: "便携烹饪锅", warly: true, group: "warly" }
   };
 
-  /** 是否为沃利等「大厨专属」料理 */
+  /** 锅 id → 生产能力 group。模组锅由页面在切换模组/选锅时写入。 */
+  let potGroups = { normal: "pot", pot: "pot", warly: "warly" };
+
+  function normalizePotGroup(raw) {
+    const group = String(raw == null ? "" : raw).trim();
+    if (!group || group === "normal" || group === "pot") return "pot";
+    return group;
+  }
+
+  function setPotGroups(map) {
+    const next = { normal: "pot", pot: "pot", warly: "warly" };
+    if (map && typeof map === "object") {
+      Object.keys(map).forEach(key => {
+        const id = String(key || "").trim();
+        if (!id) return;
+        next[id] = normalizePotGroup(map[key]);
+      });
+    }
+    potGroups = next;
+  }
+
+  function cookGroupOf(pot) {
+    const key = String(pot == null ? "" : pot).trim();
+    if (!key || key === "normal" || key === "pot") return "pot";
+    if (key === "warly") return "warly";
+    if (potGroups[key]) return potGroups[key];
+    return "pot";
+  }
+
+  function exclusiveOf(dish) {
+    return String(dish && dish.exclusive != null ? dish.exclusive : "").trim();
+  }
+
+  /** 是否为带 exclusive 的专属料理（大厨菜或某口独立锅） */
   function isExclusiveDish(dish) {
-    return !!(dish && String(dish.exclusive || "").trim() === "warly");
+    return !!exclusiveOf(dish);
+  }
+
+  /** 不能通过烹饪锅合成、只用于图鉴展示 */
+  function isNoPotDish(dish) {
+    return !!(dish && dish.noPot === true);
   }
 
   /** 该料理能否在当前锅里出现 */
   function dishAllowedInPot(dish, pot) {
-    if (!isExclusiveDish(dish)) return true;
-    return !!(pot && POT[pot] && POT[pot].warly);
+    if (isNoPotDish(dish)) return false;
+    const exclusive = exclusiveOf(dish);
+    const group = cookGroupOf(pot);
+    if (group === "warly") return !exclusive || exclusive === "warly";
+    if (group === "pot") return !exclusive;
+    return exclusive === group;
   }
 
   /** 按锅类型过滤料理清单 */
@@ -606,6 +659,11 @@
     };
   }
 
+  /** 满锅落到保底时，可能产生列表不收录保底料理 */
+  function matchingWithoutFallback(matching) {
+    return (Array.isArray(matching) ? matching : []).filter(d => !isFallbackDish(d));
+  }
+
   /**
    * slots: 0–4 个 ingredientFromFood / 基础食物
    * dishes: advanced_food.items
@@ -619,7 +677,7 @@
    */
   function cook(slots, dishes, pot) {
     const agg = aggregate(slots);
-    // 普通锅先剔除大厨特色菜：配方只符合它们时，会自然落到保底产出（潮湿黏糊）
+    // 先按锅的 group 过滤：普通锅去掉专属菜；独立锅只留对应 exclusive
     const list = dishesForPot(dishes, pot);
     if (!agg.filled) {
       return {
@@ -659,21 +717,252 @@
     };
   }
 
+  function exceptListOf(entry) {
+    return limitExceptList(entry);
+  }
+
+  function mustNeedInfo(entry) {
+    if (typeof entry === "string") {
+      const key = entry.trim();
+      return key ? { key, min: 1 } : null;
+    }
+    if (!entry || typeof entry !== "object" || Array.isArray(entry.or)) return null;
+    const key = String(entry.name || entry.id || "").trim();
+    if (!key) return null;
+    const op = String(entry.op || ">=");
+    const value = entry.value == null ? 1 : num(entry.value);
+    if (op === ">=" || op === "==" || op === "=") return { key, min: Math.max(0, value) };
+    if (op === ">") return { key, min: Math.max(0, value) + 1 };
+    return null;
+  }
+
+  /** D 的这条 must 是否保证 H 的这条 must 计数 */
+  function mustNeedCovers(dKey, hKey) {
+    const d = parseFormTags(dKey);
+    const h = parseFormTags(hKey);
+    if (!d.base || d.base !== h.base) return false;
+    if (!h.cooked && !h.dried) return !d.cooked && !d.dried;
+    if (!d.cooked && !d.dried) return true;
+    if (h.cooked && d.cooked) return true;
+    if (h.dried && d.dried) return true;
+    return false;
+  }
+
+  function guaranteedMustCount(dish, needKey, agg) {
+    const preferOrigin = dish && dish.origin != null ? dish.origin : "";
+    let have = nameCount(agg && agg.names ? agg.names : {}, needKey, preferOrigin);
+    const must = Array.isArray(dish && dish.must) ? dish.must : [];
+    must.forEach(entry => {
+      if (entry && Array.isArray(entry.or)) {
+        const mins = entry.or.map(part => {
+          const info = mustNeedInfo(part);
+          return info && mustNeedCovers(info.key, needKey) ? info.min : 0;
+        });
+        if (mins.length && mins.every(n => n > 0)) have = Math.max(have, Math.min.apply(null, mins));
+        return;
+      }
+      const info = mustNeedInfo(entry);
+      if (info && mustNeedCovers(info.key, needKey)) have = Math.max(have, info.min);
+    });
+    return have;
+  }
+
+  function mustEntryGuaranteed(H, entry, D, agg) {
+    if (entry == null) return false;
+    if (entry && Array.isArray(entry.or)) {
+      return entry.or.some(part => mustEntryGuaranteed(H, part, D, agg));
+    }
+    const preferH = H && H.origin != null ? H.origin : "";
+    if (mustSatisfied(entry, agg && agg.names ? agg.names : {}, preferH)) return true;
+    const info = mustNeedInfo(entry);
+    if (!info) return false;
+    return guaranteedMustCount(D, info.key, agg) >= info.min;
+  }
+
+  function requireHasExcept(req) {
+    if (!req) return false;
+    if (Array.isArray(req.or)) return req.or.some(requireHasExcept);
+    return exceptListOf(req).length > 0;
+  }
+
+  function dishLimitsDegree(dish, degree) {
+    const limits = Array.isArray(dish && dish.limit) ? dish.limit : [];
+    return limits.some(entry => {
+      if (typeof entry === "string") return normalizeDegreeKey(entry) === degree;
+      if (!entry || typeof entry !== "object") return false;
+      return normalizeDegreeKey(entry.degree) === degree && !exceptListOf(entry).length;
+    });
+  }
+
+  function minFromRequire(req, degree) {
+    if (!req) return 0;
+    if (Array.isArray(req.or)) {
+      if (!req.or.length) return 0;
+      return Math.min.apply(null, req.or.map(part => minFromRequire(part, degree)));
+    }
+    if (normalizeDegreeKey(req.degree) !== degree) return 0;
+    const op = String(req.op || ">=");
+    const value = num(req.value);
+    if (op === ">=" || op === "==" || op === "=") return value;
+    if (op === ">") return value + 1e-9;
+    if (isUpperBoundOp(op)) return 1e-9;
+    return 0;
+  }
+
+  function maxFromRequire(req, degree) {
+    if (!req) return null;
+    if (Array.isArray(req.or)) {
+      const caps = req.or.map(part => maxFromRequire(part, degree)).filter(v => v != null);
+      return caps.length ? Math.max.apply(null, caps) : null;
+    }
+    if (normalizeDegreeKey(req.degree) !== degree) return null;
+    const op = String(req.op || ">=");
+    const value = num(req.value);
+    if (op === "<=") return value;
+    if (op === "<") return value - 1e-9;
+    if (op === "==" || op === "=") return value;
+    return null;
+  }
+
+  function guaranteedMinDegree(D, degree, agg) {
+    let min = num(agg && agg.tags ? agg.tags[degree] : 0);
+    (Array.isArray(D && D.requires) ? D.requires : []).forEach(req => {
+      min = Math.max(min, minFromRequire(req, degree));
+    });
+    return min;
+  }
+
+  function guaranteedMaxDegree(D, degree, agg) {
+    if (agg && agg.filled) return num(agg.tags ? agg.tags[degree] : 0);
+    let max = Infinity;
+    (Array.isArray(D && D.requires) ? D.requires : []).forEach(req => {
+      const cap = maxFromRequire(req, degree);
+      if (cap != null) max = Math.min(max, cap);
+    });
+    if (dishLimitsDegree(D, degree)) {
+      max = Math.min(max, num(agg && agg.tags ? agg.tags[degree] : 0));
+    }
+    return max;
+  }
+
+  function requireEntryGuaranteed(H, req, D, agg) {
+    if (!req) return false;
+    if (Array.isArray(req.or)) return req.or.some(part => requireEntryGuaranteed(H, part, D, agg));
+    if (req.degree == null) return false;
+    if (requireHasExcept(req) || (Array.isArray(D && D.requires) && D.requires.some(requireHasExcept))) {
+      return requireSatisfied(req, agg.tags, agg) && !isUpperBoundOp(req.op);
+    }
+    const key = normalizeDegreeKey(req.degree);
+    const op = String(req.op || ">=");
+    const value = num(req.value);
+    const min = guaranteedMinDegree(D, key, agg);
+    const max = guaranteedMaxDegree(D, key, agg);
+    if (op === ">=") return min >= value;
+    if (op === ">") return min > value;
+    if (op === "<=") return min > 0 && max <= value;
+    if (op === "<") return min > 0 && max < value;
+    if (op === "==" || op === "=") return min >= value && max <= value;
+    if (op === "!=") return max < value || min > value;
+    return false;
+  }
+
+  function limitTargetKey(entry) {
+    if (entry == null) return "";
+    if (typeof entry === "string") {
+      const s = entry.trim();
+      const deg = normalizeDegreeKey(s);
+      return deg && DEGREE_KEYS.indexOf(deg) >= 0 ? "deg:" + deg : "name:" + s;
+    }
+    if (typeof entry !== "object") return "";
+    const degree = normalizeDegreeKey(entry.degree);
+    if (degree) return "deg:" + degree;
+    const name = String(entry.name || entry.id || "").trim();
+    return name ? "name:" + name : "";
+  }
+
+  function limitCovers(dEntry, hEntry) {
+    const dKey = limitTargetKey(dEntry);
+    const hKey = limitTargetKey(hEntry);
+    if (!dKey || dKey !== hKey) return false;
+    const dExcept = typeof dEntry === "object" ? exceptListOf(dEntry) : [];
+    const hExcept = typeof hEntry === "object" ? exceptListOf(hEntry) : [];
+    return dExcept.every(name => hExcept.indexOf(name) >= 0);
+  }
+
+  function limitGuaranteed(H, D) {
+    const hLimits = Array.isArray(H && H.limit) ? H.limit : [];
+    const dLimits = Array.isArray(D && D.limit) ? D.limit : [];
+    return hLimits.every(hEntry => dLimits.some(dEntry => limitCovers(dEntry, hEntry)));
+  }
+
+  function onlyGuaranteed(H, D) {
+    const hOnly = onlyList(H);
+    if (!hOnly.length) return true;
+    const dOnly = onlyList(D);
+    if (!dOnly.length) return false;
+    if (dOnly.length !== hOnly.length) return false;
+    return hOnly.every(name => dOnly.indexOf(name) >= 0);
+  }
+
+  function rawGuaranteed(H, D, agg) {
+    const list = atLeastOneRawList(H);
+    if (!list.length) return true;
+    if (atLeastOneRawSatisfied(H, agg && agg.names ? agg.names : {})) return true;
+    if (atLeastOneRawList(D).some(name => list.indexOf(name) >= 0)) return true;
+    return list.some(name => guaranteedMustCount(D, name, agg) >= 1);
+  }
+
+  /** 当前锅下，D 一旦匹配是否必然让更高优先级的 H 也匹配 */
+  function dishMatchImplies(D, H, agg) {
+    if (!D || !H) return false;
+    if (priorityOf(H) <= priorityOf(D)) return false;
+    const must = Array.isArray(H.must) ? H.must : [];
+    if (must.some(entry => !mustEntryGuaranteed(H, entry, D, agg))) return false;
+    const requires = Array.isArray(H.requires) ? H.requires : [];
+    if (requires.some(req => !requireEntryGuaranteed(H, req, D, agg))) return false;
+    if (!limitGuaranteed(H, D)) return false;
+    if (!onlyGuaranteed(H, D)) return false;
+    if (!rawGuaranteed(H, D, agg)) return false;
+    return true;
+  }
+
+  /**
+   * 从预览名单拿掉「当前食材下只要匹配就必被更高优先级盖住」的料理。
+   * 推不出来就留下，避免误删还能单独出锅的菜。
+   */
+  function cullDominated(list, agg, against, ranked) {
+    const dishes = Array.isArray(list) ? list : [];
+    const pool = Array.isArray(against) && against.length ? against : dishes;
+    if (!dishes.length) return [];
+    const order = Array.isArray(ranked) && ranked.length
+      ? ranked
+      : pool.slice().sort((a, b) => priorityOf(b) - priorityOf(a));
+    return dishes.filter(D => {
+      const pri = priorityOf(D);
+      for (let i = 0; i < order.length; i++) {
+        const H = order[i];
+        if (priorityOf(H) <= pri) break;
+        if (dishMatchImplies(D, H, agg)) return false;
+      }
+      return true;
+    });
+  }
+
   /** 未满 4 格时：哪些料理「目前条件尚未被打破」，供预览（must/requires 已满足的部分 + 未踩 limit） */
-  function previewPossible(slots, dishes, pot) {
+  function previewPossible(slots, dishes, pot, options) {
     const agg = aggregate(slots);
     const list = dishesForPot(dishes, pot);
     const playable = list.filter(d => !isFallbackDish(d));
     if (!agg.count) return { aggregate: agg, dishes: playable.slice() };
     if (agg.filled) {
       const r = cook(slots, dishes, pot);
-      // 保底结果时列表里也只展示潮湿黏糊
-      return { aggregate: agg, dishes: r.matching };
+      // 保底料理（潮湿黏糊 / 失败药剂）不进「可能产生」列表
+      return { aggregate: agg, dishes: matchingWithoutFallback(r.matching) };
     }
 
     // 未满锅：limit 已踩中的排除；must/requires 只检查「已有量是否已超过失败」——
     // 宽松预览：当前 tags/names 不违反 limit，且已有 must 计数不超过需求失败的反向（即已放入的指名不冲突）
-    // 保底料理不进预览，避免每锅都挂着潮湿黏糊
+    // 保底料理不进预览，避免每锅都挂着潮湿黏糊或失败药剂
     const loose = playable.filter(dish => {
       const limits = Array.isArray(dish.limit) ? dish.limit : [];
       if (limits.some(entry => limitHits(entry, agg.names, agg.tags))) return false;
@@ -684,9 +973,10 @@
       if (requires.some(req => requirePreviewBroken(req, agg.tags))) return false;
       return true;
     });
+    const kept = options && options.skipDominate ? loose : cullDominated(loose, agg);
     return {
       aggregate: agg,
-      dishes: loose.slice().sort((a, b) => priorityOf(b) - priorityOf(a))
+      dishes: kept.slice().sort((a, b) => priorityOf(b) - priorityOf(a))
     };
   }
 
@@ -745,9 +1035,9 @@
     return String(dish.name || "").trim();
   }
 
-  function slotsMakeDish(slots, dish, allDishes) {
+  function slotsMakeDish(slots, dish, allDishes, pot) {
     const list = Array.isArray(allDishes) && allDishes.length ? allDishes : [dish];
-    const check = cook(slots, list);
+    const check = cook(slots, list, pot);
     if (!check.ok) return false;
     return check.candidates.some(d => dishIdOf(d) === dishIdOf(dish));
   }
@@ -1109,6 +1399,7 @@
   }
 
   function exampleRecipes(dish, foods, allDishes, options) {
+    if (isNoPotDish(dish)) return { recipes: [], note: "该料理不能通过烹饪锅合成", fresh: 0 };
     const note = "以下为随机举例，不是全部可行配方。";
     const pool = (Array.isArray(foods) ? foods : []).map(ingredientFromFood).filter(Boolean);
     if (!pool.length) return { recipes: [], note: "没有基础食物数据", fresh: 0 };
@@ -1119,13 +1410,14 @@
       Object.keys(exclude).forEach(key => { if (exclude[key]) blocked[key] = true; });
     }
 
+    const pot = options && options.pot;
     function gather(skip, limit) {
       const found = [];
       const seen = Object.assign({}, skip);
       for (let i = 0; i < 96 && found.length < limit; i++) {
         const slots = randomFill(dish, foods);
         if (!slots || slots.length < SLOTS) continue;
-        if (!slotsMakeDish(slots, dish, allDishes)) continue;
+        if (!slotsMakeDish(slots, dish, allDishes, pot)) continue;
         const key = recipeKey(slots);
         if (seen[key]) continue;
         seen[key] = true;
@@ -1165,6 +1457,8 @@
     findFallbackDish,
     cook,
     previewPossible,
+    cullDominated,
+    dishMatchImplies,
     filterWanted,
     isPureDegree,
     sampleFill,
@@ -1172,7 +1466,10 @@
     exampleRecipes,
     priorityOf,
     POT,
+    setPotGroups,
+    cookGroupOf,
     isExclusiveDish,
+    isNoPotDish,
     dishAllowedInPot,
     dishesForPot,
     onlyList,
