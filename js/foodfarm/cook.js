@@ -94,6 +94,20 @@ function isPotionPot(pot) {
   return String(key || "") === SNAIL_GROUP;
 }
 
+function isSnailPotion(dish) {
+  return !!(dish && String(dish.exclusive || "").trim() === SNAIL_GROUP);
+}
+
+function dishTypeText(dish) {
+  if (isSnailPotion(dish)) return "药剂";
+  return Foodfarm.foodTypeText(dish);
+}
+
+function dishTypeHTML(dish) {
+  if (isSnailPotion(dish)) return `<span class="food-type-chip">药剂</span>`;
+  return Foodfarm.foodTypeHTML(dish);
+}
+
 function foodAllowedInPot(food, pot) {
   if (!food || food.plantOnly || food.noCook) return false;
   if (Foodfarm.hasDegreesField(food) || (food._base && Foodfarm.hasDegreesField(food._base))) return true;
@@ -138,8 +152,8 @@ function dishCardHTML(dish) {
   return (
     `<button type="button" class="food-card" data-dish-id="${esc(dishKey(dish))}">` +
     `<div class="food-card-name">${esc(dish.name || dish.id)}</div>` +
-    (Foodfarm.foodTypeText(dish)
-      ? `<div class="food-card-type">${Foodfarm.foodTypeHTML(dish)}</div>`
+    (dishTypeText(dish)
+      ? `<div class="food-card-type">${dishTypeHTML(dish)}</div>`
       : "") +
     `<div class="food-card-stats tag-text">${Foodfarm.foodCardStatsHTML(dish)}</div>` +
     `</button>`
@@ -232,8 +246,8 @@ function dishInfoHTML(dish, opts) {
     isNoPotDish(dish) ? noPotTipHTML() : "",
     !skipWarlyTip && isWarlyDish(dish) ? warlyTipHTML(false) : "",
     (() => {
-      // 没有 foodtype（不可直接食用）时整行不写
-      const typeHtml = Foodfarm.foodTypeHTML(dish);
+      // 蜗牛埚药剂在类型位置写「药剂」；没有 foodtype 时整行不写
+      const typeHtml = dishTypeHTML(dish);
       return typeHtml ? `<p>类型：${typeHtml}</p>` : "";
     })(),
     plainMetric(dish.priority) ? `<p>优先级：<b>${esc(plainMetric(dish.priority))}</b></p>` : "",

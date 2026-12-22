@@ -436,9 +436,470 @@
       "effect": "无特殊效果"
     },
     {
+      "id": "star_sea_jelly_ice_cup",
+      "name": "星海水母冰杯",
+      "foodtype": "goodies",
+      "health": 60,
+      "hunger": 30,
+      "sanity": 120,
+      "spoilDays": 20,
+      "cookSeconds": 30,
+      "priority": 66,
+      "requires": [
+        {
+          "degree": "sweetener",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "must": [
+        {
+          "name": "死亡的风铃水母",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "name": "冰",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "name": "绯露莓",
+          "op": "=",
+          "value": 1
+        }
+      ],
+      "limit": [],
+      "effect": "喝下后<b>1天</b>内拥有<b>20%</b>的概率<warn>一击必杀</warn>"
+    },
+    {
+      "id": "snow_top_sheep_sushi",
+      "name": "雪顶绵羊寿司",
+      "foodtype": "goodies",
+      "health": 10,
+      "hunger": 150,
+      "sanity": 150,
+      "spoilDays": 20,
+      "cookSeconds": 40,
+      "priority": 66,
+      "requires": [],
+      "must": [
+        {
+          "name": "死亡的风铃水母",
+          "op": "=",
+          "value": 2
+        },
+        {
+          "name": "梨花瓣",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "name": "<烤>新鲜的肉",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "limit": [],
+      "effect": "无特殊效果"
+    },
+    {
+      "id": "forest_dream_box",
+      "name": "森林梦境便当",
+      "foodtype": "goodies",
+      "health": 10,
+      "hunger": 100,
+      "sanity": 30,
+      "spoilDays": 20,
+      "cookSeconds": 20,
+      "priority": 66,
+      "requires": [],
+      "must": [
+        {
+          "name": "小仙肉",
+          "op": "=",
+          "value": 2
+        },
+        {
+          "name": "<烤>幻想土豆",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "name": "<烤>新鲜的肉",
+          "op": "=",
+          "value": 1
+        }
+      ],
+      "limit": [],
+      "effect": "无特殊效果"
+    },
+    {
+      "id": "bear_sunlight_platter",
+      "name": "小熊阳光拼盘",
+      "foodtype": "goodies",
+      "health": 30,
+      "hunger": 180,
+      "sanity": 30,
+      "spoilDays": 20,
+      "cookSeconds": 25,
+      "priority": 66,
+      "requires": [
+        {
+          "degree": "veg",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "must": [
+        {
+          "name": "小仙肉",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "name": "<烤>新鲜的肉",
+          "op": "=",
+          "value": 2
+        }
+      ],
+      "limit": [],
+      "effect": "无特殊效果"
+    },
+    {
+      "id": "bamboo_scented_mini_mice_skewers",
+      "name": "竹香小咪烤串",
+      "foodtype": "goodies",
+      "health": 25,
+      "hunger": 88,
+      "sanity": 50,
+      "spoilDays": 20,
+      "cookSeconds": 15,
+      "priority": 66,
+      "requires": [],
+      "must": [
+        {
+          "name": "<烤>新鲜的肉",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "name": "<烤>幻想土豆",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "name": "<烤>幻想苹果",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "name": "树枝",
+          "op": "=",
+          "value": 1
+        }
+      ],
+      "limit": [],
+      "effect": "无特殊效果"
+    },
+    {
+      "id": "flower_whisper_ramen",
+      "name": "花香耳语拉面",
+      "foodtype": "goodies",
+      "health": 15,
+      "hunger": 80,
+      "sanity": 15,
+      "spoilDays": 20,
+      "cookSeconds": 40,
+      "priority": 66,
+      "requires": [
+        {
+          "degree": "egg",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "must": [
+        {
+          "name": "<烤>新鲜的肉",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "name": "识之昙花",
+          "op": ">=",
+          "value": 2
+        }
+      ],
+      "limit": [],
+      "effect": "无特殊效果"
+    },
+    {
+      "id": "soft_cloud_rabbit_steamed_bun",
+      "name": "软绵云兔馒头",
+      "foodtype": "goodies",
+      "health": 10,
+      "hunger": 80,
+      "sanity": 80,
+      "spoilDays": 20,
+      "cookSeconds": 25,
+      "priority": 66,
+      "requires": [],
+      "must": [
+        {
+          "name": "小仙肉",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "name": "识之昙花",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "name": "薰衣草花穗",
+          "op": "=",
+          "value": 1
+        }
+      ],
+      "limit": [],
+      "effect": "无特殊效果"
+    },
+    {
+      "id": "butterfly_dudu_steamed_bun",
+      "name": "粉蝶嘟嘟馍饼",
+      "foodtype": "goodies",
+      "health": 60,
+      "hunger": 90,
+      "sanity": 60,
+      "spoilDays": 20,
+      "cookSeconds": 30,
+      "priority": 66,
+      "requires": [
+        {
+          "degree": "meat",
+          "op": ">=",
+          "value": 1.5
+        }
+      ],
+      "must": [
+        {
+          "name": "<烤>新鲜的肉",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "name": "昙花蝴蝶翅膀",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "name": "薰衣草花穗",
+          "op": "=",
+          "value": 1
+        }
+      ],
+      "limit": [],
+      "effect": "无特殊效果"
+    },
+    {
+      "id": "flower_butterfly_dance_sticky_rice",
+      "name": "花间蝶舞糯米饭",
+      "foodtype": "goodies",
+      "health": 50,
+      "hunger": 100,
+      "sanity": 50,
+      "spoilDays": 20,
+      "cookSeconds": 40,
+      "priority": 66,
+      "requires": [],
+      "must": [
+        {
+          "name": "识之昙花",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "name": "昙花蝴蝶翅膀",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "name": "薰衣草花穗",
+          "op": "=",
+          "value": 2
+        }
+      ],
+      "limit": [],
+      "effect": "无特殊效果"
+    },
+    {
+      "id": "green_apple_pie",
+      "name": "青苹果派",
+      "foodtype": "goodies",
+      "health": 20,
+      "hunger": 150,
+      "sanity": 0,
+      "spoilDays": 6,
+      "cookSeconds": "【待确定】",
+      "priority": 66,
+      "requires": [
+        {
+          "degree": "diary",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "must": [
+        {
+          "name": "青苹果",
+          "op": "=",
+          "value": 2
+        },
+        {
+          "name": "梨花瓣",
+          "op": "=",
+          "value": 1
+        }
+      ],
+      "limit": [],
+      "effect": "无特殊效果"
+    },
+    {
+      "id": "apple_cream_cup",
+      "name": "苹果奶油杯",
+      "foodtype": "goodies",
+      "health": 60,
+      "hunger": 20,
+      "sanity": 20,
+      "spoilDays": 6,
+      "cookSeconds": "【待确定】",
+      "priority": 66,
+      "requires": [],
+      "must": [
+        {
+          "name": "青苹果",
+          "op": "=",
+          "value": 2
+        },
+        {
+          "name": "<烤>幻想苹果",
+          "op": "=",
+          "value": 2
+        }
+      ],
+      "limit": [],
+      "effect": "无特殊效果"
+    },
+    {
+      "id": "cat_cream_puff",
+      "name": "猫猫舒芙蕾",
+      "foodtype": "goodies",
+      "health": 0,
+      "hunger": 200,
+      "sanity": 0,
+      "spoilDays": 7,
+      "cookSeconds": "【待确定】",
+      "priority": 66,
+      "requires": [
+        {
+          "degree": "diary",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "must": [
+        {
+          "name": "识之昙花",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "name": "蜂蜜",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "name": "<烤>白菜",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "limit": [],
+      "effect": "无特殊效果"
+    },
+    {
+      "id": "wild_vegetable_dog_roll",
+      "name": "野生菜狗卷",
+      "foodtype": "goodies",
+      "health": 100,
+      "hunger": 0,
+      "sanity": 150,
+      "spoilDays": 7,
+      "cookSeconds": "【待确定】",
+      "priority": 66,
+      "requires": [],
+      "must": [
+        {
+          "name": "<烤>白菜",
+          "op": ">=",
+          "value": 2
+        },
+        {
+          "name": "<烤>番茄",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "name": "<烤>新鲜的肉",
+          "op": "=",
+          "value": 1
+        }
+      ],
+      "limit": [],
+      "effect": "无特殊效果"
+    },
+    {
+      "id": "soft_pig_cover",
+      "name": "软绵小猪盖被",
+      "foodtype": "goodies",
+      "noPot": true,
+      "source": "在悉茗茗的妙想栏花2333幻想晶石购买，不可用锅制作",
+      "health": 33,
+      "hunger": 233,
+      "sanity": 133,
+      "spoilDays": 23,
+      "effect": "获得<warn>好运小猪</warn>buff，<b>3分钟</b>内命中生物时有<b>1%</b>的概率打出<b>1件</b>随机掉落物"
+    },
+    {
+      "id":"fairy_soda",
+      "name":"仙子圣代",
+      "foodtype": "goodies",
+      "noPot": true,
+      "source": "在悉茗茗的妙想栏花520幻想晶石购买，不可用锅制作",
+      "health": 25,
+      "hunger": 10,
+      "sanity": 40,
+      "spoilDays": 7,
+      "effect": "无特殊效果"
+    },
+    {
+      "id": "warm_cheese_ball",
+      "name": "暖暖芝士球",
+      "foodtype": "goodies",
+      "noPot": true,
+      "source": "在悉茗茗的妙想栏花1206幻想晶石购买，不可用锅制作",
+      "health": 12,
+      "hunger": 126,
+      "sanity": 60,
+      "spoilDays": 12,
+      "effect": "无特殊效果"
+    },
+    {
       "id": "story_end",
       "name": "故事结尾",
       "foodtype": "goodies",
+      "source": "在悉茗茗的妙想栏花174幻想晶石购买，不可用锅制作",
       "noPot": true,
       "health": 40,
       "hunger": 40,
