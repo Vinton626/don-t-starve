@@ -1672,8 +1672,8 @@ function bindPotSwitch() {
     }
     const disabled = e.target.closest(".pot-mod-drop-item.is-disabled");
     if (disabled) {
+      // 不可选：不切锅。不拦截冒泡，手机点按仍能弹出 hover 说明。
       e.preventDefault();
-      e.stopPropagation();
       return;
     }
     const btn = e.target.closest("[data-pot]");

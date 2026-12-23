@@ -16,6 +16,7 @@
   warn { color: #ff3d2a; }
   something { color: #ffffff; background: #2a2118; padding: 0 2px; }
   somebody { color: #e89b7a; }
+  somewhere { color: #c8960a; }
   creature { color: #ffb26b; text-decoration: underline; }
   notice { color: #f0d060; border-bottom: 1px dashed rgba(240, 208, 96, .75); }
 </style>
@@ -54,7 +55,7 @@
 <p><code>extra</code>：额外内容，详情里标题为「额外」。暂不做特殊处理，按正文标签渲染即可。</p>
 
 <h2>正文标签</h2>
-<p><code>attack</code>、<code>manage</code>、<code>range</code>、<code>live</code>、<code>activity</code>、<code>extra</code>、技能的 <code>action</code> 与 <code>special</code> 都走同一套白名单：<code>b</code>、三维、<code>damage</code>、<code>warn</code>、<code>something</code>、<code>somebody</code>、<code>notice</code>、<code>creature</code> 等，见 commonrules。不要写未列入白名单的 HTML。</p>
+<p><code>attack</code>、<code>manage</code>、<code>range</code>、<code>live</code>、<code>activity</code>、<code>extra</code>、技能的 <code>action</code> 与 <code>special</code> 都走同一套白名单：<code>b</code>、三维、<code>damage</code>、<code>warn</code>、<code>something</code>、<code>somebody</code>、<code>somewhere</code>、<code>notice</code>、<code>creature</code> 等，见 commonrules。不要写未列入白名单的 HTML。</p>
 
 <h2>&lt;creature&gt; 标签</h2>
 <p>用来标怪物名，点了跳到怪物图鉴并直接打开该条目，交互同 skill 页的 <code>&lt;character&gt;</code>。颜色 #ffb26b。注意<strong>不要用 <code>&lt;monster&gt;</code></strong>：那个标签已经是烹饪度里的「<monster>怪物度</monster>」，两者不能混。</p>

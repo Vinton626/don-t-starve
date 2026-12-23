@@ -1512,13 +1512,20 @@ body.food-modal-open { overflow: hidden; }
   background: rgba(42, 30, 16, .95);
   color: #f0d060;
 }
-.pot-mod-drop-item.is-disabled {
-  color: #8a7860;
-  cursor: help;
+.pot-mod-drop-item.is-disabled,
+.pot-mod-drop-item.is-disabled notice,
+.tag-text .pot-mod-drop-item.is-disabled notice {
+  color: #9a9a9a;
+  cursor: default;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  border-bottom: 0;
 }
-.pot-mod-drop-item.is-disabled:hover {
-  background: rgba(42, 30, 16, .7);
-  color: #c4b496;
+.pot-mod-drop-item.is-disabled:hover,
+.pot-mod-drop-item.is-disabled:hover notice,
+.tag-text .pot-mod-drop-item.is-disabled:hover notice {
+  background: transparent;
+  color: #9a9a9a;
 }
 .pot-cook-drop {
   position: relative;
@@ -1905,7 +1912,7 @@ body.food-modal-open { overflow: hidden; }
   margin: 6px 0;
   line-height: 1.6;
 }
-/* food 页的 character / somebody / something / creature 与其他页面一致：
+/* food 页的 character / somebody / something / somewhere / creature 与其他页面一致：
    写了 name 才由 common-tags 的 .is-link 加下划线与手型光标并可点；不写 name 只上色。 */
 .dish-effect details,
 .food-effect details {

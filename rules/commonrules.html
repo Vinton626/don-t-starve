@@ -21,6 +21,7 @@
   b { color: #7fd4ff; }
   something { color: #ffffff; background: #2a2118; padding: 0 2px; }
   somebody { color: #e89b7a; }
+  somewhere { color: #c8960a; }
   notice { color: #f0d060; border-bottom: 1px dashed rgba(240, 208, 96, .75); }
   .stat-orb {
     display: inline-flex;
@@ -79,6 +80,7 @@
 <p><keyboard>按键</keyboard> 的颜色是 #b7c4d0，灰里带一点蓝。用来写键盘和鼠标按键，例如 &lt;keyboard&gt;Alt&lt;/keyboard&gt;。</p>
 <p><something>特殊物品</something> 的颜色是 #ffffff（纯白）。skill 没有纯白标签（最浅中性是 <code>grey</code> #c5c5c5），故可用。标签名 <code>something</code>，用来标荆棘外壳、仙人掌糖果这类装备/功能物名，例如 &lt;something&gt;荆棘外壳&lt;/something&gt;。</p>
 <p><somebody>生物</somebody> 的颜色是 #e89b7a（偏粉的肉色）。与 skill 的 <code>lightbrown</code>（#e8c39a，浅棕）区分开。标签名 <code>somebody</code>，用来标影怪、猪人、石虾这类生物名，例如 &lt;somebody&gt;影怪&lt;/somebody&gt;。</p>
+<p><somewhere>地点</somewhere> 的颜色是 #c8960a（深黄）。标签名 <code>somewhere</code>，用来标群系、地形这类地点名，例如 &lt;somewhere&gt;出生地群系&lt;/somewhere&gt;。默认只上色，写法同 <code>something</code> / <code>somebody</code>。</p>
 
 <h2>digital 主线工具数据</h2>
 <p>主线正文用 <code>digital</code> 从表格收工具数据（白名单保留，正文只显示内容、不上色）。<code>class</code> 对应章节 json 里 <code>tools</code> 的 key（如 <code>buildingarea</code>）；同一条目的 <code>key</code> / <code>value</code> 属性写同一个稳定 id。</p>
@@ -87,18 +89,20 @@
 <p>章节 json 写 <code>tools.buildingarea.name</code> 即可；右抽屉列出工具名，点开弹框展示对应 digital 条目。弹框左上「筛选」级联菜单：推荐度（value emoji）与群系类型（type），悬停/点按右侧 › 拉出子选项。桌面用预测锥（指针 → 二级菜单左上/左下）：斜向进二级时路过其它一级项不立刻切换，离开锥或约 300ms 后再切；点击一级项则立刻切换。</p>
 <p>表外补充数据用 <code>hide</code>（结构白名单，画面不显示，DOM 仍在）。例如在 <code>table</code> 后写 &lt;hide&gt;&lt;digital class="buildingarea" key="x" type="chance"&gt;…&lt;/digital&gt;&lt;digital class="buildingarea" value="x"&gt;✅&lt;/digital&gt;&lt;/hide&gt;，tools 扫描时与表内 digital 一并收取。</p>
 
-<h2>可跳转标签：character / somebody / something / creature</h2>
-<p>这四个标签<strong>默认只上色</strong>，不带下划线也不可点。想让它们跳转，必须写 <code>name</code> 字段：</p>
+<h2>可跳转标签：character / somebody / something / somewhere / creature</h2>
+<p>这五个标签<strong>默认只上色</strong>，不带下划线也不可点。想让它们跳转，必须写 <code>name</code> 字段：</p>
 <ul>
   <li><code>&lt;character name="沃利"&gt;沃利&lt;/character&gt;</code> — 跳到角色页</li>
   <li><code>&lt;somebody name="猎犬"&gt;猎犬&lt;/somebody&gt;</code> — 跳到怪物图鉴对应条目</li>
   <li><code>&lt;creature name="猎犬"&gt;猎犬&lt;/creature&gt;</code> — 同 somebody，旧标签</li>
   <li><code>&lt;something name="荆棘外壳"&gt;荆棘外壳&lt;/something&gt;</code> — 预留，物品页就绪后接入</li>
+  <li><code>&lt;somewhere name="出生地群系"&gt;出生地群系&lt;/somewhere&gt;</code> — 预留，地点页就绪后接入</li>
 </ul>
 <p><code>name</code> 里<strong>写名字或 id 都可以</strong>，例如 &lt;character name="warly"&gt;沃利&lt;/character&gt; 与 &lt;character name="沃利"&gt;沃利&lt;/character&gt; 等价。<code>name</code> 与显示文本可以不同，用来做「显示别名、跳到正名」：&lt;character name="沃姆伍德"&gt;植物人&lt;/character&gt;。</p>
 <p>不写 <code>name</code> 时只是普通文字标签：&lt;somebody&gt;猪人&lt;/somebody&gt; 显示肉色，无下划线、点了没反应。判断依据是 JS 在 <code>CommonTags.bind</code> 时给写了 name 的标签加上 <code>is-link</code> 类，CSS 用 <code>.is-link</code> 控制下划线与手型光标。</p>
 <p>注意 food 页面（料理与食物图鉴）里 <code>character</code> 一律只上色、不跳转，即使写了 name 也不会跳。其余页面按上面的规则生效。</p>
 <p><code>creature</code> 是旧标签，颜色 #ffb26b，规则与 <code>somebody</code> 完全一致：<strong>也要写 <code>name</code> 才能跳转</strong>，不写只上色。新内容优先用 <code>somebody</code>。</p>
+<p>正文里要跳到别的页面、又不想套角色/物品颜色时，用 <code>&lt;a href="..."&gt;文字&lt;/a&gt;</code>。它保持周围正文颜色，只加下划线，点了按 <code>href</code> 跳转。例如主线页写 &lt;a href="../skill.html?char=WX-78"&gt;技能树篇&lt;/a&gt;。不要给这种链接加 <code>class</code>：带 class 的 <code>a</code> 仍是 repeat 副本锚点，画面上不显示成链接。</p>
 
 <h2>notice 补充说明</h2>
 <p><notice>补充说明</notice> 是金色虚线下划线。悬停或点按后弹出 text。text 里要换行就写 \n。弹出的框和正文用同一套标签，所以可以写 &lt;character&gt;沃利&lt;/character&gt;，点名字会跳到该角色。例如 &lt;notice text="只能由&lt;character&gt;沃利&lt;/character&gt;制作"&gt;鲜果可丽饼&lt;/notice&gt;。属性栏里的生命值、饥饿值、理智值、力量值、激励值也可以这样写，例如 &lt;notice text="技能可提升上限"&gt;100&lt;/notice&gt;。</p>

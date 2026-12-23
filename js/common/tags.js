@@ -41,7 +41,10 @@
     "creature",
     "something",
     "somebody",
+    "somewhere",
     "digital",
+    /** 正文跳转：<a href="...">文字</a>，不上色，只加下划线。带 class 的 a 仍是 repeat 副本锚点 */
+    "a",
     "meat",
     "veg",
     "fruit",
@@ -118,6 +121,7 @@
     creature: "#ffb26b",
     something: "#ffffff",
     somebody: "#e89b7a",
+    somewhere: "#c8960a",
     /** 培根煎蛋图标里蛋黄的青色（取自游戏内 64×64 图标 #207488），与力量值的 cyan #4dffea 区分 */
     eggyolk: "#207488",
     meat: "#c2185b",
@@ -295,8 +299,8 @@
 
   /**
    * 可跳转的内联标签：
-   *   character（角色）/ somebody（生物）/ something（物品）/ creature（生物，旧标签）
-   *   这四种必须写 name 字段才算可跳转——带下划线、手型光标、点击回调；
+   *   character（角色）/ somebody（生物）/ something（物品）/ somewhere（地点）/ creature（生物，旧标签）
+   *   这几种必须写 name 字段才算可跳转——带下划线、手型光标、点击回调；
    *   不写 name 时只上色，不带下划线也不可点。
    *   name 里可以写名字，也可以写 id。
    */
@@ -304,6 +308,7 @@
     character: "onCharacterClick",
     somebody: "onSomebodyClick",
     something: "onSomethingClick",
+    somewhere: "onSomewhereClick",
     creature: "onCreatureClick"
   };
 
@@ -314,15 +319,41 @@
     return attr != null && String(attr).trim() ? String(attr).trim() : "";
   }
 
+  /** 正文 <a href> 只保留可跳转地址；javascript: 等危险协议去掉 */
+  function safeContentHref(href) {
+    const raw = String(href == null ? "" : href).trim();
+    if (!raw) return "";
+    if (/^(?:https?:|mailto:)/i.test(raw)) return raw;
+    if (/^[a-z][a-z0-9+.-]*:/i.test(raw)) return "";
+    return raw;
+  }
+
+  function bindContentAnchors(root) {
+    if (!root || !root.querySelectorAll) return;
+    root.querySelectorAll("a[href]").forEach(anchor => {
+      if (anchor.hasAttribute("class")) return;
+      [...anchor.attributes].forEach(attr => {
+        if (/^on/i.test(attr.name)) anchor.removeAttribute(attr.name);
+      });
+      const href = safeContentHref(anchor.getAttribute("href"));
+      if (!href) {
+        anchor.removeAttribute("href");
+        return;
+      }
+      anchor.setAttribute("href", href);
+    });
+  }
+
   function bindTags(root, options) {
     if (!root) return;
     const opts = options || {};
     bindSharedCopies(root);
+    bindContentAnchors(root);
     wrapWideTables(root);
     bindRoleSwitch(root);
     wrapTips(root);
 
-    // 四种可跳转标签：写了 name 才可跳转，否则只上色
+    // 五种可跳转标签：写了 name 才可跳转，否则只上色
     Object.keys(LINK_TAGS).forEach(tagName => {
       const callback = opts[LINK_TAGS[tagName]];
       if (typeof callback !== "function") return;

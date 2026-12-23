@@ -5,6 +5,26 @@
   color: inherit;
   text-decoration: none;
 }
+/* 正文跳转：不上色，只留下划线。visited / hover 也跟正文同色 */
+.tag-text a:not([class]),
+.profile-text a:not([class]),
+.notice-tip a:not([class]) {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.tag-text a:not([class]):visited,
+.tag-text a:not([class]):hover,
+.tag-text a:not([class]):active,
+.profile-text a:not([class]):visited,
+.profile-text a:not([class]):hover,
+.profile-text a:not([class]):active,
+.notice-tip a:not([class]):visited,
+.notice-tip a:not([class]):hover,
+.notice-tip a:not([class]):active {
+  color: inherit;
+}
 .tag-text b,
 .profile-text b {
   color: #7fd4ff;
@@ -55,13 +75,15 @@
 .tag-text trans { color: #8ed34a; }
 .tag-text keyboard,
 .profile-text keyboard { color: #b7c4d0; }
-/* character / somebody / something：默认只上色；
+/* character / somebody / something / somewhere：默认只上色；
    写了 name 字段时由 JS 打上 .is-link，才出现下划线与手型光标 */
 .tag-text character { color: #d7a6ff; }
 .tag-text somebody,
 .profile-text somebody { color: #e89b7a; }
 .tag-text something,
 .profile-text something { color: #ffffff; }
+.tag-text somewhere,
+.profile-text somewhere { color: #c8960a; }
 
 /* creature：生物名（旧标签），与 somebody 同一套规则：写了 name 才可跳转 */
 .tag-text creature { color: #ffb26b; }
@@ -69,9 +91,11 @@
 .tag-text character.is-link,
 .tag-text somebody.is-link,
 .tag-text something.is-link,
+.tag-text somewhere.is-link,
 .tag-text creature.is-link,
 .profile-text somebody.is-link,
 .profile-text something.is-link,
+.profile-text somewhere.is-link,
 .profile-text creature.is-link {
   cursor: pointer;
   text-decoration: underline;
@@ -80,6 +104,7 @@
 .tag-text character.is-link:hover { color: #ead4ff; }
 .tag-text somebody.is-link:hover { color: #f2b9a0; }
 .tag-text something.is-link:hover { color: #d9e8ff; }
+.tag-text somewhere.is-link:hover { color: #e0b03a; }
 .tag-text creature.is-link:hover { color: #ffd2a8; }
 .tag-text yellowgreen,
 .profile-text yellowgreen { color: #c6e05a; }
