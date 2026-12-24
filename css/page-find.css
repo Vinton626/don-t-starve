@@ -1,0 +1,133 @@
+/* 页内查找：类似浏览器 Ctrl+F。手机顶栏置顶；电脑右上角，不挡正文。 */
+.page-find-fab {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  z-index: 48;
+  min-width: 52px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1.5px solid rgba(201, 162, 39, .55);
+  border-radius: 4px;
+  background: rgba(28, 20, 12, .88);
+  color: #f0d060;
+  font: inherit;
+  font-size: 13px;
+  letter-spacing: 2px;
+  cursor: pointer;
+}
+.page-find-fab:hover,
+.page-find-fab:focus-visible {
+  color: #ffe7a0;
+  background: rgba(42, 30, 16, .94);
+  border-color: #c9a227;
+}
+.page-find-fab[hidden] { display: none; }
+
+.page-find-bar {
+  position: fixed;
+  top: 10px;
+  right: 12px;
+  z-index: 48;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: min(360px, calc(100vw - 24px));
+  padding: 6px 8px;
+  border: 1.5px solid rgba(201, 162, 39, .55);
+  border-radius: 4px;
+  background: rgba(18, 13, 8, .96);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .45);
+  color: #e6d3a4;
+  font: inherit;
+}
+.page-find-bar[hidden] { display: none; }
+
+.page-find-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid rgba(201, 162, 39, .4);
+  border-radius: 3px;
+  background: rgba(8, 6, 4, .9);
+  color: #f4e3b4;
+  font: inherit;
+  font-size: 14px;
+}
+.page-find-input::placeholder { color: #8a7860; }
+.page-find-input:focus {
+  outline: none;
+  border-color: #c9a227;
+}
+
+.page-find-count {
+  flex: 0 0 auto;
+  min-width: 3.2em;
+  color: #cbb892;
+  font-size: 12px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.page-find-btn {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid rgba(201, 162, 39, .4);
+  border-radius: 3px;
+  background: rgba(28, 20, 12, .9);
+  color: #f0d060;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+.page-find-btn:hover,
+.page-find-btn:focus-visible {
+  border-color: #c9a227;
+  color: #ffe7a0;
+}
+.page-find-btn:disabled {
+  opacity: .4;
+  cursor: default;
+}
+
+mark.page-find-hit {
+  background: rgba(240, 208, 96, .38);
+  color: inherit;
+  padding: 0;
+  border-radius: 1px;
+}
+mark.page-find-hit.is-current {
+  background: #f0d060;
+  color: #1c140c;
+}
+
+@media (max-width: 720px) {
+  .page-find-fab {
+    top: 8px;
+    right: 8px;
+    min-width: 44px;
+    height: 28px;
+    padding: 0 8px;
+    font-size: 12px;
+    letter-spacing: 1px;
+  }
+  .page-find-bar {
+    top: 0;
+    left: 0;
+    right: 0;
+    width: auto;
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+    border-top: 0;
+    padding: 8px 8px 8px;
+    gap: 4px;
+  }
+  .page-find-input { font-size: 16px; height: 34px; }
+  .page-find-btn { width: 32px; height: 32px; }
+  body.page-find-open { padding-top: 58px; }
+}
