@@ -206,11 +206,11 @@
   line-height: 1.5;
   white-space: nowrap;
 }
-/* 三维在卡片里压缩一些，和 food 卡一致 */
+/* 四维在卡片里压缩一些；没写或 null 的维不出现，1～4 个圆圈都居中 */
 .monster-card .monster-card-stats states {
   display: flex;
   justify-content: center;
-  gap: 6px;
+  gap: 4px;
   margin-top: 2px;
 }
 .monster-card .monster-card-stats state {
@@ -219,13 +219,14 @@
   align-items: center;
   flex: 1 1 0;
   min-width: 0;
+  max-width: 72px;
 }
 .monster-card .monster-card-stats .stat-orb {
-  width: min(36px, 100%);
+  width: min(34px, 100%);
   height: auto;
   aspect-ratio: 1;
 }
-.monster-card .monster-card-stats .stat-emoji { font-size: clamp(12px, 7cqi, 17px); }
+.monster-card .monster-card-stats .stat-emoji { font-size: clamp(11px, 6.4cqi, 16px); }
 .monster-card .monster-card-stats .stat-value {
   width: 100%;
   min-width: 0;
@@ -233,20 +234,21 @@
   padding: 1px 0;
   min-height: 17px;
   font-size: clamp(9px, 2.6cqi, 12px);
-  white-space: nowrap;
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: anywhere;
   text-align: center;
 }
-/* 攻击方式：卡片下方，占大比例 */
-.monster-card-attack {
-  margin-top: 2px;
-  padding: 6px 8px;
-  border-left: 2px solid rgba(201, 162, 39, .55);
-  background: rgba(12, 9, 6, .75);
-  color: #cbb88f;
-  font-size: 13px;
-  line-height: 1.55;
+/* 详情里的维数值也可能带说明，允许换行 */
+.monster-modal .food-modal-stats states {
+  flex-wrap: wrap;
+  gap: 8px;
 }
-
+.monster-modal .food-modal-stats .stat-value {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-width: 52px;
+}
 /* ---------- 右侧筛选 ---------- */
 .monster-filter-list {
   display: flex;
@@ -358,7 +360,26 @@
   .monster-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
   .monster-card-main { padding: 10px 8px; }
   .monster-card-name { font-size: 15px; }
-  .monster-card-attack { font-size: 12px; }
+}
+
+/* 攻击演示：文件存在时才插入详情 */
+.monster-video-item + .monster-video-item { margin-top: 10px; }
+.monster-video-title {
+  margin-bottom: 4px;
+  color: #cbb88f;
+  font-size: 13px;
+}
+.monster-video-desc {
+  margin-top: 4px;
+  color: #cbb88f;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.monster-video {
+  display: block;
+  width: 100%;
+  max-height: 320px;
+  background: #000;
 }
 
 /* ---------- 掉落 ---------- */

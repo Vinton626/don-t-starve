@@ -88,16 +88,60 @@
 
   /* ---------- 字段归一化 ---------- */
 
-  /** tag 数组：接受字符串或数组，去空去重 */
-  function tagList(item) {
+  /** 判断是否为仅作排序的数字，页面不展示 */
+  function isHiddenRank(value) {
+    return typeof value === "number" && Number.isFinite(value);
+  }
+
+  /**
+   * tag 原顺序：字符串和数字都保留，空项丢掉。
+   * 数字只作排序键，不展示、不进筛选。
+   */
+  function tagPath(item) {
     const raw = item && item.tag;
     const list = Array.isArray(raw) ? raw : raw == null ? [] : [raw];
     const out = [];
     list.forEach(t => {
+      if (isHiddenRank(t)) {
+        out.push(t);
+        return;
+      }
       const s = String(t == null ? "" : t).trim();
-      if (s && out.indexOf(s) < 0) out.push(s);
+      if (s) out.push(s);
     });
     return out;
+  }
+
+  /** 要展示的字符串标签；数字不出现 */
+  function tagList(item) {
+    const out = [];
+    tagPath(item).forEach(part => {
+      if (isHiddenRank(part)) return;
+      const s = String(part);
+      if (out.indexOf(s) < 0) out.push(s);
+    });
+    return out;
+  }
+
+  /** 卡片 / 详情 / 筛选 / 搜索用的全部标签 */
+  function allItemTags(item) {
+    return tagList(item);
+  }
+
+  /** 排序只看 tag 最后一位；数字和文字都认 */
+  function lastTag(item) {
+    const path = tagPath(item);
+    return path.length ? path[path.length - 1] : null;
+  }
+
+  /** 同一级里先比文字，再比数字；数字按大小排 */
+  function compareTagPart(a, b) {
+    const aNum = isHiddenRank(a);
+    const bNum = isHiddenRank(b);
+    if (aNum && bNum) return a - b;
+    if (aNum) return 1;
+    if (bNum) return -1;
+    return String(a).localeCompare(String(b), "zh");
   }
 
   /** 主分类：main 必须单值。没写时归到「未分类」，避免条目消失 */
@@ -107,12 +151,12 @@
   }
 
   /**
-   * 机制 / 技能：数据里写成对象，键名分别是 skill1、skill2… 与 special。
+   * 机制 / 技能：数据里写成对象，键名为 mechanism，子键是 skill1、skill2… 与 special。
    * 也接受数组写法（每项带 name / cd / action），方便日后调整。
    * 返回 { skills: [{key,name,cd,action}], special: string }
    */
   function mechanismOf(item) {
-    const raw = item && item["机制"];
+    const raw = item && item.mechanism;
     const out = { skills: [], special: "" };
     if (raw == null) return out;
 
@@ -161,28 +205,50 @@
     return out;
   }
 
-  /* ---------- 三维 ---------- */
+  /* ---------- 四维：生命 / 饥饿 / 理智 / 攻击 ---------- */
+
+  const STAT_FIELDS = [
+    { key: "health", kind: "health", label: "生命值" },
+    { key: "hunger", kind: "hunger", label: "饥饿值" },
+    { key: "sanity", kind: "sanity", label: "理智值" },
+    { key: "damage", kind: "attack", label: "攻击" }
+  ];
+
+  /** 没写、null、空串都算缺值：卡片和详情都不显示这一维 */
+  function hasStatValue(value) {
+    return value != null && String(value).trim() !== "";
+  }
 
   function hasState(item) {
     if (!item) return false;
-    return item.health != null || item.hunger != null || item.sanity != null;
+    return STAT_FIELDS.some(field => hasStatValue(item[field.key]));
   }
 
   /**
-   * 三维圆圈。怪物通常只有生命值，实在一个都没写时返回空串，
-   * 具体缺值显示 -·- 由 CommonTags.stateValueHTML 统一处理。
+   * 维数值数字、字符串都认：150 与 "150"、"150abvd"、"-40/min" 都会显示。
+   * 纯文字包进 b；已写标签（notice / b 等）走正文白名单。
+   */
+  function statValueHTML(value) {
+    const raw = String(value).trim();
+    if (/<\/?[a-zA-Z]/.test(raw)) return tagHTML(raw);
+    return "<b>" + escapeHTML(raw) + "</b>";
+  }
+
+  /**
+   * 圆圈只渲染有值的维，顺序固定为生命 → 饥饿 → 理智 → 攻击。
+   * 一个都没有时返回空串。
    */
   function statesHTML(item) {
     if (!window.CommonTags || !item) return "";
-    const val = n => CommonTags.stateValueHTML(n);
     const list = [];
-    if (item.health != null || item.hunger != null || item.sanity != null) {
-      list.push(
-        { kind: "health", valueHTML: val(item.health), label: "生命值" },
-        { kind: "hunger", valueHTML: val(item.hunger), label: "饥饿值" },
-        { kind: "sanity", valueHTML: val(item.sanity), label: "理智值" }
-      );
-    }
+    STAT_FIELDS.forEach(field => {
+      if (!hasStatValue(item[field.key])) return;
+      list.push({
+        kind: field.kind,
+        valueHTML: statValueHTML(item[field.key]),
+        label: field.label
+      });
+    });
     if (!list.length) return "";
     return CommonTags.statesHTML(list);
   }
@@ -415,7 +481,25 @@
 
   /* ---------- 分组 ---------- */
 
-  /** 先按模组顺序，再按 main，最后按名字 */
+  /**
+   * 卡片只按 tag 最后一位排序。最后一位是文字时按文字排；
+   * 是数字时相同数字进同一组，数字小的在前。前面的标签只展示。
+   * 完全相同再按名字。没有 tag 的排在最后。
+   */
+  function compareByTags(a, b) {
+    const xa = lastTag(a);
+    const xb = lastTag(b);
+    if (xa == null && xb == null) {
+      return String((a && a.name) || "").localeCompare(String((b && b.name) || ""), "zh");
+    }
+    if (xa == null) return 1;
+    if (xb == null) return -1;
+    const cmp = compareTagPart(xa, xb);
+    if (cmp) return cmp;
+    return String((a && a.name) || "").localeCompare(String((b && b.name) || ""), "zh");
+  }
+
+  /** 先按模组顺序，再按 main，卡片再按 tag 最后一位 */
   function groupByOriginThenMain(list) {
     const src = Array.isArray(list) ? list : [];
     const byOrigin = new Map();
@@ -452,7 +536,7 @@
         .map(main => ({
           key: main,
           label: main,
-          items: mainMap.get(main).slice().sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "zh"))
+          items: mainMap.get(main).slice().sort(compareByTags)
         }));
       return {
         key,
@@ -463,11 +547,11 @@
     });
   }
 
-  /** 全部出现过的 tag，供右侧筛选面板用 */
+  /** 全部出现过的展示标签，供右侧筛选面板用 */
   function allTags(list) {
     const map = new Map();
     (Array.isArray(list) ? list : []).forEach(item => {
-      tagList(item).forEach(tag => {
+      allItemTags(item).forEach(tag => {
         map.set(tag, (map.get(tag) || 0) + 1);
       });
     });
@@ -476,20 +560,19 @@
       .map(([tag, count]) => ({ tag, count }));
   }
 
-  /** 筛选：选中 tag 时，怪物必须包含全部选中 tag（且） */
+  /** 筛选：选中标签时，怪物的 tag 必须包含全部选中项（且） */
   function filterByTags(list, selected) {
     const want = Array.isArray(selected) ? selected.filter(Boolean) : [];
     if (!want.length) return Array.isArray(list) ? list.slice() : [];
     return (Array.isArray(list) ? list : []).filter(item => {
-      const tags = tagList(item);
+      const tags = allItemTags(item);
       return want.every(tag => tags.indexOf(tag) >= 0);
     });
   }
 
   /** 搜索用：名字、id、main、tag 全参与匹配 */
   function searchHaystack(item) {
-    return [item.name || "", item.id || "", mainOf(item), tagList(item).join(" ")]
-      .concat(item.tag && typeof item.tag === "object" && !Array.isArray(item.tag) ? Object.values(item.tag) : [])
+    return [item.name || "", item.id || "", mainOf(item), allItemTags(item).join(" ")]
       .join(" ")
       .toLowerCase();
   }
@@ -691,6 +774,78 @@
     return dropsOf(item).some(d => d && typeof d === "object" && dropBasicKind(d));
   }
 
+  /** 该怪物所属数据目录下的 video 文件夹 */
+  function videoDirOf(item) {
+    const origin = originKeyOf(item);
+    const mod = modList().find(entry => modKey(entry) === origin);
+    const jsonPath = mod && mod.monster ? String(mod.monster).replace(/\\/g, "/") : "";
+    if (jsonPath) return jsonPath.replace(/\/[^/]+$/, "") + "/video/";
+    if (!origin) return "data/monster/origin/video/";
+    return "data/monster/mod/" + origin + "/video/";
+  }
+
+  /** 只写文件名时，到该怪物的 video 文件夹里找；已带目录的路径按站点根目录解析 */
+  function resolveVideoPath(item, path) {
+    const raw = String(path == null ? "" : path).trim().replace(/\\/g, "/");
+    if (!raw) return "";
+    if (/^(?:https?:|data:|\/)/i.test(raw) || raw.indexOf("/") >= 0) return raw;
+    return videoDirOf(item) + raw;
+  }
+
+  function videoChildList(raw) {
+    if (raw == null || raw === "") return [];
+    if (Array.isArray(raw)) return raw;
+    if (typeof raw !== "object") return [];
+    const keys = Object.keys(raw);
+    keys.sort((a, b) => {
+      const na = /^video\d+$/i.test(a) ? Number(String(a).replace(/^video/i, "")) : Infinity;
+      const nb = /^video\d+$/i.test(b) ? Number(String(b).replace(/^video/i, "")) : Infinity;
+      return na - nb;
+    });
+    return keys.map(key => raw[key]);
+  }
+
+  /**
+   * 攻击演示视频：每条怪物都有 video 对象，子项写 name、path 等。
+   * 空对象或文件还没放进对应 video 文件夹时，页面不渲染视频块。
+   */
+  function videoList(item) {
+    const out = [];
+    videoChildList(item && item.video).forEach(entry => {
+      if (entry == null || entry === "") return;
+      if (typeof entry === "string") {
+        const src = resolveVideoPath(item, entry);
+        if (src) out.push({ src, name: "", desc: "" });
+        return;
+      }
+      if (typeof entry !== "object") return;
+      const src = resolveVideoPath(item, entry.path || entry.src || entry.video || "");
+      const name = String(entry.name || entry.title || "").trim();
+      const desc = String(entry.desc || entry.text || entry.action || "").trim();
+      if (src) out.push({ src, name, desc });
+    });
+    return out;
+  }
+
+  /** 视频文件已放到站点里才算可播；只写了路径、文件还没上传时保持关闭 */
+  async function videoFileExists(src) {
+    const url = asset(src);
+    if (!url) return false;
+    try {
+      const head = await fetch(url, { method: "HEAD", cache: "no-store" });
+      if (head.ok) return true;
+      if (head.status !== 405 && head.status !== 501) return false;
+    } catch (err) {
+      /* 个别静态服务不支持 HEAD，再试一次 GET */
+    }
+    try {
+      const res = await fetch(url, { method: "GET", cache: "no-store" });
+      return res.ok;
+    } catch (err) {
+      return false;
+    }
+  }
+
   return {
     DATA,
     $,
@@ -704,6 +859,10 @@
     originKeyOf,
     originLabel,
     tagList,
+    tagPath,
+    lastTag,
+    allItemTags,
+    compareByTags,
     mainOf,
     mechanismOf,
     hasState,
@@ -728,6 +887,8 @@
     dropChanceText,
     dropBasicKind,
     dropGroupKey,
-    hasBasicDrops
+    hasBasicDrops,
+    videoList,
+    videoFileExists
   };
 });

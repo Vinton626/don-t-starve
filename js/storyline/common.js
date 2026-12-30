@@ -27,7 +27,7 @@
   }
 
   async function loadJson(path) {
-    const res = await fetch(asset(path), { cache: "no-store" });
+    const res = await fetch(asset(path));
     if (!res.ok) throw new Error(path + " " + res.status);
     const text = await res.text();
     if (!String(text || "").trim()) return {};
@@ -223,7 +223,7 @@
    * ------------------------------------------------------------ */
 
   async function loadBodyFile(path) {
-    const res = await fetch(asset(path), { cache: "no-store" });
+    const res = await fetch(asset(path));
     if (!res.ok) throw new Error(path + " " + res.status);
     const text = await res.text();
     if (!String(text || "").trim()) return "";

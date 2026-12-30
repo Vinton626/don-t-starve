@@ -26,24 +26,37 @@
 <p>数据目录：<code>data/monster/</code>。<code>mod_config.json</code> 列出模组，每项写 <code>name</code>、<code>tag</code>、<code>monster</code>（该模组的怪物 JSON 路径）。每个 JSON 顶层是 <code>{ "items": [ … ] }</code>。条目不必写 <code>origin</code>，归属由 <code>mod_config.json</code> 注入。</p>
 
 <h2>字段总览</h2>
-<p>一条怪物至少写 <code>id</code>、<code>name</code>、<code>main</code>、<code>tag</code>。</p>
+<p>一条怪物至少写 <code>id</code>、<code>name</code>、<code>main</code>、<code>tag</code>，并写 <code>video</code> 对象。</p>
 <p><code>id</code>：唯一标识。跨模组重复时，加载后模组条目的 id 会自动加 <code>tag_</code> 前缀、名字加「模组名·」前缀；名字也参与 <code>&lt;creature&gt;</code> 匹配。</p>
 <p><code>name</code>：显示名。可以写 <notice>notice</notice>、<something>something</something> 等标签。</p>
-<p><code>main</code>：<strong>主分类，必须单值</strong>，例如「敌对生物」「中立生物」「特殊生物」。页面里每个模组先按 <code>main</code> 分出可折叠的大块，点开才显示卡片。不写时归入「未分类」，条目不会消失。</p>
-<p><code>tag</code>：<strong>数组</strong>（写单个字符串也认，会被包成数组），作为小分类。右侧「筛选」面板按它列选项，选中多个时是「且」的关系。</p>
+<p><code>main</code>：<strong>主分类，必须单值</strong>，写成当前需要的分类名即可，例如「怪物」「动物」「拟角色」。页面里每个模组先按 <code>main</code> 分出可折叠的大块，点开才显示卡片。以后要加新分类，直接写新的 <code>main</code> 字符串，不必改页面代码。不写时归入「未分类」，条目不会消失。</p>
+<p><code>tag</code>：<strong>数组</strong>（写单个字符串也认，会被包成数组）。文字项全部显示在卡片上，数字不显示。写法如下。</p>
+<p>1. 卡片只按<strong>最后一位</strong>排序。最后一位可以是真实分类，例如 <code>"猎犬族"</code>、<code>"月亮阵营"</code>；也可以是数字，例如 <code>1</code>、<code>2</code>。前面的标签只展示、可筛选，不参与排序。</p>
+<p>2. 数字不展示、不进筛选、不参与搜索。同一 <code>main</code> 里，最后一位相同的数字会排在一起，数字小的在前。不要留空，不要写 <code>null</code> 占位。</p>
+<p>3. 「常见」「群居」「月亮阵营」这类标签也可以写进 <code>tag</code>。若只想显示、不想按它分组，就写在最后一位前面，把真正的排序依据放在最后。</p>
+<p>4. 原种和变种要排在一起时，让它们的最后一位相同。页面按最后一位重排，JSON 里挨着写不会决定卡片顺序。例如企鸥写成 <code>["动物", "小型生物", 1]</code>，永冻企鸥写成 <code>["动物", "小型生物", "月亮阵营", 1]</code>，两者都显示文字标签，并因最后都是 <code>1</code> 而相邻。若把「月亮阵营」写在最后，就会按月亮阵营分组。</p>
+<p>5. 猎犬、寒冰猎犬若都要把最后一位写成 <code>"猎犬族"</code>，就会排在一起。同一 <code>main</code> 里，数字 <code>1</code> 是同一组，不同族群要用不同数字。</p>
 
-<h2>三维</h2>
-<p><code>health</code> / <code>hunger</code> / <code>sanity</code>。怪物多数只有 <code>health</code>。值为 <code>null</code>、<code>undefined</code> 或空串时显示 <code>-·-</code>，不套 <b>b</b>，规则同 commonrules。三个都没写时不显示三维行。</p>
+<h2>四维</h2>
+<p><code>health</code> / <code>hunger</code> / <code>sanity</code> / <code>damage</code>。前三项是生命、饥饿、理智；<code>damage</code> 是攻击，圆圈与阿比盖尔相同（⚔️）。这四个字段<strong>数字和字符串都认</strong>：可以写 <code>150</code>，也可以写 <code>"150"</code>、<code>"150abvd"</code>、<code>"-40/min"</code>。字符串里还能写正文标签，例如 <code>"&lt;notice text=\"一阶段/二阶段/三阶段\"&gt;&lt;b&gt;150&lt;/b&gt;/&lt;b&gt;300&lt;/b&gt;/&lt;b&gt;600&lt;/b&gt;&lt;/notice&gt;"</code>。</p>
+<p>值为 <code>null</code>、空串，或整项没写时，卡片和详情都<strong>不显示这一维</strong>。有几项就显示几个圆圈：猎犬没写饥饿，只显示生命、理智、攻击；皮弗娄牛若四项都有，就显示四维。真实的 <code>0</code> / <code>"0"</code> 仍显示 0。四项都没有时，不显示圆圈行。</p>
+<p>圆圈下方显示的是该字段本身的值，例如生命 <code>150</code>、理智 <code>-40/min</code>、攻击圆圈读 <code>damage</code>。悬停圆圈时的说明文字是「生命值」「饥饿值」「理智值」「攻击」。<code>damage</code> 可以写数字，也可以写带标签的说明，例如 <code>"&lt;b&gt;20点&lt;/b&gt;&lt;damage&gt;伤害&lt;/damage&gt;，会吐网减速"</code>。</p>
 
 <h2>攻击与战斗</h2>
-<p><code>attack</code>：<strong>攻击方式，展示在卡片下方占较大面积</strong>，也是详情的基础信息。写简短一句话，例如 <code>"&lt;b&gt;20点&lt;/b&gt;&lt;damage&gt;伤害&lt;/damage&gt;，成对成群冲锋"</code>。</p>
-<p><code>range</code>：攻击范围。卡片上不显示，详情里与 <code>attack</code> 同一行展示。</p>
+<p><code>range</code>：攻击范围。卡片上不显示，详情里标题为「范围」。没写时不显示。</p>
+<p><code>video</code>：<strong>每条怪物都有的对象</strong>，里面放多段攻击演示。子对象建议写成 <code>video1</code>、<code>video2</code>…，每项含 <code>name</code>、<code>path</code>，还可以写 <code>desc</code>。只出现在详情「攻击演示」里。空对象、子项没写路径，或文件还没放进对应文件夹时，这一块保持关闭。</p>
+<p>原版视频放在 <code>data/monster/origin/video/</code>，模组视频放在该模组目录下的 <code>video/</code>，例如樱花林是 <code>data/monster/mod/cherry_forest/video/</code>。<code>path</code> 写文件名即可。</p>
+<pre><code>"video": {
+  "video1": { "name": "扑咬", "path": "hound-bite.mp4", "desc": "向前扑出" },
+  "video2": { "name": "嚎叫", "path": "hound-howl.mp4" }
+}</code></pre>
+<p>还没有视频时写 <code>"video": {}</code>。上传文件后再打开页面，对应条目才会出现播放器。卡片上不放视频。</p>
 <p><code>manage</code>：整个战斗流程中需要处理的攻击与技能，写应对思路。<strong>只在点击卡片后的详情里显示</strong>，标题为「应对」。</p>
 <p><code>live</code>：生成区域与生成机制。<strong>只显示在详情里</strong>，标题为「生成」。</p>
 
 <h2>机制（技能）</h2>
-<p>键名就是 <code>机制</code>。值得写成对象：<code>skill1</code>、<code>skill2</code>… 每项含 <code>name</code>、<code>cd</code>、<code>action</code>；<code>special</code> 写一段补充说明。</p>
-<pre><code>"机制": {
+<p>键名是 <code>mechanism</code>。写成对象：<code>skill1</code>、<code>skill2</code>… 每项含 <code>name</code>、<code>cd</code>、<code>action</code>；<code>special</code> 写一段补充说明。</p>
+<pre><code>"mechanism": {
   "skill1": { "name": "吐网", "cd": "&lt;b&gt;6秒&lt;/b&gt;", "action": "射出蛛网降低目标<move>移速</move>，持续&lt;b&gt;3秒&lt;/b&gt;" },
   "skill2": { "name": "围攻", "cd": "&lt;b&gt;10秒&lt;/b&gt;", "action": "呼叫巢内所有蜘蛛一同攻击" },
   "special": "&lt;b&gt;附近每有1名玩家&lt;/b&gt;，蜘蛛的攻击会变强"
@@ -55,7 +68,7 @@
 <p><code>extra</code>：额外内容，详情里标题为「额外」。暂不做特殊处理，按正文标签渲染即可。</p>
 
 <h2>正文标签</h2>
-<p><code>attack</code>、<code>manage</code>、<code>range</code>、<code>live</code>、<code>activity</code>、<code>extra</code>、技能的 <code>action</code> 与 <code>special</code> 都走同一套白名单：<code>b</code>、三维、<code>damage</code>、<code>warn</code>、<code>something</code>、<code>somebody</code>、<code>somewhere</code>、<code>notice</code>、<code>creature</code> 等，见 commonrules。不要写未列入白名单的 HTML。</p>
+<p><code>damage</code>、<code>manage</code>、<code>range</code>、<code>live</code>、<code>activity</code>、<code>extra</code>、技能的 <code>action</code> 与 <code>special</code> 都走同一套白名单：<code>b</code>、三维、<code>damage</code>、<code>warn</code>、<code>something</code>、<code>somebody</code>、<code>somewhere</code>、<code>notice</code>、<code>creature</code> 等，见 commonrules。不要写未列入白名单的 HTML。</p>
 
 <h2>&lt;creature&gt; 标签</h2>
 <p>用来标怪物名，点了跳到怪物图鉴并直接打开该条目，交互同 skill 页的 <code>&lt;character&gt;</code>。颜色 #ffb26b。注意<strong>不要用 <code>&lt;monster&gt;</code></strong>：那个标签已经是烹饪度里的「<monster>怪物度</monster>」，两者不能混。</p>
@@ -64,6 +77,7 @@
 <h2>页面行为</h2>
 <p>模组选择：左上抽屉，勾选结果存在 localStorage 的 <code>monster.mods</code>，与食物图鉴各自独立。</p>
 <p>搜索：页面右上角（手机为正上方）。输入后先列出每个命中怪物的位置「模组 › 主分类 › 标签」，不展示其它内容；点结果按钮跳转到 <code>monsters.html?id=…</code> 并自动打开详情。</p>
-<p>筛选：右侧抽屉，只按 <code>tag</code> 过滤，<code>main</code> 已经在大分类里做过。</p>
+<p>筛选：右侧抽屉按 <code>tag</code> 里的文字标签过滤，<code>main</code> 已经在大分类里做过。数字不出现在筛选里。</p>
+<p>卡片顺序：同一 <code>main</code> 下只比 <code>tag</code> 最后一位。最后一位相同的会排在一起；数字不显示。</p>
 </body>
 </html>

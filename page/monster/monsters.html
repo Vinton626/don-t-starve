@@ -6,7 +6,7 @@
 <title>怪物图鉴</title>
 <link rel="stylesheet" href="../../css/common-tags.css?v=9">
 <link rel="stylesheet" href="../../css/foodfarm.css?v=48">
-<link rel="stylesheet" href="../../css/monster.css?v=2">
+<link rel="stylesheet" href="../../css/monster.css?v=8">
 </head>
 <body>
   <aside class="mod-drawer" id="mod-drawer">
@@ -63,14 +63,14 @@
     <button type="button" class="page-overview-btn" id="page-overview-btn" aria-expanded="false" aria-controls="page-overview-panel" title="概述">概述</button>
     <div class="page-overview-panel" id="page-overview-panel" hidden>
       <div class="page-overview-title" id="page-overview-title">概述</div>
-      <div class="page-overview-body tag-text" id="page-overview-body">按模组分块，每块下面先列 <code>main</code> 大分类，点开才显示具体怪物。卡片上是三维与攻击方式，点卡片看详情（应对、技能、生成、相关事件、额外）。右上角搜索会先列出怪物所在的<em>模组 → 分类 → 标签</em>，点结果直接跳转并打开。右侧「筛选」按 <code>tag</code> 过滤。正文里写 <code>&lt;creature&gt;猎犬&lt;/creature&gt;</code> 可以跳到对应怪物。</div>
+      <div class="page-overview-body tag-text" id="page-overview-body">按模组分块，每块下面先列 <code>main</code> 大分类，点开才显示具体怪物。同一分类里的卡片按 <code>tag</code> 最后一位排序，数字不显示。卡片上是有值的生命 / 饥饿 / 理智 / 攻击圆圈；没写或为 <code>null</code> 的维不显示。点卡片看详情（范围、应对、技能、生成、相关事件、额外）。右上角搜索会先列出怪物所在的<em>模组 → 分类 → 标签</em>，点结果直接跳转并打开。右侧「筛选」按 <code>tag</code> 过滤。正文里写 <code>&lt;creature&gt;猎犬&lt;/creature&gt;</code> 可以跳到对应怪物。</div>
     </div>
   </aside>
 
   <div id="notice-tip" class="notice-tip tag-text" hidden></div>
   <script>window.APP_ROOT = "../../";</script>
   <script src="../../js/common/tags.js?v=31"></script>
-  <script src="../../js/monster/common.js?v=9"></script>
-  <script src="../../js/monster/monsters.js?v=2"></script>
+  <script src="../../js/monster/common.js?v=20"></script>
+  <script src="../../js/monster/monsters.js?v=10"></script>
 </body>
 </html>

@@ -26,22 +26,15 @@ function tagChipsHTML(item) {
   );
 }
 
-/** 攻击方式：卡片下方主展示，占大比例 */
-function attackHTML(item) {
-  const raw = item && item.attack != null ? String(item.attack).trim() : "";
-  if (!raw) return "";
-  return `<div class="monster-card-attack tag-text">${html(raw)}</div>`;
-}
-
 function monsterCardHTML(item) {
   const id = itemKeyOf(item);
+  const stats = Monster.statesHTML(item);
   return (
     `<div class="monster-card" data-monster-id="${esc(id)}">` +
     `<button type="button" class="monster-card-main">` +
     `<div class="monster-card-name">${html(item.name || item.id || "未命名")}</div>` +
     tagChipsHTML(item) +
-    `<div class="monster-card-stats tag-text">${Monster.statesHTML(item)}</div>` +
-    attackHTML(item) +
+    (stats ? `<div class="monster-card-stats tag-text">${stats}</div>` : "") +
     `</button>` +
     `</div>`
   );
@@ -139,7 +132,7 @@ function searchResultsHTML(list, query) {
   return list.map(item => {
     const origin = Monster.originLabel(item);
     const main = Monster.mainOf(item);
-    const tags = Monster.tagList(item);
+    const tags = Monster.allItemTags(item);
     const tagText = tags.length ? tags.map(esc).join(" / ") : "无标签";
     return (
       `<li class="monster-search-item">` +
@@ -169,7 +162,7 @@ function renderSearch() {
     list.innerHTML = "";
     return;
   }
-  const found = Monster.items().filter(item => Monster.matchQuery(item, q));
+  const found = Monster.items().filter(item => Monster.matchQuery(item, q)).slice().sort(Monster.compareByTags);
   panel.hidden = false;
   list.innerHTML = searchResultsHTML(found, q);
   Monster.bindContentTags(list);
@@ -278,7 +271,7 @@ function mechanismHTML(item) {
   const mech = Monster.mechanismOf(item);
   if (!mech.skills.length && !mech.special) return "";
   const skillRows = mech.skills.map(skill => {
-    const cd = skill.cd ? `<span class="monster-skill-cd">冷却 ${html(skill.cd)}</span>` : "";
+    const cd = skill.cd ? `<span class="monster-skill-cd tag-text">冷却 ${html(skill.cd)}</span>` : "";
     return (
       `<li class="monster-skill">` +
       `<div class="monster-skill-head">` +
@@ -325,7 +318,81 @@ function monsterDropsHTML(item) {
   );
 }
 
+function rangeDetailHTML(item) {
+  const range = item && item.range != null ? String(item.range).trim() : "";
+  if (!range) return "";
+  return (
+    `<div class="monster-modal-block">` +
+    `<div class="monster-modal-label">范围</div>` +
+    `<div class="monster-modal-text tag-text">${html(range)}</div>` +
+    `</div>`
+  );
+}
+
+function videoBlockHTML(entries) {
+  if (!entries.length) return "";
+  const rows = entries.map(entry => {
+    const title = entry.name
+      ? `<div class="monster-video-title">${html(entry.name)}</div>`
+      : "";
+    const desc = entry.desc
+      ? `<div class="monster-video-desc tag-text">${html(entry.desc)}</div>`
+      : "";
+    return (
+      `<div class="monster-video-item">` +
+      title +
+      `<video class="monster-video" controls playsinline preload="metadata" src="${esc(Monster.asset(entry.src))}"></video>` +
+      desc +
+      `</div>`
+    );
+  }).join("");
+  return (
+    `<div class="monster-modal-block" data-monster-videos="1">` +
+    `<div class="monster-modal-label">攻击演示</div>` +
+    rows +
+    `</div>`
+  );
+}
+
+let videoProbeToken = 0;
+
+async function fillMonsterVideos(item) {
+  const token = ++videoProbeToken;
+  const listed = Monster.videoList(item);
+  if (!listed.length) return;
+  const ready = [];
+  for (let i = 0; i < listed.length; i++) {
+    if (await Monster.videoFileExists(listed[i].src)) ready.push(listed[i]);
+  }
+  if (token !== videoProbeToken || activeMonster !== item) return;
+  const body = Monster.$("monster-modal-body");
+  if (!body || !ready.length) return;
+  const old = body.querySelector("[data-monster-videos]");
+  if (old) old.remove();
+  const rangeBlock = [...body.querySelectorAll(".monster-modal-block")].find(block => {
+    const label = block.querySelector(".monster-modal-label");
+    return label && label.textContent === "范围";
+  });
+  const wrap = document.createElement("div");
+  wrap.innerHTML = videoBlockHTML(ready);
+  const node = wrap.firstElementChild;
+  if (!node) return;
+  if (rangeBlock && rangeBlock.nextSibling) body.insertBefore(node, rangeBlock.nextSibling);
+  else if (rangeBlock) body.appendChild(node);
+  else body.insertBefore(node, body.firstChild);
+}
+
+function pauseMonsterVideos() {
+  const modal = Monster.$("monster-modal");
+  if (!modal) return;
+  modal.querySelectorAll("video").forEach(video => {
+    try { video.pause(); } catch (err) { /* 关闭时停播失败可忽略 */ }
+  });
+}
+
 function modalBodyHTML(item) {  const parts = [];
+  const rangeHTML = rangeDetailHTML(item);
+  if (rangeHTML) parts.push(rangeHTML);
   const manage = item.manage != null ? String(item.manage).trim() : "";
   if (manage) {
     parts.push(
@@ -382,7 +449,11 @@ function openMonsterModal(item) {
   const body = Monster.$("monster-modal-body");
 
   if (title) title.innerHTML = html(item.name || item.id || "怪物");
-  if (stats) stats.innerHTML = Monster.statesHTML(item);
+  if (stats) {
+    const statsHTML = Monster.statesHTML(item);
+    stats.innerHTML = statsHTML;
+    stats.hidden = !statsHTML;
+  }
   if (meta) {
     const tags = Monster.tagList(item);
     meta.innerHTML =
@@ -397,9 +468,12 @@ function openMonsterModal(item) {
   Monster.bindContentTags(modal);
   modal.hidden = false;
   document.body.classList.add("monster-modal-open");
+  fillMonsterVideos(item);
 }
 
 function closeMonsterModal() {
+  videoProbeToken += 1;
+  pauseMonsterVideos();
   const modal = Monster.$("monster-modal");
   if (modal) modal.hidden = true;
   document.body.classList.remove("monster-modal-open");

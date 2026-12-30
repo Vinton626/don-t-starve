@@ -112,8 +112,8 @@
 <h2>角色三维表示（states / state）</h2>
 <p>人物、普通食物图鉴、料理篇、怪物图鉴等凡是用圆圈展示三维的地方，一律用同一套 <code>states</code> / <code>state</code> 与 emoji，不要另写一套图标。</p>
 <p>在人物特性、随从介绍等正文里，要用圆圈+数值展示三维（或攻击力等）时，用 <code>states</code> / <code>state</code>，不要只写纯文字「生命值 xxx」。</p>
-<p>食物 / 怪物卡片与弹窗：名称 + 生命 / 饥饿 / 理智三个圆圈（❤️ / 🍗 / 🧠），数值放在 <b>b</b> 里。生成可用 <code>CommonTags.statesHTML([{ kind: "health", valueHTML: "&lt;b&gt;8&lt;/b&gt;" }, …])</code>。</p>
-<p><strong>缺值写 -·-</strong>：三维（<code>health</code> / <code>hunger</code> / <code>sanity</code>）以及 <code>state</code> 里的其它维度，值为 <code>null</code>、<code>undefined</code> 或空字符串时，页面一律显示 <code>-·-</code>，并且<strong>不要套 b</strong>，因为 b 表示真实数值。真实数字 <b>0</b> 仍显示 <b>0</b>，与缺值区分开。-·- 表示「此项没有 / 不适用」，不要写成 0、空着或「未知」。写法：<code>CommonTags.stateValueHTML(entry.health)</code> 会自动处理；直接拼 <code>state</code> 时写 <code>&lt;state class="is-empty"&gt;…&lt;span class="stat-value"&gt;-·-&lt;/span&gt;&lt;/state&gt;</code>。生成函数 <code>stateOrbHTML</code> / <code>statesHTML</code> 传 <code>valueHTML: null</code> 或空串时同样输出 -·-。</p>
+<p>食物卡片与弹窗：名称 + 生命 / 饥饿 / 理智三个圆圈（❤️ / 🍗 / 🧠），数值放在 <b>b</b> 里。生成可用 <code>CommonTags.statesHTML([{ kind: "health", valueHTML: "&lt;b&gt;8&lt;/b&gt;" }, …])</code>。怪物卡片与弹窗同样用这套圆圈，另外可以显示攻击（⚔️）；没写或为 <code>null</code> 的维不出现，详见 <a href="monsterrules.html">monsterrules.html</a>。</p>
+<p><strong>缺值写 -·-</strong>：食物三维（<code>health</code> / <code>hunger</code> / <code>sanity</code>）以及正文 <code>state</code> 里的其它维度，值为 <code>null</code>、<code>undefined</code> 或空字符串时，页面一律显示 <code>-·-</code>，并且<strong>不要套 b</strong>，因为 b 表示真实数值。真实数字 <b>0</b> 仍显示 <b>0</b>，与缺值区分开。-·- 表示「此项没有 / 不适用」，不要写成 0、空着或「未知」。写法：<code>CommonTags.stateValueHTML(entry.health)</code> 会自动处理；直接拼 <code>state</code> 时写 <code>&lt;state class="is-empty"&gt;…&lt;span class="stat-value"&gt;-·-&lt;/span&gt;&lt;/state&gt;</code>。生成函数 <code>stateOrbHTML</code> / <code>statesHTML</code> 传 <code>valueHTML: null</code> 或空串时同样输出 -·-。怪物图鉴例外：缺值的维直接不画圆圈。</p>
 <p>预览（生命 25、饥饿缺值、理智 -3）：</p>
 <p>  <span class="stat-orb stat-health"><span class="stat-emoji">❤️</span></span> <b>25</b>
   <span class="stat-orb stat-hunger"><span class="stat-emoji">🍗</span></span> <span style="color:#9c8a6a">-·-</span>
